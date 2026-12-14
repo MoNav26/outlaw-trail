@@ -93,8 +93,9 @@ animation:panelFire 4.2s ease-in-out infinite;}
 .log h2{font-family:'Rye',Georgia,serif;font-weight:700;color:var(--gold-hi);font-size:19px;letter-spacing:.06em;margin:16px 0 8px;text-shadow:0 2px 0 rgba(0,0,0,.4);}
 .rule{display:flex;align-items:center;gap:12px;margin:10px 0 14px;color:var(--gold);font-size:14px;opacity:.9;}
 .rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 50%,transparent);box-shadow:0 0 6px rgba(223,163,46,.4);}
-.modebtns{display:grid;gap:10px;margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
-.btn{pointer-events:auto;cursor:pointer;font-family:inherit;position:relative;overflow:hidden;
+.modebtns{display:grid;gap:10px;margin:14px 0;grid-template-columns:repeat(2,minmax(0,1fr));}
+.modebtns:has(>.btn:only-child){grid-template-columns:1fr;}
+.btn{pointer-events:auto;cursor:pointer;font-family:inherit;position:relative;overflow:hidden;min-width:0;
 background:linear-gradient(160deg,#3d2f20,#241a12);color:var(--bone);
 border:1px solid rgba(223,163,46,.30);border-radius:3px;padding:13px 16px;text-align:left;display:grid;gap:3px;
 box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);transition:transform .22s ease,border-color .22s ease,box-shadow .3s ease;}
@@ -249,9 +250,16 @@ color:rgba(224,199,155,.45);animation:splashSettle 900ms 640ms both;}
 .padfocus{outline:3px solid var(--gold-hi)!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(242,193,78,.22)!important;}
 @media (max-width:820px){.slots2{grid-template-columns:1fr;}.chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}.chip{padding:8px 3px;}.chip span{display:none;}.chip b{font-size:9px;}}
 @media (max-width:820px),(max-height:520px){
-.log{padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));}
-.log>.modebtns:last-child{position:sticky;bottom:0;z-index:3;margin:10px -14px 0;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:linear-gradient(rgba(30,22,14,0),rgba(30,22,14,.96) 22%);}
-.modebtns .btn,.upg button{min-height:44px;}
+.log{padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+.log h1{font-size:clamp(24px,6vw,36px);margin:4px 0;}
+.rule{margin:6px 0 8px;}
+.goldbar{padding:7px 10px;margin:6px 0;font-size:12px;}
+.modebtns{gap:7px;margin:8px 0;}
+.modebtns .btn{padding:9px 10px;min-height:44px;}
+.modebtns .btn b{font-size:12px;line-height:1.2;}
+.modebtns .btn span{font-size:10.5px;line-height:1.25;}
+.log>.modebtns:last-child:not(:has(.btn:nth-child(3))){position:sticky;bottom:0;z-index:3;margin:10px -12px 0;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(rgba(30,22,14,.85),rgba(30,22,14,.98) 18%);}
+.upg button{min-height:44px;}
 .settings-row input[type=range]{height:30px;}}
 @media (min-width:1700px) and (min-height:950px){.log{zoom:1.28;max-height:calc(94vh / 1.28);}}
 </style>
@@ -3368,9 +3376,9 @@ relicHTML+
 '<button class="btn" onclick="showCos()"><b>🎨 THE OUTFITTER</b><span>Horse coats, bandanas & coats</span></button>'+
 '<button class="btn" onclick="showAch()"><b>📜 THE LEDGER</b><span>Deeds & records</span></button>'+
 '<button class="btn" onclick="settingsReturnTo=\'menu\';showGuide()"><b>📖 THE TRAIL GUIDE</b><span>How everything works</span></button>'+
-'<button class="btn" onclick="layoutReturnTo=\'menu\';showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move, mirror &amp; resize the on-screen buttons</span></button>'+
+(isTouchDev()?'<button class="btn" onclick="layoutReturnTo=\'menu\';showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move, mirror &amp; resize the on-screen buttons</span></button>':'')+
 '<button class="btn" onclick="settingsReturnTo=\'menu\';showSettings()"><b>⚙ SETTINGS</b><span>Sound, fire mode & controls</span></button>'+
-'<button class="btn" onclick="showMain()"><b>🏠 MAIN MENU</b><span>Switch / create riders</span></button>'+
+'<button class="btn'+(isTouchDev()?' big':'')+'" onclick="showMain()"><b>🏠 MAIN MENU</b><span>Switch / create riders</span></button>'+
 '</div>');}
 function setLvlBiome(i){lvlExpand=i;showLevels();}
 function showLevels(){gameState=STATE.LEVELS;Snd.setSection('levels');
@@ -3631,12 +3639,12 @@ showScreen('<div class="overline">Paused</div><h1>REINS <span>DOWN</span></h1><d
 '<div class="goldbar"><span>🤠 '+esc(Save.name)+' · '+rankName(totalStars())+'</span><span>'+modeLabel+'</span></div>'+
 '<div class="goldbar"><span>💰 $'+runGold+' this ride</span><span>🔫 '+runKills+' down</span></div>'+
 '<div class="modebtns">'+
-'<button class="btn squad" onclick="resumeGame()"><b>BACK IN THE SADDLE</b><span>Return to the fight</span></button>'+
+'<button class="btn squad big" onclick="resumeGame()"><b>BACK IN THE SADDLE</b><span>Return to the fight</span></button>'+
 '<button class="btn" onclick="settingsReturnTo=\'pause\';showGuide()"><b>📖 THE TRAIL GUIDE</b><span>How everything works</span></button>'+
 '<button class="btn" onclick="settingsReturnTo=\'pause\';showSettings()"><b>⚙ SETTINGS</b><span>Sound &amp; controls</span></button>'+
 (G3.ok?'<button class="btn" onclick="setView()"><b>'+(view2d?'🗺 VIEW: FLAT 2D':'🏔 VIEW: 3D DIORAMA')+'</b><span>'+((view2d!==!v3)?'Switches at the next battle':'Switch view — takes effect at the next battle')+'</span></button>':'')+
 (touchMode?'<button class="btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move the on-screen controls</span></button>':'')+
-'<button class="btn hunt" onclick="confirmAbandon(this)"><b>RIDE BACK TO TOWN</b><span>Abandon the ride</span></button></div>');}
+'<button class="btn hunt'+(((G3.ok?1:0)+(touchMode?1:0))%2===0?' big':'')+'" onclick="confirmAbandon(this)"><b>RIDE BACK TO TOWN</b><span>Abandon the ride</span></button></div>');}
 function resumeGame(){padFireLatch=true;fireBuf=null;clearTouchInput();if(lastDevice==='kbm')kbAxes();gameState=STATE.PLAYING;Snd.setSection(Snd.battleSection||'battle');hideOverlay();lastTime=performance.now();}
 function showEnd(kind,title,accent,note,stars,goldEarned){clearTouchInput();
 gameState=kind==='victory'?STATE.VICTORY:STATE.DEFEAT;
