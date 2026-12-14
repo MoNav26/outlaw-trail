@@ -982,7 +982,7 @@ let pendingRenameSlot=-1,pendingDeleteSlot=-1;
 let yurtAggro=0;
 let caravanDist=0;
 function caravanMeters(){return Math.floor(caravanDist/10)+'m';}
-const input={throttle:0,steer:0,mouseX:0,mouseY:0,ammo:0,sprint:false,lookBack:false,fire:{active:false,pressTime:0,sway:0,creaked:false}};
+const input={throttle:0,steer:0,moveX:0,moveY:0,mouseX:0,mouseY:0,ammo:0,sprint:false,lookBack:false,fire:{active:false,pressTime:0,sway:0,creaked:false}};
 let isBracing=false,braceTimer=0,braceCooldown=0,volleyCooldown=0;
 let boosts={speed:0,damage:0,shield:0};
 let tempEscort=null,tempEscortTimer=0;
@@ -1624,35 +1624,70 @@ this.pos=this.pos.add(this.vel.mul(dt));
 /* wild horse herd impediment */
 for(const herd of ambientHerds){for(const h of herd.horses){
 const d=Math.hypot(this.pos.x-h.x,this.pos.y-h.y);
-if(d<26){this.vel=this.vel.mul(0.55);
+if(d<26){this.vel=this.vel.mul(Math.pow(0.88,dt));
 const push=Math.atan2(h.y-this.pos.y,h.x-this.pos.x);
 h.x+=Math.cos(push)*2.2*dt;h.y+=Math.sin(push)*2.2*dt;h.panic=60;}}}
 this.pos.x=clamp(this.pos.x,-WORLD_HALF,WORLD_HALF);this.pos.y=clamp(this.pos.y,-WORLD_HALF,WORLD_HALF);
+if((this.pos.x<=-WORLD_HALF&&this.vel.x<0)||(this.pos.x>=WORLD_HALF&&this.vel.x>0))this.vel.x=0;
+if((this.pos.y<=-WORLD_HALF&&this.vel.y<0)||(this.pos.y>=WORLD_HALF&&this.vel.y>0))this.vel.y=0;
 if(this.cooldown>0)this.cooldown-=dt;
 if(speedMag>1.2&&Math.random()<0.25)spawnParticle(this.pos.x,this.pos.y,'dust');
 this.prevAngle=this.angle;}
 playerControl(dt){
-let throttle=input.throttle,turn=input.steer*0.07;
+const direct=(padOpts.steer==='direct');
+const moveMag=direct?Math.min(1,Math.hypot(input.moveX,input.moveY)):Math.abs(input.throttle);
 let spdMult=weather.spdMult;
-const isSprinting=input.sprint&&this.stamina>0&&!this.winded;
-if(isSprinting){spdMult*=1.5;this.stamina-=1.5*dt;
-if(this.stamina<=0){this.stamina=0;input.sprint=false;
+if(sprintHold&&lastDevice==='kbm'&&!this.winded)input.sprint=shiftHeld;
+const isSprinting=input.sprint&&this.stamina>0&&!this.winded&&(direct?moveMag>0.08:input.throttle>0.08);
+if(isSprinting){spdMult*=1.45;this.stamina-=0.55*dt;
+if(this.stamina<=0){this.stamina=0;if(!sprintHold||lastDevice!=='kbm')input.sprint=false;
 if(!this.winded){this.winded=true;addDamagePopup(this.pos.x,this.pos.y,'WINDED','#e05244');}}}
-else if(this.stamina>60)this.winded=false;
+else{if(this.stamina<100)this.stamina+=0.9*dt;if(this.winded&&this.stamina>=38)this.winded=false;}
 if(isBracing)spdMult*=braceStats().speedMult;
 if(boosts.speed>0)spdMult*=1.4;
 spdMult*=slopeSpeed(this.pos.x,this.pos.y,this.vel.x,this.vel.y);
-if(!isSprinting)this.stamina+=0.6*dt;
 this.stamina=clamp(this.stamina,0,100);
+const ice=(currentBiome.hazard==='ice');
+const cruiseBase=this.maxSpeed*0.82*spdMult;
+let targetSpd=0;
+if(direct){
+if(moveMag>0.01){
+const want=Math.atan2(input.moveY,input.moveX);
+const d=deltaAngle(this.angle,want);
+const maxTurn=0.125*dt;
+if(Math.abs(d)>2.85){this._turnSign=this._turnSign||1;this.angle+=this._turnSign*maxTurn;}
+else{this._turnSign=d>=0?1:-1;this.angle+=clamp(d,-maxTurn,maxTurn);}
+const align=Math.abs(d)<2.2?Math.max(0.28,Math.cos(d*0.6)):0.15;
+targetSpd=cruiseBase*moveMag*align;
+}else{this._turnSign=0;targetSpd=0;}
+}else{
+let throttle=input.throttle,turn=input.steer*0.095;
+const curFwd=this.vel.x*Math.cos(this.angle)+this.vel.y*Math.sin(this.angle);
+if(curFwd<-0.25&&throttle<-0.05)turn=-turn;
+const turnAuth=0.85+0.15*Math.min(1,this.vel.mag()/2);
+this.angle+=turn*turnAuth*dt;
+if(throttle>0)targetSpd=cruiseBase*throttle;
+else if(throttle<0){targetSpd=(curFwd>0.25)?0:(-this.maxSpeed*0.35*weather.spdMult*Math.abs(throttle));}
+else targetSpd=0;
+}
 const fwd=new Vec2(Math.cos(this.angle),Math.sin(this.angle));
-this.vel=this.vel.add(fwd.mul(throttle*0.1*spdMult*dt));
-const topSp=this.maxSpeed*spdMult,speedMag=this.vel.mag();
-if(speedMag>topSp)this.vel=this.vel.mul(topSp/speedMag);
 const right=new Vec2(-fwd.y,fwd.x);
-const lat=right.mul(this.vel.x*right.x+this.vel.y*right.y);
-this.vel=this.vel.sub(lat.mul(0.1*dt));
-this.vel=this.vel.mul(Math.pow(currentBiome.hazard==='ice'?0.99:0.96,dt));
-this.angle+=turn*Math.max((padIsLast()&&padOpts.steer==='direct')?0.45:0,Math.min(1,speedMag/2))*dt;
+let fwdSpeed=this.vel.x*fwd.x+this.vel.y*fwd.y;
+let latSpeed=this.vel.x*right.x+this.vel.y*right.y;
+if(fwdSpeed>0){
+const totSp=Math.hypot(fwdSpeed,latSpeed);
+const grip=ice?0.35:0.78;
+fwdSpeed+=(totSp-fwdSpeed)*grip*Math.min(1,0.35*dt);}
+latSpeed*=Math.pow(ice?0.90:0.68,dt);
+const braking=(!direct&&input.throttle<-0.05&&fwdSpeed>0.25);
+const accelRate=(Math.abs(targetSpd)>Math.abs(fwdSpeed)&&(targetSpd*fwdSpeed>=0))
+?(1-Math.pow(ice?0.93:0.84,dt))
+:(braking?(1-Math.pow(ice?0.90:0.72,dt)):(1-Math.pow(ice?0.95:0.82,dt)));
+fwdSpeed+=(targetSpd-fwdSpeed)*accelRate;
+this.vel=fwd.mul(fwdSpeed).add(right.mul(latSpeed));
+const topSp=this.maxSpeed*spdMult*1.15;
+const speedMag=this.vel.mag();
+if(speedMag>topSp)this.vel=this.vel.mul(topSp/speedMag);
 const lookBack=(input.lookBack&&padIsLast())?Math.PI:0;
 const mouseW=v3?G3.screenToWorld(input.mouseX,input.mouseY):new Vec2(camX+(input.mouseX-W/2)/camZoom+W/2,camY+(input.mouseY-H/2)/camZoom+H/2);
 this.aimAngle=Math.atan2(mouseW.y-this.pos.y,mouseW.x-this.pos.x)+lookBack;
@@ -1664,7 +1699,7 @@ const sw=input.fire.sway;
 this.aimAngle+=Math.sin(performance.now()*0.013)*sw+Math.sin(performance.now()*0.0071)*sw*0.6;
 if(extra>3.5)releaseCharge(true);}
 else input.fire.sway=0;}
-if(speedMag>4.5&&this.trampleCD<=0){
+if(speedMag>4.6&&fwdSpeed>3.5&&this.trampleCD<=0){
 for(const e of enemies){if(e.health>0&&this.pos.sub(e.pos).mag()<this.radius+e.radius){
 const tDmg=Math.round((30+Save.upgLv('hull')*6)*slopeDamage(this.pos.x,this.pos.y,this.vel.x,this.vel.y));
 e.health-=tDmg;e.morale-=20;e.vel=this.vel.mul(2);e.aggro=true;
@@ -1880,7 +1915,7 @@ if(useType===2){p.vHeight=2.6+(1-charge)*2.0;p.maxRange=Math.min(p.maxRange,520)
 projectiles.push(p);
 P3H=-1;spawnParticle(this.pos.x+aimDir.x*26,this.pos.y+aimDir.y*26,'fire');
 this.lastShot=performance.now();
-if(this.isPlayer){p.byPlayer=true;onPlayerShot(this,useType,charge,aimDir);this.vel=this.vel.sub(aimDir.mul(0.5*charge));tutShots++;
+if(this.isPlayer){p.byPlayer=true;onPlayerShot(this,useType,charge,aimDir);if(this.vel.mag()>0.3)this.vel=this.vel.sub(aimDir.mul(0.10*charge));tutShots++;
 if(isBountyJob()){const heard=useType===2?900:560;
 for(const o of enemies){if(o.health>0&&!o.aggro&&o.pos.sub(this.pos).mag()<heard)o.aggro=true;}}}
 this.cooldown=this.isPlayer?playerCooldown():this.coolBase;
@@ -2405,7 +2440,7 @@ function tutTouch(){return touchMode;}
 const TUT=[
 {k:'ride',
 say:()=>tutTouch()?'Left thumb rides. Push it and get moving.':(padIsLast()?'Left stick rides. Get moving.':'Ride with W, A, S and D. Get moving.'),
-sub:()=>tutTouch()?'Your right thumb aims — we will come to that.':(padIsLast()?'The horse rides the way you point the stick.':'S backs up. A and D turn the horse.'),
+sub:()=>tutTouch()?'Your right thumb aims — we will come to that.':(padIsLast()?'The horse rides the way you point the stick.':(padOpts.steer==='direct'?'The horse rides the way you press on screen.':'S backs up. A and D turn the horse.')),
 done:()=>tutRode>150},
 {k:'spur',
 say:()=>tutTouch()?'Push the left stick to the rim and hold it to spur.':(padIsLast()?'Press X to spur into a gallop.':'Hold SHIFT to spur into a gallop.'),
@@ -2479,15 +2514,15 @@ const cfg=touchCfg();
 const aiming=touchState.aim.id!==null&&touchState.aim.moved&&cfg.stickFire;
 const firing=touchState.press.fire!==undefined;
 if(!aiming&&!firing){if(input.fire.active&&!touchState.press.fire){input.fire.active=false;input.fire.sway=0;}return;}
-if(!input.fire.active){input.fire.active=true;input.fire.pressTime=performance.now();input.fire.heldMs=0;input.fire.creaked=false;}
+if(!input.fire.active){input.fire.active=true;input.fire.pressTime=performance.now();input.fire.heldMs=0;input.fire.creaked=false;touchState.aim.firedFull=false;}
 if(player.cooldown>0)return;
 if(fireModeIs()==='tap'){player.shootArrow(input.ammo,TAP_CHARGE);return;}
-if(heldMs()>=chargeMs()){player.shootArrow(input.ammo,1.0);input.fire.heldMs=0;input.fire.creaked=false;}}
+if(heldMs()>=chargeMs()){player.shootArrow(input.ammo,1.0);input.fire.heldMs=0;input.fire.creaked=false;touchState.aim.firedFull=true;}}
 function updateTutorial(dt){
 if(!tutorialActive())return;
 if(tutFlash>0)tutFlash-=dt;
 if(tutStep>=TUT.length)return;
-if(Math.abs(input.throttle)>0.1||Math.abs(input.steer)>0.1)tutRode+=dt;
+if(Math.hypot(input.moveX,input.moveY)>0.1||Math.abs(input.throttle)>0.1||Math.abs(input.steer)>0.1)tutRode+=dt;
 const step=TUT[tutStep];
 if(step.done()){
 tutStep++;tutFlash=30;Snd.coin();
@@ -2579,15 +2614,15 @@ if(layoutReturnTo==='pause')showPause();else{settingsReturnTo=layoutReturnTo;sho
 function setTouchHand(h){Save.touch.hand=h;Save.save();showTouchLayout();}
 function setTouchScale(v,el){Save.touch.scale=clamp(v/100,0.6,1.7);Save.save();
 const sp=el?el.nextElementSibling:null;if(sp)sp.textContent=Math.round(v)+'%';}
-function setSmartLoad(on){if(!Save.touch)Save.touch={};Save.touch.smart=!!on;Save.save();
+function setSmartLoad(on){if(!Save.touch)Save.touch={hand:'right',scale:1,auto:true,pos:{}};if(!Save.touch.pos)Save.touch.pos={};Save.touch.smart=!!on;Save.save();
 if(gameState===STATE.TOUCHLAYOUT)showTouchLayout();else showSettings();}
-function setStickFire(on){if(!Save.touch)Save.touch={hand:'right',scale:1,auto:true,pos:{}};
+function setStickFire(on){if(!Save.touch)Save.touch={hand:'right',scale:1,auto:true,pos:{}};if(!Save.touch.pos)Save.touch.pos={};
 Save.touch.stickFire=!!on;Save.save();
 if(gameState===STATE.TOUCHLAYOUT)showTouchLayout();else showSettings();}
-function setAutoLandscape(on){Save.touch.auto=!!on;Save.save();
+function setAutoLandscape(on){if(!Save.touch)Save.touch={hand:'right',scale:1,auto:true,pos:{}};if(!Save.touch.pos)Save.touch.pos={};Save.touch.auto=!!on;Save.save();
 if(on)tryLockLandscape();
 if(gameState===STATE.TOUCHLAYOUT)showTouchLayout();else showSettings();}
-function resetTouchLayout(){Save.touch={hand:'right',scale:1,auto:Save.touch.auto!==false,pos:{}};Save.save();
+function resetTouchLayout(){const prev=Save.touch||{};Save.touch={hand:'right',scale:1,auto:prev.auto!==false,stickFire:prev.stickFire!==false,smart:prev.smart!==false,fireMode:prev.fireMode||'hold',pos:{}};Save.save();
 toast('Layout reset');showTouchLayout();}
 function layoutHitAt(x,y){
 const L=touchLayout();
@@ -2605,6 +2640,8 @@ function layoutPointerMove(x,y,pid){
 if(layoutDrag.id===null||layoutDrag.pointer!==pid)return false;
 const L=touchLayout();
 const rr=layoutDrag.id==='__move'||layoutDrag.id==='__aim'?L.r:L.bs;
+if(!Save.touch)Save.touch={hand:'right',scale:1,auto:true,pos:{}};
+if(!Save.touch.pos)Save.touch.pos={};
 Save.touch.pos[layoutDrag.id]={x:clamp((x+layoutDrag.ox)/W,rr/W,1-rr/W),y:clamp((y+layoutDrag.oy)/H,rr/H,1-rr/H)};
 return true;}
 function layoutPointerUp(pid){
@@ -2671,14 +2708,18 @@ const padPrev={};
 function padDead(v,dz){return Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(1-dz);}
 /* ================= BUILD 27 — INPUT: last device used, controller menus, keyboard by key position, aim reticle ================= */
 let lastDevice='kbm';
-function setDevice(d){lastDevice=d;}
-function padIsLast(){return lastDevice==='pad';}
 let padOpts={steer:'direct',vib:1};
-let sprintHold=true;
-try{const s=localStorage.getItem('outlaw_padsteer');if(s==='tank'||s==='direct')padOpts.steer=s;
+let sprintHold=true,shiftHeld=false;
+try{const s=localStorage.getItem('outlaw_steer')||localStorage.getItem('outlaw_padsteer');if(s==='tank'||s==='direct')padOpts.steer=s;
 const v=parseFloat(localStorage.getItem('outlaw_vib'));if(isFinite(v))padOpts.vib=clamp(v,0,1);
 sprintHold=localStorage.getItem('outlaw_sprint')!=='toggle';
 const z=parseFloat(localStorage.getItem('outlaw_zoom'));if(isFinite(z))camZoom=clamp(z,0.55,1.5);}catch(e){}
+function setDevice(d){if(lastDevice===d)return;
+if(lastDevice==='pad'){padFiring=false;padAimDir=null;input.lookBack=false;if(d!=='pad'&&!touchState.press.fire){input.fire.active=false;input.fire.sway=0;}}
+lastDevice=d;
+if(d==='kbm'){kbAxes();}
+else if(d==='touch'){shiftHeld=false;}}
+function padIsLast(){return lastDevice==='pad';}
 function savedZoom(){try{const z=parseFloat(localStorage.getItem('outlaw_zoom'));if(isFinite(z))return clamp(z,0.55,1.5);}catch(e){}return 1;}
 function zoomBy(d){camZoom=clamp(camZoom+d,0.55,1.5);try{localStorage.setItem('outlaw_zoom',String(camZoom.toFixed(2)));}catch(e){}
 toast('Zoom '+Math.round(camZoom*100)+'%');}
@@ -2691,22 +2732,31 @@ return{x:camX+(mx-W/2)/camZoom+W/2,y:camY+(my-H/2)/camZoom+H/2};}
 /* ---------- camera lead: see further the way you are aiming ---------- */
 let camLeadX=0,camLeadY=0;
 function camLeadTick(dt){
-if(!player||player.health<=0){camLeadX*=0.9;camLeadY*=0.9;return;}
-const ax=Math.cos(player.aimAngle),ay=Math.sin(player.aimAngle);
-let reach=0;
-if(touchMode)reach=touchState.aim.id!==null?90:0;
-else{const w=worldAt(input.mouseX,input.mouseY);reach=Math.min(140,Math.hypot(w.x-player.pos.x,w.y-player.pos.y)*0.25);}
-const k=Math.min(1,0.06*dt);
-camLeadX+=(ax*reach-camLeadX)*k;camLeadY+=(ay*reach-camLeadY)*k;}
+const dec=Math.pow(0.9,dt);
+if(!player||player.health<=0){camLeadX*=dec;camLeadY*=dec;return;}
+let tx=0,ty=0;
+if(touchMode){
+if(touchState.aim.id!==null){tx=touchState.aim.dx*75;ty=touchState.aim.dy*75;}
+}else{
+const dx=input.mouseX-W/2,dy=input.mouseY-H/2,md=Math.hypot(dx,dy);
+if(md>1){const reach=Math.min(90,md*0.24);tx=dx/md*reach;ty=dy/md*reach;}}
+const vx=player.vel.x*16,vy=player.vel.y*16,vm=Math.hypot(vx,vy);
+if(vm>1){const vr=Math.min(75,vm);tx+=vx/vm*vr;ty+=vy/vm*vr;}
+const k=Math.min(1,0.08*dt);
+camLeadX+=(tx-camLeadX)*k;camLeadY+=(ty-camLeadY)*k;}
 
 /* ---------- keyboard: by key position, so it works on any layout ---------- */
 const MOVE_CODES=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 const keysDown=new Set();let kbLastV=0,kbLastH=0;
 function kbAxes(){const k=c=>keysDown.has(c);
 const up=k('KeyW')||k('ArrowUp'),dn=k('KeyS')||k('ArrowDown'),lf=k('KeyA')||k('ArrowLeft'),rt=k('KeyD')||k('ArrowRight');
-input.throttle=(up&&dn)?kbLastV:(up?1:(dn?-1:0));
-input.steer=(lf&&rt)?kbLastH:(rt?1:(lf?-1:0));}
-function kbClear(){keysDown.clear();kbLastV=0;kbLastH=0;}
+const tv=(up&&dn)?kbLastV:(up?1:(dn?-1:0));
+const th=(lf&&rt)?kbLastH:(rt?1:(lf?-1:0));
+input.throttle=tv;input.steer=th;
+const len=Math.hypot(th,-tv);
+input.moveX=len>0?th/len:0;
+input.moveY=len>0?-tv/len:0;}
+function kbClear(){keysDown.clear();kbLastV=0;kbLastH=0;shiftHeld=false;}
 function menuBack(){
 if(gameState===STATE.PAUSED){resumeGame();return true;}
 const root=overlay;if(!root||root.classList.contains('hidden'))return false;
@@ -2716,33 +2766,35 @@ const pick=bs.find(b=>txt(b)==='BACK')||bs.find(b=>txt(b).startsWith('BACK')&&!t
 if(pick){pick.click();return true;}return false;}
 function isTyping(e){const t=e.target;return t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search|email|number)$/i.test(t.type||'text')));}
 window.addEventListener('keydown',e=>{
-if(isTyping(e))return;
-useTouchUI(false);Snd.init();setDevice('kbm');
+if(isTyping(e)||e.ctrlKey||e.metaKey||e.altKey)return;
 const c=e.code;
-if(gameState===STATE.PLAYING){
-if(c==='Space'||c.startsWith('Arrow'))e.preventDefault();
 if(MOVE_CODES.has(c)){keysDown.add(c);
-if(c==='KeyW'||c==='ArrowUp')kbLastV=1;if(c==='KeyS'||c==='ArrowDown')kbLastV=-1;
-if(c==='KeyA'||c==='ArrowLeft')kbLastH=-1;if(c==='KeyD'||c==='ArrowRight')kbLastH=1;kbAxes();}
-if(c==='KeyC')input.ammo=(input.ammo+1)%3;
-if(c==='Digit1')input.ammo=0;if(c==='Digit2')input.ammo=1;if(c==='Digit3')input.ammo=2;
-if(c==='KeyF')activateBrace();
-if(c==='KeyG')activateVolley();
-if((c==='ShiftLeft'||c==='ShiftRight')&&!e.repeat){if(sprintHold)input.sprint=true;else input.sprint=!input.sprint;}
+if(!e.repeat){if(c==='KeyW'||c==='ArrowUp')kbLastV=1;if(c==='KeyS'||c==='ArrowDown')kbLastV=-1;
+if(c==='KeyA'||c==='ArrowLeft')kbLastH=-1;if(c==='KeyD'||c==='ArrowRight')kbLastH=1;}}
+if(c==='ShiftLeft'||c==='ShiftRight'){keysDown.add(c);shiftHeld=true;
+if(!e.repeat&&gameState===STATE.PLAYING){if(sprintHold)input.sprint=true;else input.sprint=!input.sprint;}}
+useTouchUI(false);Snd.init();setDevice('kbm');
+if(gameState===STATE.PLAYING){
+if(c==='Space'||c==='Tab'||c.startsWith('Arrow'))e.preventDefault();
+if(MOVE_CODES.has(c))kbAxes();
+if(c==='KeyC'&&!e.repeat){const nx=(input.ammo+1)%3;input.ammo=(nx===2&&!ammoUsable(2))?0:nx;}
+if(c==='Digit1')input.ammo=0;if(c==='Digit2')input.ammo=1;if(c==='Digit3'&&ammoUsable(2))input.ammo=2;
+if(c==='KeyF'&&!e.repeat)activateBrace();
+if(c==='KeyG'&&!e.repeat)activateVolley();
 if(c==='Space'&&!e.repeat)startCharge();
-if(c==='Minus'||c==='NumpadSubtract')zoomBy(-0.1);
-if(c==='Equal'||c==='NumpadAdd')zoomBy(0.1);
+if((c==='Minus'||c==='NumpadSubtract')&&!e.repeat)zoomBy(-0.1);
+if((c==='Equal'||c==='NumpadAdd')&&!e.repeat)zoomBy(0.1);
 if((c==='Escape'||c==='KeyP')&&!e.repeat)showPause();}
 else if(!e.repeat){
+if(c==='Space'&&gameState===STATE.PAUSED)e.preventDefault();
 if(c==='Escape'){if(menuBack())e.preventDefault();}
 else if((c==='Enter'||c==='NumpadEnter')&&gameState===STATE.PAUSED){e.preventDefault();resumeGame();}}});
 window.addEventListener('keyup',e=>{const c=e.code;
-if(MOVE_CODES.has(c)){keysDown.delete(c);if(gameState===STATE.PLAYING)kbAxes();}
-if((c==='ShiftLeft'||c==='ShiftRight')&&sprintHold)input.sprint=false;
+if(MOVE_CODES.has(c)){keysDown.delete(c);if(gameState===STATE.PLAYING&&lastDevice==='kbm')kbAxes();}
+if(c==='ShiftLeft'||c==='ShiftRight'){keysDown.delete(c);shiftHeld=keysDown.has('ShiftLeft')||keysDown.has('ShiftRight');if(sprintHold)input.sprint=shiftHeld;}
 if(c==='Space')releaseCharge(false);});
 /* leaving the window: drop every held control and pause the fight */
-function lostFocus(){input.fire.active=false;input.fire.sway=0;input.throttle=0;input.steer=0;input.sprint=false;input.lookBack=false;kbClear();fireBuf=null;
-touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.press={};
+function lostFocus(){kbClear();clearTouchInput();
 if(gameState===STATE.PLAYING&&player)showPause();}
 window.addEventListener('blur',lostFocus);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lostFocus();});
@@ -2755,6 +2807,7 @@ if(Math.hypot(x-(W/2+g.dx),y-g.y)<g.r+6)return'fan';return null;}
 canvas.addEventListener('mousemove',e=>{if(e.movementX||e.movementY){useTouchUI(false);setDevice('kbm');}
 if(touchMode)return;input.mouseX=e.clientX;input.mouseY=e.clientY;});
 canvas.addEventListener('mousedown',e=>{useTouchUI(false);Snd.init();setDevice('kbm');
+input.mouseX=e.clientX;input.mouseY=e.clientY;
 if(gameState===STATE.PLAYING&&e.button===0){const B=pauseBtnRect();
 if(Math.hypot(e.clientX-B.x,e.clientY-B.y)<B.r*1.15){showPause();return;}
 const ch=chipAt(e.clientX,e.clientY);if(ch==='cover'){activateBrace();return;}if(ch==='fan'){activateVolley();return;}}
@@ -2779,30 +2832,35 @@ else if(player.cooldown<=0&&!input.fire.active){player.shootArrow(input.ammo,fir
 let padFireLatch=false,padFiring=false,padAimDir=null,padLT=false,padNav={dir:'',t:0,n:0},padSel=null;
 function padRumbleScale(){return padOpts.vib;}
 function pollGamepad(){
-if(!navigator.getGamepads)return;
+if(!navigator.getGamepads||wantsLandscape())return;
 let pads;try{pads=navigator.getGamepads();}catch(e){return;}
-let gp=null;for(const p of pads||[]){if(p&&p.connected){gp=p;break;}}
+let gp=null,bestScore=-1;
+for(const p of pads||[]){if(!p||!p.connected)continue;
+const m=Math.max(Math.hypot(p.axes[0]||0,p.axes[1]||0),Math.hypot(p.axes[2]||0,p.axes[3]||0));
+const btn=p.buttons.some(b=>b&&b.pressed);
+const sc=(btn?10:0)+m+(p.mapping==='standard'?0.05:0);
+if(sc>bestScore){bestScore=sc;gp=p;}}
 if(!gp)return;
 const now={};for(let i=0;i<gp.buttons.length;i++)now[i]=!!(gp.buttons[i]&&gp.buttons[i].pressed);
 const val=i=>gp.buttons[i]?gp.buttons[i].value:0;
 const edge=i=>now[i]&&!padPrev[i];
 const ax0=gp.axes[0]||0,ay0=gp.axes[1]||0,ax2=gp.axes[2]||0,ay2=gp.axes[3]||0;
 const lm=Math.hypot(ax0,ay0),rm=Math.hypot(ax2,ay2);
-let any=lm>0.3||rm>0.3;for(const i in now)if(now[i])any=true;
+const trig=val(6)>0.4||val(7)>0.35;
+let any=lm>0.38||rm>0.38||trig;for(const i in now)if(now[i])any=true;
 if(any){if(!padMode){padMode=true;Snd.init();}if(lastDevice!=='pad'){useTouchUI(false);setDevice('pad');}}
 try{
-if(gameState!==STATE.PLAYING){padFiring=false;padMenu(now,edge,ax0,ay0,lm,ay2);}
+if(gameState!==STATE.PLAYING){padFiring=false;if(gameState!==STATE.TOUCHLAYOUT)padMenu(now,edge,ax0,ay0,lm,ay2);}
 else if(lastDevice==='pad')padBattle(now,edge,val,ax0,ay0,lm,ax2,ay2,rm);}
 finally{for(let i=0;i<gp.buttons.length;i++)padPrev[i]=now[i];}}
 function padBattle(now,edge,val,ax0,ay0,lm,ax2,ay2,rm){
 /* ride */
 const DZ=0.18;
-if(lm<DZ){input.throttle=0;input.steer=0;}
+if(lm<DZ){input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;}
 else{const m=Math.min(1,(lm-DZ)/(1-DZ));
-if(padOpts.steer==='tank'||!player){input.throttle=clamp(-ay0/lm*m*1.3,-1,1);input.steer=clamp(ax0/lm*m*1.3,-1,1);}
-else{const c=aimCenter(),w=worldAt(c.x+ax0/lm*200,c.y+ay0/lm*200);
-const want=Math.atan2(w.y-player.pos.y,w.x-player.pos.x),d=deltaAngle(player.angle,want);
-input.steer=clamp(d*2.5,-1,1);input.throttle=m*(Math.abs(d)>2.0?0.4:1);}}
+const nx=ax0/lm,ny=ay0/lm;
+input.moveX=nx*m;input.moveY=ny*m;
+input.throttle=clamp(-ny*m*1.25,-1,1);input.steer=clamp(nx*m*1.25,-1,1);}
 /* aim: a round dead zone, measured from the gun */
 padAimR=Math.max(110,Math.min(W,H)*0.26);
 if(rm>0.25)padAimDir={x:ax2/rm,y:ay2/rm};
@@ -2866,10 +2924,11 @@ window.addEventListener('gamepadconnected',()=>{padMode=true;toast('Controller c
 window.addEventListener('gamepaddisconnected',()=>{
 let still=false;try{for(const p of navigator.getGamepads()||[])if(p&&p.connected)still=true;}catch(e){}
 if(still)return;
-padMode=false;input.throttle=0;input.steer=0;input.sprint=false;input.lookBack=false;padFiring=false;padAimDir=null;
+padMode=false;if(lastDevice==='pad'){
+kbClear();input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;input.sprint=false;input.lookBack=false;padFiring=false;padAimDir=null;
 if(input.fire.active){input.fire.active=false;input.fire.sway=0;}
-if(lastDevice==='pad')setDevice('kbm');
-if(gameState===STATE.PLAYING&&player)showPause();
+setDevice('kbm');
+if(gameState===STATE.PLAYING&&player)showPause();}
 toast('Controller disconnected');});
 /* button names for whatever the player is holding */
 function glyph(act){const pad=padIsLast(),tm=touchMode;
@@ -2959,17 +3018,17 @@ for(const b of btns){const p=cfg.pos[b.id];
 if(p&&typeof p.x==='number'){b.x=clamp(p.x,0,1)*W;b.y=clamp(p.y,0,1)*H;}}
 /* nothing may sit off the edge, however big the buttons are set */
 for(const b of btns){const rr=(b.id==='pause'?bs*0.85:bs)*1.05;
-b.x=clamp(b.x,rr,W-rr);b.y=clamp(b.y,rr,H-rr);}
-moveC={x:clamp(moveC.x,r,W-r),y:clamp(moveC.y,r,H-r)};
-aimC={x:clamp(aimC.x,r,W-r),y:clamp(aimC.y,r,H-r)};
+b.x=clamp(b.x,rr+SAFE.l,W-rr-SAFE.r);b.y=clamp(b.y,rr+SAFE.t,H-rr-SAFE.b);}
 const mp=cfg.pos.__move,ap=cfg.pos.__aim;
 if(mp&&typeof mp.x==='number'){moveC={x:clamp(mp.x,0,1)*W,y:clamp(mp.y,0,1)*H};}
 if(ap&&typeof ap.x==='number'){aimC={x:clamp(ap.x,0,1)*W,y:clamp(ap.y,0,1)*H};}
+moveC={x:clamp(moveC.x,r+SAFE.l,W-r-SAFE.r),y:clamp(moveC.y,r+SAFE.t,H-r-SAFE.b)};
+aimC={x:clamp(aimC.x,r+SAFE.l,W-r-SAFE.r),y:clamp(aimC.y,r+SAFE.t,H-r-SAFE.b)};
 return{r,bs,moveC,aimC,btns,portrait};}
 function setAimFromStick(dx,dy){
-const L=touchLayout();
-input.mouseX=W/2+dx*L.r*2.6;
-input.mouseY=H/2+dy*L.r*2.6;}
+const L=touchLayout(),c=aimCenter();
+input.mouseX=c.x+dx*L.r*2.6;
+input.mouseY=c.y+dy*L.r*2.6;}
 function touchButtonAt(x,y){
 const L=touchLayout();
 for(const b of L.btns){const rr=(b.id==='pause'?L.bs*0.85:L.bs)*1.25;
@@ -2992,7 +3051,10 @@ else{/* a plain tap swaps between the rifle and your last special */
 if(input.ammo===0){if(!setAmmo(lastSpecial))setAmmo(lastSpecial===1?2:1);}
 else setAmmo(0);}
 loadRadial.on=false;loadRadial.choice=-1;}
-if(id==='fire'&&touchState.aim.id===null){input.fire.active=false;input.fire.sway=0;}}
+if(id==='fire'){
+if(touchState.aim.id===null){
+if(fireModeIs()==='hold'&&input.fire.active)releaseCharge(false);
+else{input.fire.active=false;input.fire.sway=0;}}}}
 function drawTouchControls(){
 if(!touchMode||gameState!==STATE.PLAYING)return;
 const L=touchLayout();
@@ -3057,26 +3119,46 @@ const hover=window.matchMedia('(hover:hover)').matches;
 return coarse&&!fine&&!hover;}catch(e){return false;}}
 if(deviceIsTouch())touchMode=true;
 /* whichever the player actually uses wins, live */
-function useTouchUI(on){if(touchMode===on)return;touchMode=on;clearTouchInput();}
+function useTouchUI(on){if(touchMode===on)return;touchMode=on;clearTouchInput();if(!on&&lastDevice==='kbm')kbAxes();}
+function applyTouchControls(){
+if(!touchMode||gameState!==STATE.PLAYING)return;
+if(touchState.move.id!==null){
+const dx=touchState.move.dx,dy=touchState.move.dy,mag=Math.hypot(dx,dy),dz=0.14;
+if(mag<dz){input.moveX=0;input.moveY=0;input.throttle=0;input.steer=0;touchState.move.fullT=0;input.sprint=false;}
+else{const m=Math.min(1,(mag-dz)/(1-dz)),nx=dx/mag,ny=dy/mag;
+input.moveX=nx*m;input.moveY=ny*m;
+input.throttle=clamp(-ny*m*1.25,-1,1);input.steer=clamp(nx*m*1.25,-1,1);
+const allowSpur=(padOpts.steer==='direct'||-ny>0.35);
+if(mag>0.93&&allowSpur&&(!player||!player.winded)){if(!touchState.move.fullT)touchState.move.fullT=performance.now();}
+else{touchState.move.fullT=0;if(mag<0.62)input.sprint=false;}}}
+else{input.moveX=0;input.moveY=0;input.throttle=0;input.steer=0;touchState.move.fullT=0;}
+if(touchState.aim.id!==null&&touchState.aim.moved){setAimFromStick(touchState.aim.dx,touchState.aim.dy);}}
 canvas.addEventListener('pointerdown',e=>{
-if(gameState===STATE.TOUCHLAYOUT){if(layoutPointerDown(e.clientX,e.clientY,e.pointerId))e.preventDefault();return;}
+if(gameState===STATE.TOUCHLAYOUT){try{canvas.setPointerCapture(e.pointerId);}catch(err){}if(layoutPointerDown(e.clientX,e.clientY,e.pointerId))e.preventDefault();return;}
 if(e.pointerType==='mouse')return;
+if(wantsLandscape()){e.preventDefault();return;}
 Snd.init();useTouchUI(true);setDevice('touch');tryLockLandscape();
-if(gameState!==STATE.PLAYING)return;
+if(gameState!==STATE.PLAYING){e.preventDefault();return;}
 e.preventDefault();
 const x=e.clientX,y=e.clientY;
 try{canvas.setPointerCapture(e.pointerId);}catch(err){}
 const b=touchButtonAt(x,y);
-if(b){touchState.press[b.id]=e.pointerId;pressTouchButton(b.id);return;}
+if(b){if(touchState.press[b.id]===undefined){touchState.press[b.id]=e.pointerId;pressTouchButton(b.id);}return;}
 const LL=touchLayout();
 const dm=Math.hypot(x-LL.moveC.x,y-LL.moveC.y),da=Math.hypot(x-LL.aimC.x,y-LL.aimC.y);
-const wantMove=(dm<=da&&touchState.move.id===null)||(touchState.aim.id!==null&&touchState.move.id===null);
-if(wantMove){{touchState.move.id=e.pointerId;touchState.move.cx=x;touchState.move.cy=y;touchState.move.dx=0;touchState.move.dy=0;}}
-else{if(touchState.aim.id===null){touchState.aim.id=e.pointerId;touchState.aim.cx=x;touchState.aim.cy=y;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=true;touchState.aim.moved=false;}}},{passive:false});
+const leftHand=touchCfg().hand==='left';
+const onMoveSide=leftHand?(x>W*0.48):(x<W*0.52);
+const wantMove=(dm<=da&&touchState.move.id===null)||(onMoveSide&&touchState.move.id===null);
+if(wantMove){
+const cx=clamp(x,LL.r+SAFE.l,W-LL.r-SAFE.r),cy=clamp(y,LL.r+SAFE.t,H-LL.r-SAFE.b);
+touchState.move.id=e.pointerId;touchState.move.cx=cx;touchState.move.cy=cy;touchState.move.dx=0;touchState.move.dy=0;touchState.move.fullT=0;}
+else if(touchState.aim.id===null){
+const cx=clamp(x,LL.r+SAFE.l,W-LL.r-SAFE.r),cy=clamp(y,LL.r+SAFE.t,H-LL.r-SAFE.b);
+touchState.aim.id=e.pointerId;touchState.aim.cx=cx;touchState.aim.cy=cy;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=true;touchState.aim.moved=false;touchState.aim.firedFull=false;}},{passive:false});
 canvas.addEventListener('pointermove',e=>{
 if(gameState===STATE.TOUCHLAYOUT){if(layoutPointerMove(e.clientX,e.clientY,e.pointerId))e.preventDefault();return;}
 if(e.pointerType==='mouse')return;
-if(gameState!==STATE.PLAYING)return;
+if(gameState!==STATE.PLAYING||wantsLandscape())return;
 e.preventDefault();
 const L=touchLayout();
 const upd=(st)=>{
@@ -3086,11 +3168,7 @@ if(mag>1){dx/=mag;dy/=mag;}
 st.dx=dx;st.dy=dy;
 return Math.min(1,mag);};
 if(e.pointerId===touchState.move.id){
-const mag=upd(touchState.move);
-const dz=0.16;
-if(mag<dz){input.throttle=0;input.steer=0;input.sprint=false;}
-else{input.throttle=clamp(-touchState.move.dy*1.35,-1,1);input.steer=clamp(touchState.move.dx*1.35,-1,1);
-if(mag>0.95){if(!touchState.move.fullT)touchState.move.fullT=performance.now();}else{touchState.move.fullT=0;if(mag<0.62)input.sprint=false;}}}
+upd(touchState.move);applyTouchControls();return;}
 if(loadRadial.on&&e.pointerId===touchState.press.load){
 const dx=e.clientX-loadRadial.x,dy=e.clientY-loadRadial.y,d=Math.hypot(dx,dy);
 if(d>L.bs*0.85){loadRadial.moved=true;
@@ -3105,17 +3183,22 @@ return;}
 else if(e.pointerId===touchState.aim.id){
 const mag=upd(touchState.aim);
 if(mag>0.18){setAimFromStick(touchState.aim.dx,touchState.aim.dy);
-if(!touchState.aim.moved){touchState.aim.moved=true;
+if(!touchState.aim.moved){touchState.aim.moved=true;touchState.aim.firedFull=false;
 if(touchCfg().stickFire)startCharge();}}}},{passive:false});
 function endTouchPointer(id){
-if(id===touchState.move.id){touchState.move.fullT=0;touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;input.throttle=0;input.steer=0;input.sprint=false;}
-else if(id===touchState.aim.id){const flick=touchState.aim.moved&&touchCfg().stickFire;
-touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=false;touchState.aim.moved=false;
-if(!touchState.press.fire){if(flick&&input.fire.active&&fireModeIs()==='hold')releaseCharge(false);else{input.fire.active=false;input.fire.sway=0;}}}
+if(id===touchState.move.id){touchState.move.fullT=0;touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;input.sprint=false;}
+else if(id===touchState.aim.id){const flick=touchState.aim.moved&&touchCfg().stickFire,alreadyFull=!!touchState.aim.firedFull;
+touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=false;touchState.aim.moved=false;touchState.aim.firedFull=false;
+if(!touchState.press.fire){if(flick&&!alreadyFull&&input.fire.active&&fireModeIs()==='hold')releaseCharge(false);else{input.fire.active=false;input.fire.sway=0;}}}
 for(const k in touchState.press){if(touchState.press[k]===id){releaseTouchButton(k);delete touchState.press[k];}}}
-canvas.addEventListener('pointerup',e=>{if(gameState===STATE.TOUCHLAYOUT){layoutPointerUp(e.pointerId);return;}
-if(e.pointerType==='mouse')return;e.preventDefault();endTouchPointer(e.pointerId);},{passive:false});
-canvas.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')return;endTouchPointer(e.pointerId);});
+function handlePointerEnd(e){
+if(gameState===STATE.TOUCHLAYOUT){layoutPointerUp(e.pointerId);return;}
+if(e.pointerType==='mouse')return;
+if(e.type==='pointerup'&&e.cancelable)e.preventDefault();
+endTouchPointer(e.pointerId);}
+window.addEventListener('pointerup',handlePointerEnd,{passive:false});
+window.addEventListener('pointercancel',handlePointerEnd);
+canvas.addEventListener('lostpointercapture',e=>{if(e.pointerType!=='mouse')handlePointerEnd(e);});
 /* B27: keyboard and mouse handlers live with the Build 27 input block */
 
 /* ============ UI SCREENS ============ */
@@ -3460,7 +3543,7 @@ showScreen('<div class="overline">Settings</div><h1>SOUND & <span>SADDLE</span><
 (isTouchDev()?'<div class="settings-row"><label>Smart Load</label>'+
 '<button class="btn" style="flex:1" onclick="setSmartLoad('+(touchCfg().smart?'false':'true')+')"><b>'+(touchCfg().smart?'SMART LOAD: ON':'SMART LOAD: OFF')+'</b><span>'+(touchCfg().smart?'Line up on a camp and dynamite arms itself':'You choose your load yourself')+'</span></button></div>'+
 '<div class="settings-row"><label>Aim Stick</label>'+
-'<button class="btn" style="flex:1" onclick="setStickFire('+(touchCfg().stickFire?'false':'true')+')"><b>'+(touchCfg().stickFire?'AIMS &amp; FIRES':'AIMS ONLY')+'</b><span>'+(touchCfg().stickFire?'Push to aim, lift to shoot — the FIRE button also works':'The stick only aims; shoot with the FIRE button')+'</span></button></div>'+
+'<button class="btn" style="flex:1" onclick="setStickFire('+(touchCfg().stickFire?'false':'true')+')"><b>'+(touchCfg().stickFire?'AIMS &amp; FIRES':'AIMS ONLY')+'</b><span>'+(touchCfg().stickFire?'Push to aim, lift to shoot — hides the FIRE button':'The stick only aims; shoot with the FIRE button')+'</span></button></div>'+
 '<div class="settings-row"><label>Auto-Landscape</label>'+
 '<button class="btn" style="flex:1" onclick="setAutoLandscape('+(touchCfg().auto?'false':'true')+')"><b>'+(touchCfg().auto?'AUTO-LANDSCAPE: ON':'AUTO-LANDSCAPE: OFF')+'</b><span>'+(touchCfg().auto?'Prefers landscape on touch devices':'Play in any orientation')+'</span></button></div>':'')+
 '<div class="settings-row"><label>Fire Mode</label>'+
@@ -3479,14 +3562,14 @@ showScreen('<div class="overline">Settings</div><h1>SOUND & <span>SADDLE</span><
 '<button class="btn" style="flex:1" onclick="setFx(\'fps\')"><b>FRAME COUNTER: '+(perf.show?'ON':'OFF')+'</b><span>Shows frames per second during a fight</span></button></div>'+
 '<div class="settings-row"><label>Spur Key</label>'+
 '<button class="btn" style="flex:1" onclick="setInp(\'sprint\')"><b>SHIFT: '+(sprintHold?'HOLD TO SPUR':'TAP TO TOGGLE')+'</b><span>'+(sprintHold?'Spur while Shift is held, ease off when you let go':'Tap Shift once to spur, again to ease off')+'</span></button></div>'+
-'<div class="settings-row"><label>Controller Steering</label>'+
-'<button class="btn" style="flex:1" onclick="setInp(\'padsteer\')"><b>STICK: '+(padOpts.steer==='direct'?'DIRECT':'TANK')+'</b><span>'+(padOpts.steer==='direct'?'The horse rides the way the left stick points on screen':'Up is forward and left/right turn the horse, like the keyboard')+'</span></button></div>'+
+'<div class="settings-row"><label>Steering</label>'+
+'<button class="btn" style="flex:1" onclick="setInp(\'padsteer\')"><b>STEER: '+(padOpts.steer==='direct'?'DIRECT':'TANK')+'</b><span>'+(padOpts.steer==='direct'?'The horse rides the way you press or point on screen (WASD, stick, controller)':'W/Up accelerates, S/Down brakes or backs up, and A/D or Left/Right turns the horse')+'</span></button></div>'+
 '<div class="settings-row"><label>Vibration</label><input type="range" min="0" max="100" value="'+Math.round(padOpts.vib*100)+'" oninput="setVib(this.value,this)"><span style="width:44px;text-align:right;font-weight:800"></span></div>'+
 (isTouchDev()?'<div class="settings-row"><label>Aim Help</label>'+
 '<button class="btn" style="flex:1" onclick="setInp(\'assist\')"><b>AIM HELP: '+(aimAssistOn()?'ON':'OFF')+'</b><span>'+(aimAssistOn()?'On touch, a shot within a hair of a rider leads him for you':'Every touch shot goes exactly where the stick points')+'</span></button></div>'+
 '<div class="settings-row"><label>Controls</label>'+
 '<button class="btn" style="flex:1" onclick="layoutReturnTo=settingsReturnTo;showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move, mirror and resize the on-screen controls</span></button></div>':'')+
-'<div class="note">Keyboard: WASD or arrows ride (any keyboard layout) · hold SHIFT to spur · hold SPACE or the left button to settle, release to fire · F or right-click Cover · G Fan Fire · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or the D-pad picks your load · X or L3 spurs · START pauses. In menus the D-pad moves, A picks and B goes back.</div>'+
+'<div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable above) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div>'+
 '<div class="modebtns"><button class="btn" onclick="settingsBack()"><b>BACK</b></button></div>');
 document.querySelectorAll('.settings-row input').forEach(inp=>{const v=inp.nextElementSibling;v.textContent=inp.value+'%';});}
 function setFx(k){try{if(k==='slow'){fxOpts.slow=!fxOpts.slow;localStorage.setItem('outlaw_slowmo',fxOpts.slow?'1':'0');}
@@ -3500,7 +3583,7 @@ Save.touch.fireMode=m;Save.save();showSettings();}
 function isTouchDev(){try{return touchMode||('ontouchstart' in window)||navigator.maxTouchPoints>0;}catch(e){return touchMode;}}
 function setInp(k){try{
 if(k==='sprint'){sprintHold=!sprintHold;localStorage.setItem('outlaw_sprint',sprintHold?'hold':'toggle');input.sprint=false;}
-else if(k==='padsteer'){padOpts.steer=padOpts.steer==='direct'?'tank':'direct';localStorage.setItem('outlaw_padsteer',padOpts.steer);}
+else if(k==='padsteer'){padOpts.steer=padOpts.steer==='direct'?'tank':'direct';localStorage.setItem('outlaw_steer',padOpts.steer);localStorage.setItem('outlaw_padsteer',padOpts.steer);}
 else if(k==='assist'){localStorage.setItem('outlaw_assist',aimAssistOn()?'0':'1');}}catch(e){}
 const y=overlay.querySelector('.log')?overlay.querySelector('.log').scrollTop:0;showSettings();const l=overlay.querySelector('.log');if(l)l.scrollTop=y;}
 function setVib(v,el){padOpts.vib=clamp(v/100,0,1);try{localStorage.setItem('outlaw_vib',String(padOpts.vib));}catch(e){}if(el&&el.nextElementSibling)el.nextElementSibling.textContent=v+'%';rumble(0.5,0.5,120);}
@@ -3512,10 +3595,12 @@ if(k==='music'){if(Snd.musicGain)Snd.musicGain.gain.value=val*0.9;lsSet('horde_m
 else{if(Snd.sfxGain)Snd.sfxGain.gain.value=val;lsSet('horde_sfx',val);}
 const span=el?el.nextElementSibling:null;if(span)span.textContent=v+'%';}
 function clearTouchInput(){
-touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;
-touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.moved=false;
+touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;touchState.move.fullT=0;
+touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=false;touchState.aim.moved=false;touchState.aim.firedFull=false;
 touchState.press={};
-input.throttle=0;input.steer=0;input.lookBack=false;input.fire.active=false;input.fire.sway=0;}
+loadRadial.on=false;loadRadial.choice=-1;loadRadial.pid=null;
+input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;input.sprint=false;input.lookBack=false;
+input.fire.active=false;input.fire.sway=0;input.fire.heldMs=0;fireBuf=null;}
 function showPause(){clearTouchInput();gameState=STATE.PAUSED;Snd.setSection('paused');
 const modeLabel=gameMode==='campaign'?('Level '+curLevel+' · '+DIFF[difficulty].name):({hunt:'Range War',escort:'Wagon Run',assassin:'Bounty Hunt',hill:'Hold the Homestead'})[gameMode];
 showScreen('<div class="overline">Paused</div><h1>REINS <span>DOWN</span></h1><div class="rule">✦</div>'+
@@ -3528,7 +3613,7 @@ showScreen('<div class="overline">Paused</div><h1>REINS <span>DOWN</span></h1><d
 (G3.ok?'<button class="btn" onclick="setView()"><b>'+(view2d?'🗺 VIEW: FLAT 2D':'🏔 VIEW: 3D DIORAMA')+'</b><span>'+((view2d!==!v3)?'Switches at the next battle':'Switch view — takes effect at the next battle')+'</span></button>':'')+
 (touchMode?'<button class="btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move the on-screen controls</span></button>':'')+
 '<button class="btn hunt" onclick="confirmAbandon(this)"><b>RIDE BACK TO TOWN</b><span>Abandon the ride</span></button></div>');}
-function resumeGame(){padFireLatch=true;kbClear();input.throttle=0;input.steer=0;gameState=STATE.PLAYING;Snd.setSection(Snd.battleSection||'battle');hideOverlay();lastTime=performance.now();}
+function resumeGame(){padFireLatch=true;fireBuf=null;clearTouchInput();if(lastDevice==='kbm')kbAxes();gameState=STATE.PLAYING;Snd.setSection(Snd.battleSection||'battle');hideOverlay();lastTime=performance.now();}
 function showEnd(kind,title,accent,note,stars,goldEarned){clearTouchInput();
 gameState=kind==='victory'?STATE.VICTORY:STATE.DEFEAT;
 Snd.setSection(kind==='victory'?'victory':'defeat');
@@ -3572,8 +3657,9 @@ caravanTarget=null;hillYurt=null;runGold=0;runKills=0;runDamageTaken=0;
 isBracing=false;braceTimer=0;braceCooldown=0;volleyCooldown=0;
 boosts={speed:0,damage:0,shield:0};tempEscort=null;tempEscortTimer=0;
 expiredGold=0;salvageGold=0;allyRespawnTimer=0;shrineTimer=600;
-input.fire.active=false;input.sprint=false;input.fire.sway=0;
-touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.press={};
+clearTouchInput();
+padFiring=false;padAimDir=null;padLT=false;padFireLatch=false;
+if(lastDevice==='kbm')kbAxes();
 homeCampLost=false;
 campaignJob=(mode==='campaign')?levelJob(level):'raid';
 if(mode==='tutorial'){campHome=new Vec2(0,-520);campFoe=new Vec2(0,520);}
@@ -3599,7 +3685,7 @@ player=new HorseRider(0,0,true,0,null);
 player.maxHealth=200+Save.upgLv('hull')*30;player.health=player.maxHealth;
 player.baseDamage=(16+Save.upgLv('cannons')*3)*curGun().dmg;if(mode==='campaign')player.baseDamage*=1+Math.min(3,(level-1)*0.006);player.damage=player.baseDamage;
 player.baseSpeed=4.8+Save.upgLv('sails')*0.25;player.maxSpeed=player.baseSpeed;
-player.stamina=100;player.iframe=0;player.fireCharges=5+Save.upgLv('powder')*2;
+player.stamina=100;player.iframe=0;player.cooldown=0;player.fireCharges=5+Save.upgLv('powder')*2;
 if(mode==='campaign'&&campaignJob==='escort'){
 player.pos=new Vec2(-caravanDir.x*860-caravanDir.y*70,-caravanDir.y*860+caravanDir.x*70);player.angle=caravanAng;}
 else if(mode==='campaign'&&campaignJob==='bounty'){
@@ -3616,6 +3702,7 @@ player.angle=Math.atan2(campFoe.y-campHome.y,campFoe.x-campHome.x);}
 else if(mode==='hill')player.pos=new Vec2(0,-130);
 else player.pos=new Vec2(0,-100);
 const effL=mode==='campaign'?level:(mode==='escort'?10:(mode==='assassin'?currentL():(mode==='hill'?5:3)));
+if(lastDevice==='kbm'&&input.mouseX===0&&input.mouseY===0){input.mouseX=W/2+Math.cos(player.angle)*160;input.mouseY=H/2+Math.sin(player.angle)*160;}
 buildAllies(effL);
 useProvisions(mode);
 {const bl=(currentBiome.terr&&currentBiome.terr.bl)||0.45;
@@ -3729,8 +3816,8 @@ soundTick(dt);
 if(damageFlash>0)damageFlash=Math.max(0,damageFlash-0.03*dt);
 if(streakTimer>0){streakTimer-=dt;if(streakTimer<=0)streakCount=0;}
 if(fightOn&&!fightDone)fightSec+=dt/62.5;
-smartLoad();touchAutoFire();
-if(touchMode&&touchState.move.id===null&&(input.throttle!==0||input.steer!==0)){input.throttle=0;input.steer=0;}
+smartLoad();applyTouchControls();touchAutoFire();
+if(touchMode&&touchState.move.id===null&&(input.throttle!==0||input.steer!==0||input.moveX!==0||input.moveY!==0)){input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;}
 updateTutorial(dt);
 if(yurtAggro>0)yurtAggro-=dt;
 if(boosts.speed>0)boosts.speed-=dt;
@@ -4211,7 +4298,7 @@ let fenceGroup=null;
 function buildFence(){
 if(fenceGroup){scene.remove(fenceGroup);fenceGroup.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose();if(o.geometry!==G.box)o.geometry.dispose();}});}
 fenceGroup=new T.Group();scene.add(fenceGroup);
-const posts=[],rails=[];const L=WORLD_HALF+40,step=95;
+const posts=[],rails=[];const L=WORLD_HALF+10,step=95;
 const sides=[[-L,-L,1,0],[L,-L,0,1],[L,L,-1,0],[-L,L,0,-1]];
 seed=77;
 for(const[sx,sy,dx,dy]of sides){const n=Math.round(2*L/step);
@@ -4906,7 +4993,7 @@ const px=player?player.pos.x:0,py=player?player.pos.y:0;
 /* the same stretch of ground the flat game showed, at the same zoom */
 viewL=((touchMode?H:Math.max(H,760))/Math.max(0.3,camZoom*(1+zoomPunch)))*S*0.92;
 camD=viewL*Math.sin(PITCH)/(2*Math.tan(FOV*Math.PI/360));
-if(shakeMag>0){shakeX=(Math.random()-0.5)*shakeMag;shakeY=(Math.random()-0.5)*shakeMag;shakeMag*=0.9;if(shakeMag<0.5){shakeMag=0;shakeX=0;shakeY=0;}}
+if(shakeMag>0){shakeX=(Math.random()-0.5)*shakeMag;shakeY=(Math.random()-0.5)*shakeMag;shakeMag*=Math.pow(0.9,dt*62.5);if(shakeMag<0.5){shakeMag=0;shakeX=0;shakeY=0;}}
 const gy=gY(px,py);camYSmooth=camYSmooth===null?gy:lerp(camYSmooth,gy,Math.min(1,dt*4));
 camTarget.set(X(px+shakeX*fxOpts.shake+camKickX+camLeadX),camYSmooth,X(py+shakeY*fxOpts.shake+camKickY+camLeadY));
 camera.aspect=W/Math.max(1,H);camera.near=Math.max(1,camD*0.3);camera.far=camD*5;camera.updateProjectionMatrix();
@@ -5361,7 +5448,8 @@ if(bl>0)ctx.fillRect(0,0,bl,H);if(br<W)ctx.fillRect(br,0,W-br,H);
 if(bt>0)ctx.fillRect(0,0,W,bt);
 if(bb<H)ctx.fillRect(0,bb,W,H-bb);}
 function drawEntities(time){
-if(shakeMag>0){shakeX=(Math.random()-0.5)*shakeMag;shakeY=(Math.random()-0.5)*shakeMag;shakeMag*=0.9;if(shakeMag<0.5){shakeMag=0;shakeX=0;shakeY=0;}ctx.save();ctx.translate(shakeX,shakeY);}
+const didShake=shakeMag>0;
+if(didShake){shakeX=(Math.random()-0.5)*shakeMag*fxOpts.shake;shakeY=(Math.random()-0.5)*shakeMag*fxOpts.shake;shakeMag*=0.9;if(shakeMag<0.5){shakeMag=0;shakeX=0;shakeY=0;}ctx.save();ctx.translate(shakeX,shakeY);}
 drawBloodDecals();
 drawStuckArrows();
 for(const p of props)drawProp(p);
@@ -5401,7 +5489,7 @@ ctx.lineCap='butt';}
 if(player&&player.iframe>0&&Math.floor(player.iframe/6)%2===0){
 ctx.strokeStyle='rgba(255,229,180,0.8)';ctx.lineWidth=2.5;
 ctx.beginPath();ctx.arc(toSX(player.pos.x),toSY(player.pos.y),34*camZoom,0,Math.PI*2);ctx.stroke();}
-if(shakeMag>0||shakeX!==0||shakeY!==0)ctx.restore();
+if(didShake)ctx.restore();
 if(isDarkBiome){
 darkCtx.setTransform(dpr,0,0,dpr,0,0);
 darkCtx.clearRect(0,0,W,H);
@@ -5614,10 +5702,10 @@ ctx.fillText(hs,px0+pw-11-ctx.measureText(hs).width,py0+Math.round(16*S));
 const hf=clamp(player.health/player.maxHealth,0,1);
 hudBar(px0+11,py0+Math.round(21*S),pw-22,Math.round(9*S),hf,hf<0.3?'rgb(224,'+Math.round(70+pulse*70)+',56)':'#b8321f');
 const stf=clamp(player.stamina/100,0,1);
-hudBar(px0+11,py0+Math.round(34*S),pw-22,Math.round(6*S),stf,input.sprint?'#e8be40':'#8a9a6a',false);
-ctx.fillStyle=input.sprint?'#ffd54f':'rgba(232,214,178,0.42)';
+hudBar(px0+11,py0+Math.round(34*S),pw-22,Math.round(6*S),stf,player.winded?'#c94a3a':(input.sprint?'#e8be40':'#8a9a6a'),false);
+ctx.fillStyle=player.winded?'#e86f5e':(input.sprint?'#ffd54f':'rgba(232,214,178,0.42)');
 ctx.font='700 '+Math.round(8*S)+'px Georgia,serif';
-ctx.fillText(input.sprint?'SPURRED':'spur off',px0+11,py0+Math.round(49*S));
+ctx.fillText(player.winded?'WINDED':(input.sprint?'SPURRED':'spur off'),px0+11,py0+Math.round(49*S));
 ctx.fillStyle='rgba(232,214,178,0.55)';
 const wxs=weather.state.toUpperCase()+'   $'+runGold;
 ctx.fillText(wxs,px0+pw-11-ctx.measureText(wxs).width,py0+Math.round(49*S));
