@@ -756,7 +756,7 @@ function mountRecord(){if(!Save.mounts)Save.mounts={};if(!Save.mounts.main)Save.
 function esc(s){s=String(s);return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');}
 
 /* ================= BUILD 26 — PROGRESSION: posse training, the general store, briefings, the tally ================= */
-const BUILD_NO=26;
+const BUILD_NO=28;
 const TRAIN_MAX=5;
 function classLv(cid){return(Save.classLv&&Save.classLv[cid])||0;}
 function trainCost(cid){const lv=classLv(cid);return Math.round(400*Math.pow(lv+1,1.8)/10)*10;}
@@ -818,7 +818,7 @@ if(boss)lead='<div class="bl warn">☠ <b>'+BIOME_BOSSES[bi].nm+'</b> — '+BOSS
 else if(elite)lead='<div class="bl warn">An <b>enforcer</b> leads them'+(bi>=1?' — he throws dynamite by the handful':'')+'. Drop him and the gang breaks.</div>';
 else if(cmdr)lead='<div class="bl warn">A <b>lieutenant</b> leads them'+(bi>=1?' — he fans his revolver up close':'')+'. Drop him and the gang breaks.</div>';
 const tac=bi>=1?'<div class="bl dim">These riders flank, and shaken men fall back on their camp to rally — burn it or drop their leader to break them for good.</div>':'';
-return '<div class="brief"><div class="bh">'+(J.mark||'')+' '+J.nm+' <span>· '+B.name+' · '+DAYPART[CAMPAIGN_BIOMES[bi]]+' · '+TIER_NAMES[bi]+'</span></div>'+
+return '<div class="brief"><div class="bh">'+(J.mark||'')+' '+J.nm+' <span>· '+B.name+' · '+(levelJob(lv)==='bounty'?'Night':DAYPART[CAMPAIGN_BIOMES[bi]])+' · '+TIER_NAMES[bi]+'</span></div>'+
 '<div class="bl"><b>'+J.how+'</b></div>'+lead+tac+
 '<div class="bl">★★★ under <b>'+T.three+'s</b> of fighting · ★★ under <b>'+T.two+'s</b> · par <b>'+T.one+'s</b></div></div>';}
 function packHTML(){let any=false,h='<div class="packrow">';
@@ -834,47 +834,66 @@ if(runStreakGold>0)h+='<div class="note" style="text-align:center;margin-top:6px
 if(kind==='victory'&&runDamageTaken===0&&runKills>0)h+='<div class="note" style="text-align:center;margin-top:6px"><b>Not a scratch on you.</b></div>';
 return h;}
 /* ============ MULTIPLE SAVES ============ */
+function saveNum(v,def,min,max){v=Number(v);if(!isFinite(v))return def;if(min!==undefined&&v<min)v=min;if(max!==undefined&&v>max)v=max;return v;}
+function saveInt(v,def,min,max){return Math.round(saveNum(v,def,min,max));}
+function saveObj(v){return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}
 const Save={
-slotIndex:-1,gold:0,name:'Drifter',upgrades:{},escortSlots:2,escortLoadout:['kheshig','lancer','fire','wolf','mangudai','medic','cataphract','eagle'],
+slotIndex:-1,_dirty:false,gold:0,name:'Drifter',upgrades:{},escortSlots:2,escortLoadout:['kheshig','lancer','fire','wolf','mangudai','medic','cataphract','eagle'],
 unlocked:1,relics:[],lastDiff:'medium',bossSeen:{},
 prog:{campaign:{easy:{},medium:{},hard:{}}},
 ach:{},coat:'bay',banner:'green',armor:'leather',skin:'tan',gun:'carbine',touch:{hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,pos:{}},owned:{},mounts:{},
 counters:{kills:0,crits:0,bosses:0,threeStars:0,voyages:0,bestHunt:0,bestCaravan:0,flawless:0,bestFight:0,perfectRun:0,salvage:0},
-freshData(){return{name:'Drifter',gold:0,upgrades:{},escortSlots:2,escortLoadout:['kheshig','lancer','fire','wolf','mangudai','medic','cataphract','eagle'],unlocked:1,relics:[],lastDiff:'medium',bossSeen:{},prog:{campaign:{easy:{},medium:{},hard:{}}},ach:{},coat:'bay',banner:'green',armor:'leather',skin:'tan',gun:'carbine',touch:{hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,pos:{}},owned:{},mounts:{},counters:{kills:0,crits:0,bosses:0,threeStars:0,voyages:0,bestHunt:0,bestCaravan:0,flawless:0,bestFight:0,perfectRun:0,salvage:0}};},
-loadFrom(d){const f=this.freshData();
-this.name=d.name||f.name;this.gold=d.gold||0;this.upgrades=d.upgrades||{};
-this.escortSlots=clamp(d.escortSlots||2,2,8);
+freshData(){return{name:'Drifter',gold:0,upgrades:{},escortSlots:2,escortLoadout:['kheshig','lancer','fire','wolf','mangudai','medic','cataphract','eagle'],unlocked:1,relics:[],lastDiff:'medium',bossSeen:{},prog:{campaign:{easy:{},medium:{},hard:{}}},ach:{},coat:'bay',banner:'green',armor:'leather',skin:'tan',gun:'carbine',tutorialDone:false,touch:{hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,smart:true,pos:{}},owned:{},mounts:{},counters:{kills:0,crits:0,bosses:0,threeStars:0,voyages:0,bestHunt:0,bestCaravan:0,flawless:0,bestFight:0,perfectRun:0,salvage:0},classLv:{},prov:{},unpack:{}};},
+loadFrom(d){d=saveObj(d);const f=this.freshData();
+this.name=String(d.name||f.name).slice(0,20);this.gold=Math.max(0,Math.floor(saveNum(d.gold,0)));
+this.upgrades={};const du=saveObj(d.upgrades);for(const def of UPG_DEF){const v=saveNum(du[def.id],0,0,9999);if(v>0)this.upgrades[def.id]=Math.floor(v);}
+this.escortSlots=saveInt(d.escortSlots,2,2,8);
 let lo=Array.isArray(d.escortLoadout)?d.escortLoadout:[];
 lo=lo.slice(0,8).map(c=>ESCORT_CLASSES[c]?c:'kheshig');while(lo.length<8)lo.push('kheshig');
 this.escortLoadout=lo;
-this.unlocked=clamp(d.unlocked||1,1,TOTAL_LEVELS);
+this.unlocked=saveInt(d.unlocked,1,1,TOTAL_LEVELS);
 this.relics=Array.isArray(d.relics)?d.relics.filter(r=>RELIC_POOL.some(p=>p.id===r)):[];
-this.lastDiff=d.lastDiff||'medium';this.bossSeen=d.bossSeen||{};
-this.prog=d.prog||f.prog;
-if(!this.prog.campaign||!this.prog.campaign.easy)this.prog.campaign={easy:{},medium:{},hard:{}};
-if(d.unlocked&&d.unlocked>1&&Object.keys(this.prog.campaign.medium).length===0){for(let lv=1;lv<d.unlocked;lv++)this.prog.campaign.medium[lv]={stars:1};}
-this.ach=d.ach||{};this.coat=d.coat||'bay';this.banner=d.banner||'green';this.armor=d.armor||'leather';this.gun=(d.gun&&GUNS[d.gun])?d.gun:'carbine';
+this.lastDiff=DIFF[d.lastDiff]?d.lastDiff:'medium';
+this.bossSeen=saveObj(d.bossSeen);
+const srcProg=saveObj(d.prog),srcCamp=saveObj(srcProg.campaign),camp={};
+for(const diff of ['easy','medium','hard']){const src=saveObj(srcCamp[diff]),out={};
+for(const lv in src){const L=Number(lv);if(!Number.isInteger(L)||L<1||L>TOTAL_LEVELS)continue;const st=saveInt(saveObj(src[lv]).stars,0,0,3);if(st>0)out[L]={stars:st};}camp[diff]=out;}
+this.prog={campaign:camp};
+if(d.unlocked&&d.unlocked>1&&Object.keys(this.prog.campaign.medium).length===0){for(let lv=1;lv<this.unlocked;lv++)this.prog.campaign.medium[lv]={stars:1};}
+this.ach=saveObj(d.ach);for(const k in this.ach)this.ach[k]=!!this.ach[k];
+this.coat=COAT_COLS.some(x=>x.id===d.coat)?d.coat:'bay';this.banner=BANNER_COLS.some(x=>x.id===d.banner)?d.banner:'green';this.armor=ARMOR_STYLES.some(x=>x.id===d.armor)?d.armor:'leather';
+this.gun=(d.gun&&GUNS[d.gun])?d.gun:'carbine';
 this.tutorialDone=!!d.tutorialDone;
-this.skin=d.skin||'tan';
-this.touch=Object.assign({hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,smart:true,pos:{}},d.touch||{});
-this.owned=d.owned||{};this.mounts=d.mounts||{};
-this.classLv=d.classLv||{};this.prov=d.prov||{};this.unpack=d.unpack||{};
-this.counters=Object.assign({},f.counters,d.counters||{});},
+this.skin=SKIN_TONES.some(x=>x.id===d.skin)?d.skin:'tan';
+const dt=saveObj(d.touch);this.touch=Object.assign({hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,smart:true,pos:{}},dt);
+this.touch.hand=this.touch.hand==='left'?'left':'right';this.touch.scale=saveNum(this.touch.scale,1,0.6,1.7);
+this.touch.auto=this.touch.auto!==false;this.touch.fireMode=this.touch.fireMode==='tap'?'tap':'hold';this.touch.stickFire=this.touch.stickFire!==false;this.touch.smart=this.touch.smart!==false;
+const dp=saveObj(this.touch.pos),pos={};for(const k in dp){const p=saveObj(dp[k]);if(typeof p.x==='number'&&typeof p.y==='number'&&isFinite(p.x)&&isFinite(p.y))pos[k]={x:clamp(p.x,0,1),y:clamp(p.y,0,1)};}
+this.touch.pos=pos;
+this.owned=saveObj(d.owned);for(const k in this.owned)this.owned[k]=!!this.owned[k];
+const dm=saveObj(d.mounts),sm={};for(const k in dm){const m=saveObj(dm[k]);sm[k]={nm:String(m.nm||mountNameFor()),won:saveInt(m.won,0,0),lost:saveInt(m.lost,0,0),kills:saveInt(m.kills,0,0),gold:saveInt(m.gold,0,0),best:saveInt(m.best,0,0)};}this.mounts=sm;
+this.classLv={};const dc=saveObj(d.classLv);for(const cid in ESCORT_CLASSES){const v=saveInt(dc[cid],0,0,TRAIN_MAX);if(v>0)this.classLv[cid]=v;}
+this.prov={};const dpr=saveObj(d.prov);for(const id in PROVISIONS){const v=saveInt(dpr[id],0,0,9);if(v>0)this.prov[id]=v;}
+this.unpack={};const dup=saveObj(d.unpack);for(const id in PROVISIONS)if(dup[id])this.unpack[id]=true;
+this.counters=Object.assign({},f.counters);const dco=saveObj(d.counters);for(const k in this.counters)this.counters[k]=saveInt(dco[k],this.counters[k],0);
+this._dirty=false;},
 toData(){return{name:this.name,gold:this.gold,upgrades:this.upgrades,escortSlots:this.escortSlots,escortLoadout:this.escortLoadout,unlocked:this.unlocked,relics:this.relics,lastDiff:this.lastDiff,bossSeen:this.bossSeen,prog:this.prog,ach:this.ach,coat:this.coat,banner:this.banner,armor:this.armor,skin:this.skin,gun:this.gun,tutorialDone:this.tutorialDone,touch:this.touch,owned:this.owned,mounts:this.mounts,counters:this.counters,classLv:this.classLv||{},prov:this.prov||{},unpack:this.unpack||{}};},
-save(){SlotMgr.writeBack();},
+save(){this._dirty=false;SlotMgr.writeBack();},
+markDirty(){if(this.slotIndex>=0)this._dirty=true;},
+flush(){if(this._dirty){this._dirty=false;SlotMgr.writeBack();}},
 upgLv(id){return this.upgrades[id]||0;}};
 Save.upgCost=function(def){const lv=this.upgLv(def.id);return Math.round(def.base*Math.pow(lv+1,1.7)*(1+lv*0.2));};
 const SlotMgr={
 KEY:'horde_saves',warned:false,
-all(){try{return JSON.parse(localStorage.getItem(this.KEY)||'[]');}catch(e){return[];}},
+all(){try{const a=JSON.parse(localStorage.getItem(this.KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}},
 persist(a){try{localStorage.setItem(this.KEY,JSON.stringify(a));return true;}catch(e){if(!this.warned){this.warned=true;toast('⚠ Progress could not be saved');}return false;}},
 migrate(){try{const old=localStorage.getItem('horde_save');if(old&&this.all().length===0){this.persist([JSON.parse(old)]);}}catch(e){}},
-list(){return this.all().map((s,i)=>({slot:i,name:s.name||'Drifter',gold:s.gold||0,stars:starsOfSave(s)}));},
-load(i){const a=this.all();if(a[i]){Save.loadFrom(a[i]);Save.slotIndex=i;}},
+list(){const out=[];this.all().forEach((s,i)=>{if(s&&typeof s==='object')out.push({slot:i,name:s.name||'Drifter',gold:s.gold||0,stars:starsOfSave(s)});});return out;},
+load(i){const a=this.all();if(a[i]&&typeof a[i]==='object'){Save.loadFrom(a[i]);Save.slotIndex=i;}},
 create(name){const a=this.all();const f=Save.freshData();f.name=name;a.push(f);this.persist(a);Save.loadFrom(f);Save.slotIndex=a.length-1;},
 writeBack(){const a=this.all();if(Save.slotIndex>=0&&Save.slotIndex<a.length){a[Save.slotIndex]=Save.toData();this.persist(a);}},
 remove(i){const a=this.all();a.splice(i,1);this.persist(a);if(Save.slotIndex===i)Save.slotIndex=-1;else if(Save.slotIndex>i)Save.slotIndex--;}};
-function starsOfSave(s){let t=0;if(s.prog&&s.prog.campaign){for(const d in s.prog.campaign)for(const lv in s.prog.campaign[d])t+=s.prog.campaign[d][lv].stars||0;}return t;}
+function starsOfSave(s){let t=0;try{const c=s&&s.prog&&s.prog.campaign;if(c)for(const d in c){const o=c[d];if(!o||typeof o!=='object')continue;for(const lv in o){const e=o[lv];t+=(e&&Number(e.stars))||0;}}}catch(e){}return t;}
 function exportKhan(slot){try{const all=SlotMgr.all();const one=(typeof slot==='number'&&slot>=0&&!!all[slot]);
 const payload={game:'THE OUTLAW TRAIL',format:1,slots:one?[all[slot]]:all};
 const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -887,9 +906,10 @@ function importKhan(){const inp=document.createElement('input');inp.type='file';
 inp.addEventListener('change',function(){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
 r.onload=function(){try{const d=JSON.parse(r.result);
 const slots=Array.isArray(d)?d:(d&&Array.isArray(d.slots)?d.slots:null);
-if(!slots||!slots.length){toast('No riders in that file');return;}
-const merged=SlotMgr.all().concat(slots);
-if(SlotMgr.persist(merged)){toast('Added '+slots.length+' rider(s)');showMain();}
+const clean=(slots||[]).filter(s=>s&&typeof s==='object'&&!Array.isArray(s));
+if(!clean.length){toast('No riders in that file');return;}
+const merged=SlotMgr.all().concat(clean);
+if(SlotMgr.persist(merged)){toast('Added '+clean.length+' rider(s)');showMain();}
 else toast('Could not write the import');}catch(e){toast('Could not read that file');}};
 r.readAsText(f);});inp.click();}
 
@@ -995,7 +1015,7 @@ let isBracing=false,braceTimer=0,braceCooldown=0,volleyCooldown=0;
 let boosts={speed:0,damage:0,shield:0};
 let tempEscort=null,tempEscortTimer=0;
 let expiredGold=0,salvageGold=0;const SALVAGE_SHARE=0.85;
-let allyRespawnTimer=0,shrineTimer=600;
+let allyRespawnTimer=0,shrineTimer=600,saveClock=0,missingSlots=[];
 const windVector=new Vec2(0.8,0.4);
 const WEATHER_TYPES=['clear','rain','sandstorm','blizzard','fog'];
 const weather={state:'clear',timer:700,windMult:1,bowMult:1,spdMult:1,fireMult:1,
@@ -1101,7 +1121,7 @@ for(let i=-3;i<=3;i++){const ang=player.aimAngle+i*0.09;
 const dir=new Vec2(Math.cos(ang),Math.sin(ang));
 const p=new Arrow(player.pos.add(fwd.mul(25)),dir.mul(34).add(player.vel),0,0,(player.damage-10)*0.4);
 p.isVolley=true;p.byPlayer=true;p.life=30;p.maxRange=400;p.falloffStart=200;p.vHeight=0.4;projectiles.push(p);}
-player.cooldown=50;
+player.cooldown=50;player.cdMax=50;
 volleyCooldown=Math.round(200+500/(1+Save.upgLv('cannons')*0.085));
 Snd.gunshot('fan',1,0);triggerShake(5);camKick(player.aimAngle,9);rumble(0.6,0.8,220);runShots+=7;}
 
@@ -1329,7 +1349,7 @@ constructor(x,y,val){this.pos=new Vec2(x,y);this.val=val;this.life=700;this.bob=
 update(dt){const timingOut=this.life>0&&this.life-dt<=0;
 this.life-=dt;this.bob+=0.1*dt;
 if(player&&player.pos.sub(this.pos).mag()<42+Save.upgLv('saddle')*9){
-runGold+=this.val;Save.gold+=this.val;this.collected=true;this.life=0;Snd.coin();
+runGold+=this.val;Save.gold+=this.val;Save.markDirty();this.collected=true;this.life=0;Snd.coin();
 addDamagePopup(player.pos.x,player.pos.y,'+'+this.val+' 💰','#d4a017');return;}
 if(timingOut&&!this.collected)expiredGold+=this.val;}
 draw(camX,camY){const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY+Math.sin(this.bob)*3)*camZoom+H/2*(1-camZoom);
@@ -1353,7 +1373,7 @@ else if(this.type==='powder'){player.fireCharges=Math.min(maxFire,player.fireCha
 else if(this.type==='gust'){boosts.speed=600;addDamagePopup(player.pos.x,player.pos.y,'GUST!','#64b5f6');Snd.fanfare();}
 else if(this.type==='hotshot'){boosts.damage=600;addDamagePopup(player.pos.x,player.pos.y,'HOT SHOT!','#ff5722');Snd.fanfare();}
 else if(this.type==='reinforced'){boosts.shield=500;addDamagePopup(player.pos.x,player.pos.y,'REINFORCED!','#2e9e8f');Snd.fanfare();}
-else if(this.type==='gold'){runGold+=this.value;Save.gold+=this.value;addDamagePopup(player.pos.x,player.pos.y,'+'+this.value+' 💰','#d4a017');Snd.coin();}
+else if(this.type==='gold'){runGold+=this.value;Save.gold+=this.value;Save.markDirty();addDamagePopup(player.pos.x,player.pos.y,'+'+this.value+' 💰','#d4a017');Snd.coin();}
 else if(this.type==='escort'){spawnTempEscort();addDamagePopup(player.pos.x,player.pos.y,'RIDER!','#d4a017');Snd.fanfare();}}
 draw(time){const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY+Math.sin(this.bob)*4)*camZoom+H/2*(1-camZoom);
 if(sx<-40||sx>W+40||sy<-40||sy>H+40)return;
@@ -1913,10 +1933,10 @@ if(this.cooldown>0)return;
 charge=clamp(charge||0.7,0.4,1.0);
 let useType=type;
 if(this.isPlayer){if(useType===2){if(this.fireCharges>0)this.fireCharges--;else useType=0;}playerTendency.track(useType);}
-const aimDir=new Vec2(Math.cos(this.aimAngle),Math.sin(this.aimAngle));
+const jitter=this.isPlayer?(Math.random()-0.5)*0.115*(1-charge)*(useType===1?0.4:1):(Math.random()-0.5)*0.14;
+const shotAng=this.aimAngle+jitter;
+const aimDir=new Vec2(Math.cos(shotAng),Math.sin(shotAng));
 const G=this.isPlayer?curGun():null;
-if(!this.isPlayer)this.aimAngle+=(Math.random()-0.5)*0.14;
-else this.aimAngle+=(Math.random()-0.5)*0.115*(1-charge)*(useType===1?0.4:1);
 const spd=(this.isPlayer?G.spd:this.arrowSpd)*(0.82+charge*0.3);
 let dmgBonus=Math.max(0,this.damage-10)*(0.34+charge*0.86);
 /* the Marshal's Star reads live, so a relic found mid-fight counts at once */
@@ -1935,6 +1955,7 @@ if(this.isPlayer){p.byPlayer=true;onPlayerShot(this,useType,charge,aimDir);if(th
 if(isBountyJob()){const heard=useType===2?900:560;
 for(const o of enemies){if(o.health>0&&!o.aggro&&o.pos.sub(this.pos).mag()<heard)o.aggro=true;}}}
 this.cooldown=this.isPlayer?playerCooldown():this.coolBase;
+if(this.isPlayer)this.cdMax=this.cooldown;
 shotSound(this,useType);}
 /* rider weapon overlay */
 drawWeapon(g){
@@ -2213,7 +2234,7 @@ const r=makeEscort(cid,currentL(),clamp(player.pos.x+Math.cos(a)*900+i*60,-WORLD
 r.isTemp=true;r.stranger=true;allies.push(r);hiredGuns.push({r,t:1900});}
 showBanner('BOUNTY HUNTERS','Strangers after the same gang — they ride with you a while','#80cbc4');Snd.horn();}
 else if(kind==='rivals'){const s=levelStats(currentL()),n=3+Math.min(3,Math.floor(waveCount/3));const a=Math.random()*Math.PI*2;
-for(let i=0;i<n;i++){const r=new HorseRider(clamp(Math.cos(a)*1400+(Math.random()-0.5)*300,-WORLD_HALF+40,WORLD_HALF-40),clamp(Math.sin(a)*1400+(Math.random()-0.5)*300,-WORLD_HALF+40,WORLD_HALF-40),false,1,makeStats(s,1.1,1,1.05,Math.random()<0.3,'none',Math.random()<0.35));r.aggro=true;enemies.push(r);}
+for(let i=0;i<n;i++){const r=new HorseRider(clamp(Math.cos(a)*1400+(Math.random()-0.5)*300,-WORLD_HALF+40,WORLD_HALF-40),clamp(Math.sin(a)*1400+(Math.random()-0.5)*300,-WORLD_HALF+40,WORLD_HALF-40),false,1,makeStats(s,1.1*diffM(),diffM(),Math.min(1.5,diffM())*1.05,Math.random()<0.3,'none',Math.random()<0.35));r.aggro=true;enemies.push(r);}
 assignTricks();showBanner('RIVAL GANG','More guns ride in off the ridge','#ef5350');Snd.horn();}}
 function hitByTraffic(r,dmg,px,py,what){
 if(r.iframe>0)return;
@@ -2326,10 +2347,10 @@ if(c.skin)a.riderSkin=c.skin;if(c.hat)a.hatStyle=c.hat;return a;}
 function buildAllies(level){allies=[];wolves=[];activeSynergy=computeSynergy();
 const used=Save.escortLoadout.slice(0,Save.escortSlots);
 used.forEach((cid,i)=>{
-const a=makeEscort(cid,level,player.pos.x-70-(i%2)*50,player.pos.y+(i-(used.length-1)/2)*70);
+const a=makeEscort(cid,level,player.pos.x-70-(i%2)*50,player.pos.y+(i-(used.length-1)/2)*70);a.slot=i;
 allies.push(a);
 const c=ESCORT_CLASSES[cid];
-if(c.wolves)for(let k=0;k<c.wolves;k++)wolves.push(new Wolf(a.pos.x-25,a.pos.y+(k-0.5)*25,0));});}
+if(c.wolves)for(let k=0;k<c.wolves;k++){const w=new Wolf(a.pos.x-25,a.pos.y+(k-0.5)*25,0);w.owner=a;wolves.push(w);}});}
 function makeStats(s,hpM,dmgM,spdM,heavy,counter,brawler){return{health:(heavy?s.hp*1.8:(brawler?s.hp*1.3:s.hp))*hpM,damage:(heavy?s.dmg*1.4:s.dmg)*dmgM,speed:(heavy?s.spd*0.75:s.spd*(brawler?1.18:1.05))*spdM,arrowSpd:s.arrowSpd,coolBase:s.cooldown,aiTier:s.tier,type:heavy?'heavy':'raider',aiCounter:counter,brawler:!!brawler};}
 function counterOf(){const c=playerTendency.dominant();
 const map={bodkin:'evasion',whistling:'shield_wall',fire:'fire_resist'};
@@ -2374,26 +2395,26 @@ enemies.push(new HorseRider(campFoe.x+(Math.random()-0.5)*200,campFoe.y+30,false
 else if(cmdr){
 const cst={health:s.hp*sc.hpM*3,damage:s.dmg*sc.dmgM*1.3,speed:s.spd*sc.spdM*0.8,arrowSpd:s.arrowSpd,coolBase:Math.max(60,s.cooldown-15),aiTier:s.tier,type:'heavy',isCommander:true,aiCounter:counter};
 enemies.push(new HorseRider(campFoe.x+(Math.random()-0.5)*300,campFoe.y+50,false,1,cst));}}
-function spawnHuntWave(){const s=levelStats(currentL());const n=allies.length;const dm=diffM();const hpM=(1+n*0.12)*dm,dmgM=(1+n*0.05)*dm,counter=counterOf();
+function spawnHuntWave(){const s=levelStats(currentL());const n=allies.length;const dm=diffM(),spdM=Math.min(1.5,dm);const hpM=(1+n*0.12)*dm,dmgM=(1+n*0.05)*dm,counter=counterOf();
 const count=Math.min(12,2+waveCount+Math.max(0,n-2)),heavyCh=s.tier>=4?0.4:0.25;
 for(let i=0;i<count;i++){const ang=Math.random()*Math.PI*2,dist=750+Math.random()*450;
 const hv=Math.random()<heavyCh;
-enemies.push(new HorseRider(Math.cos(ang)*dist,Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,1,hv,counter,!hv&&Math.random()<0.32)));}
-if(waveCount%3===0){const cst={health:s.hp*hpM*3,damage:s.dmg*dmgM*1.3,speed:s.spd*0.8,arrowSpd:s.arrowSpd,coolBase:Math.max(60,s.cooldown-15),aiTier:s.tier,type:'heavy',isCommander:true,aiCounter:counter};
+enemies.push(new HorseRider(Math.cos(ang)*dist,Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,spdM,hv,counter,!hv&&Math.random()<0.32)));}
+if(waveCount%3===0){const cst={health:s.hp*hpM*3,damage:s.dmg*dmgM*1.3,speed:s.spd*spdM*0.8,arrowSpd:s.arrowSpd,coolBase:Math.max(60,s.cooldown-15),aiTier:s.tier,type:'heavy',isCommander:true,aiCounter:counter};
 enemies.push(new HorseRider(Math.cos(Math.random()*6.28)*850,Math.sin(Math.random()*6.28)*850,false,1,cst));}}
 /* B27: station and wagon jobs grow in with the campaign; full size from about level 45 */
 function jobScale(){return gameMode==='campaign'?clamp((curLevel-5)/60,0.35,0.8):1;}
 function diffM(){return (DIFF[difficulty]&&DIFF[difficulty].mult)||1;}
-function spawnHillWave(){const s=levelStats(currentL());const n=allies.length;const dm=diffM(),js=jobScale(),pk=gameMode==='campaign'?0.4:1;const hpM=(1+n*0.12*pk)*dm,dmgM=(1+n*0.05*pk)*dm,counter=counterOf();
+function spawnHillWave(){const s=levelStats(currentL());const n=allies.length;const dm=diffM(),js=jobScale(),pk=gameMode==='campaign'?0.4:1,spdM=Math.min(1.5,dm);const hpM=(1+n*0.12*pk)*dm,dmgM=(1+n*0.05*pk)*dm,counter=counterOf();
 const count=Math.max(2,Math.round(Math.min(14,2+waveCount*2+Math.max(0,n-2))*js)),heavyCh=(s.tier>=4?0.4:0.25)*(js<1?0.6:1);
 for(let i=0;i<count;i++){const ang=(i/count)*Math.PI*2+Math.random()*0.5,dist=850+Math.random()*250;
 const hv=Math.random()<heavyCh;
-enemies.push(new HorseRider(Math.cos(ang)*dist,Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,1,hv,counter,!hv&&Math.random()<0.32)));}
-if(waveCount%2===0&&(js>=0.6||waveCount>=4)){const cst={health:s.hp*hpM*3,damage:s.dmg*dmgM*1.3,speed:s.spd*0.8,arrowSpd:s.arrowSpd,coolBase:Math.max(60,s.cooldown-15),aiTier:s.tier,type:'heavy',isCommander:true,aiCounter:counter};
+enemies.push(new HorseRider(Math.cos(ang)*dist,Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,spdM,hv,counter,!hv&&Math.random()<0.32)));}
+if(waveCount%2===0&&(js>=0.6||waveCount>=4)){const cst={health:s.hp*hpM*3,damage:s.dmg*dmgM*1.3,speed:s.spd*spdM*0.8,arrowSpd:s.arrowSpd,coolBase:Math.max(60,s.cooldown-15),aiTier:s.tier,type:'heavy',isCommander:true,aiCounter:counter};
 enemies.push(new HorseRider(Math.cos(Math.random()*6.28)*900,Math.sin(Math.random()*6.28)*900,false,1,cst));}}
 function spawnEscortWave(){
 if(!caravanTarget||caravanTarget.health<=0)return;
-const s=levelStats(currentL());const n=allies.length;const dm=diffM(),js=jobScale(),pk=gameMode==='campaign'?0.4:1;
+const s=levelStats(currentL());const n=allies.length;const dm=diffM(),js=jobScale(),pk=gameMode==='campaign'?0.4:1,counter=counterOf(),spdM=Math.min(1.5,dm);
 /* B27: on a wagon run the posse guards the wagon, so a bigger posse toughens the gang less */
 const hpM=(1+n*0.12*pk)*dm,dmgM=(1+n*0.05*pk)*dm;
 /* B27: posse size no longer adds riders to a wagon wave */
@@ -2403,17 +2424,17 @@ for(let k=0;k<count;k++){
 const ang=Math.random()*Math.PI*2;
 const dist=760+Math.random()*420;
 const hv=Math.random()<heavyCh;
-enemies.push(new HorseRider(caravanTarget.pos.x+Math.cos(ang)*dist,caravanTarget.pos.y+Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,1,hv,'none',!hv&&Math.random()<0.28)));}
+enemies.push(new HorseRider(caravanTarget.pos.x+Math.cos(ang)*dist,caravanTarget.pos.y+Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,spdM,hv,counter,!hv&&Math.random()<0.28)));}
 if(waveCount%4===0&&js>=0.6){
-const cst={health:s.hp*hpM*3,damage:s.dmg*dmgM*1.3,speed:s.spd*0.8,arrowSpd:s.arrowSpd,coolBase:Math.max(60,s.cooldown-15),aiTier:s.tier,type:'heavy',isCommander:true,aiCounter:'none'};
+const cst={health:s.hp*hpM*3,damage:s.dmg*dmgM*1.3,speed:s.spd*spdM*0.8,arrowSpd:s.arrowSpd,coolBase:Math.max(60,s.cooldown-15),aiTier:s.tier,type:'heavy',isCommander:true,aiCounter:counter};
 {const ca=Math.random()*Math.PI*2;
 enemies.push(new HorseRider(caravanTarget.pos.x+Math.cos(ca)*820,caravanTarget.pos.y+Math.sin(ca)*820,false,1,cst));}}}
-function spawnAssassinEnemies(){const s=levelStats(currentL());const n=allies.length;const dm=diffM();const hpM=(1+n*0.12)*dm,dmgM=(1+n*0.05)*dm,counter=counterOf();
+function spawnAssassinEnemies(){const s=levelStats(currentL());const n=allies.length;const dm=diffM(),spdM=Math.min(1.5,dm);const hpM=(1+n*0.12)*dm,dmgM=(1+n*0.05)*dm,counter=counterOf();
 const bx=(gameMode==='campaign')?campFoe.x:0, by=(gameMode==='campaign')?campFoe.y:350;
-enemies.push(new HorseRider(bx,by,false,1,{health:s.hp*4*hpM,damage:s.dmg*1.5*dmgM,speed:s.spd*0.85,arrowSpd:s.arrowSpd,coolBase:s.cooldown-10,aiTier:s.tier,type:'heavy',isCommander:true,isAssassinTarget:true,aiCounter:counter}));
+enemies.push(new HorseRider(bx,by,false,1,{health:s.hp*4*hpM,damage:s.dmg*1.5*dmgM,speed:s.spd*spdM*0.85,arrowSpd:s.arrowSpd,coolBase:s.cooldown-10,aiTier:s.tier,type:'heavy',isCommander:true,isAssassinTarget:true,aiCounter:counter}));
 for(let i=0;i<13;i++){const ang=Math.random()*Math.PI*2,dist=250+Math.random()*650;
 const hv=Math.random()<0.3;
-enemies.push(new HorseRider(bx+Math.cos(ang)*dist,by+Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,1,hv,counter,!hv&&Math.random()<0.3)));}
+enemies.push(new HorseRider(bx+Math.cos(ang)*dist,by+Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,spdM,hv,counter,!hv&&Math.random()<0.3)));}
 bountyLive=true;}
 const JOBS={
 raid:{nm:'RAID',mark:'',col:'#c8901f',
@@ -2554,6 +2575,7 @@ enemies.push(new HorseRider(campFoe.x+Math.cos(a)*220,campFoe.y+Math.sin(a)*220,
 makeStats(s0,0.35,0.30,0.9,false,'none',false)));}
 toast('Riders coming in');}
 function startTutorial(){
+if(Save.slotIndex<0){toast('Name your rider first');showName();return;}
 tutStep=0;tutRode=0;tutShots=0;tutBraced=false;tutFanned=false;tutFlash=0;
 startBattle('tutorial',1);}
 function starsFor(lv){const o=Save.prog.campaign[difficulty];return o[lv]?o[lv].stars:0;}
@@ -2812,7 +2834,8 @@ if(c==='Space')releaseCharge(false);});
 function lostFocus(){kbClear();clearTouchInput();
 if(gameState===STATE.PLAYING&&player)showPause();}
 window.addEventListener('blur',lostFocus);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lostFocus();});
+window.addEventListener('pagehide',()=>Save.flush());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){Save.flush();lostFocus();}});
 
 /* ---------- mouse ---------- */
 function chipGeo(){const S=hudS();const r=Math.round(26*clamp(S,0.95,1.45));return{r,y:H-r-30,dx:Math.round(r*2.7)};}
@@ -3356,7 +3379,7 @@ showScreen('<div class="overline">Burn the Ledger</div><h1>BURN THE <span>RECORD
 '<button class="btn" onclick="pendingDeleteSlot=-1;showMain()"><b>🤠 KEEP</b><span>Back to the roster</span></button>'+
 '<button class="btn hunt" onclick="confirmDelete()"><b>🔥 DELETE FOREVER</b><span>Cannot be undone</span></button></div>');}
 function confirmDelete(){if(pendingDeleteSlot>=0){SlotMgr.remove(pendingDeleteSlot);pendingDeleteSlot=-1;}showMain();}
-function showMenu(){
+function showMenu(){Save.flush();
 gameState=STATE.MENU;Snd.setSection('camp');
 const ts=totalStars();
 let relicHTML=Save.relics.length?'<div style="margin:8px 0;">'+Save.relics.map(r=>{const rl=RELIC_POOL.find(x=>x.id===r);return rl?'<span class="relic-badge">'+rl.icon+' '+rl.nm+'</span>':'';}).join('')+'</div>':'';
@@ -3423,7 +3446,7 @@ if(levelJob(n)!=='raid'){showJobCard(n);return;}
 showEscortSelect();}
 function showJobCard(lv){
 gameState=STATE.BOSSCARD;Snd.setSection('boss');
-const J=jobOf(lv),T=normalTimesFor(biomeOf(lv));
+const J=jobOf(lv),T=starTimesFor(lv,levelJob(lv));
 showScreen(
 '<div class="overline">Level '+lv+' · '+BIOMES[CAMPAIGN_BIOMES[biomeOf(lv)]].name+'</div>'+
 '<h1 style="color:'+J.col+'">'+J.mark+' <span>'+J.nm+'</span></h1><div class="rule">✦</div>'+
@@ -3634,7 +3657,7 @@ loadRadial.on=false;loadRadial.choice=-1;loadRadial.pid=null;
 input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;input.sprint=false;input.lookBack=false;
 input.fire.active=false;input.fire.sway=0;input.fire.heldMs=0;fireBuf=null;}
 function showPause(){clearTouchInput();gameState=STATE.PAUSED;Snd.setSection('paused');
-const modeLabel=gameMode==='campaign'?('Level '+curLevel+' · '+DIFF[difficulty].name):({hunt:'Range War',escort:'Wagon Run',assassin:'Bounty Hunt',hill:'Hold the Homestead'})[gameMode];
+const modeLabel=gameMode==='campaign'?('Level '+curLevel+' · '+DIFF[difficulty].name):({hunt:'Range War',escort:'Wagon Run',assassin:'Bounty Hunt',hill:'Hold the Homestead',tutorial:'The Tutorial'})[gameMode];
 showScreen('<div class="overline">Paused</div><h1>REINS <span>DOWN</span></h1><div class="rule">✦</div>'+
 '<div class="goldbar"><span>🤠 '+esc(Save.name)+' · '+rankName(totalStars())+'</span><span>'+modeLabel+'</span></div>'+
 '<div class="goldbar"><span>💰 $'+runGold+' this ride</span><span>🔫 '+runKills+' down</span></div>'+
@@ -3644,6 +3667,7 @@ showScreen('<div class="overline">Paused</div><h1>REINS <span>DOWN</span></h1><d
 '<button class="btn" onclick="settingsReturnTo=\'pause\';showSettings()"><b>⚙ SETTINGS</b><span>Sound &amp; controls</span></button>'+
 (G3.ok?'<button class="btn" onclick="setView()"><b>'+(view2d?'🗺 VIEW: FLAT 2D':'🏔 VIEW: 3D DIORAMA')+'</b><span>'+((view2d!==!v3)?'Switches at the next battle':'Switch view — takes effect at the next battle')+'</span></button>':'')+
 (touchMode?'<button class="btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move the on-screen controls</span></button>':'')+
+(gameMode==='tutorial'?'<button class="btn" onclick="showMenu()"><b>⏭ SKIP THE LESSON</b><span>Leave the tutorial and return to town</span></button>':'')+
 '<button class="btn hunt'+(((G3.ok?1:0)+(touchMode?1:0))%2===0?' big':'')+'" onclick="confirmAbandon(this)"><b>RIDE BACK TO TOWN</b><span>Abandon the ride</span></button></div>');}
 function resumeGame(){padFireLatch=true;fireBuf=null;clearTouchInput();if(lastDevice==='kbm')kbAxes();gameState=STATE.PLAYING;Snd.setSection(Snd.battleSection||'battle');hideOverlay();lastTime=performance.now();}
 function showEnd(kind,title,accent,note,stars,goldEarned){clearTouchInput();
@@ -3688,12 +3712,13 @@ projectiles=[];enemies=[];yurts=[];mapObjects=[];wagons=[];goldPickups=[];poweru
 caravanTarget=null;hillYurt=null;runGold=0;runKills=0;runDamageTaken=0;
 isBracing=false;braceTimer=0;braceCooldown=0;volleyCooldown=0;
 boosts={speed:0,damage:0,shield:0};tempEscort=null;tempEscortTimer=0;
-expiredGold=0;salvageGold=0;allyRespawnTimer=0;shrineTimer=600;
+expiredGold=0;salvageGold=0;allyRespawnTimer=0;shrineTimer=600;missingSlots=[];saveClock=0;
 clearTouchInput();
 padFiring=false;padAimDir=null;padLT=false;padFireLatch=false;
 if(lastDevice==='kbm')kbAxes();
 homeCampLost=false;
 campaignJob=(mode==='campaign')?levelJob(level):'raid';
+if(isBountyJob())isDarkBiome=true;
 if(mode==='tutorial'){campHome=new Vec2(0,-520);campFoe=new Vec2(0,520);}
 if(mode==='escort'||(mode==='campaign'&&campaignJob==='escort')){
 caravanAng=Math.random()*Math.PI*2;caravanDir=new Vec2(Math.cos(caravanAng),Math.sin(caravanAng));}
@@ -3788,7 +3813,7 @@ gameState=STATE.PLAYING;hideOverlay();lastTime=performance.now();
 Snd.horn();
 const bs=mode==='campaign'?(isBossLevel(level)?'boss':'battle'):(mode==='hunt'?'hunt':(mode==='escort'?'escort':(mode==='hill'?'hill':'assassin')));
 Snd.battleSection=bs;Snd.setSection(bs);Snd.setHeat(0);
-const modeToast={campaign:(campaignJob==='raid'?(currentBiome.name+' — Level '+level):(jobOf(level).mark+' '+jobOf(level).nm+' — '+jobOf(level).how)),hunt:'Survive the endless riders!',escort:'Ride with the wagon — every dollar you carry is yours!',assassin:'Bring down the marked man!',hill:'Defend the homestead!'};
+const modeToast={campaign:(campaignJob==='raid'?(currentBiome.name+' — Level '+level):(jobOf(level).mark+' '+jobOf(level).nm+' — '+jobOf(level).how)),hunt:'Survive the endless riders!',escort:'Ride with the wagon — every dollar you carry is yours!',assassin:'Bring down the marked man!',hill:'Defend the homestead!',tutorial:'Welcome to the Outlaw Trail'};
 toast(modeToast[mode]);
 if(lastCounterMsg){const cm=lastCounterMsg;setTimeout(function(){toast(cm);},1800);}}
 /* B27: a wagon run sends a fixed number of waves, not one every few seconds all the way */
@@ -3840,6 +3865,7 @@ showEnd('defeat','WAGON LOST','#8fa8c8','The wagon was dragged down after '+cara
 /* ============ UPDATE ============ */
 function update(dt){
 if(gameState!==STATE.PLAYING)return;
+if(Save._dirty){saveClock+=dt;if(saveClock>200){saveClock=0;Save.flush();}}
 fireTick(dt);camLeadTick(dt);
 weather.update(dt);
 windPhase+=dt*0.04*weather.windMult;
@@ -3930,19 +3956,19 @@ mapObjects.forEach(m=>{m.pos.y-=off;if(m.pos.y<-WORLD_HALF){m.pos.y+=WORLD_HALF*
 for(let i=allies.length-1;i>=0;i--){const a=allies[i];
 if(a.health<=0){
 if(!a.deathToast){a.deathToast=true;runPosseLost++;toast('💀 Your '+ESCORT_CLASSES[a.classId].nm+' is down!');spawnParticle(a.pos.x,a.pos.y,'blood');addBloodDecal(a.pos.x,a.pos.y);}
+wolves=wolves.filter(w=>w.owner!==a);
 if(a.isTemp){if(a===tempEscort)tempEscort=null;allies.splice(i,1);}
-else{allies.splice(i,1);if(gameMode==='campaign'||gameMode==='escort')allyRespawnTimer=720;}}}
+else{allies.splice(i,1);if(a.slot!==undefined&&!missingSlots.includes(a.slot))missingSlots.push(a.slot);if(gameMode==='campaign'||gameMode==='escort')allyRespawnTimer=720;}}}
 if((gameMode==='campaign'||gameMode==='escort')&&allyRespawnTimer>0&&!homeCampLost){allyRespawnTimer-=dt;
 if(allyRespawnTimer<=0){
-const formCount=allies.filter(a=>!a.isTemp).length;
-if(formCount<Save.escortSlots){
-const cid=Save.escortLoadout[formCount]||'kheshig';
-const a=makeEscort(cid,curLevel,player.pos.x-100,player.pos.y+(formCount?100:-100));
+if(missingSlots.length){
+const slot=missingSlots.shift();const cid=Save.escortLoadout[slot]||'kheshig';
+const a=makeEscort(cid,curLevel,player.pos.x-100,player.pos.y+(slot?100:-100));a.slot=slot;
 allies.push(a);
 const rc=ESCORT_CLASSES[cid];
-if(rc&&rc.wolves)for(let k=0;k<rc.wolves;k++)wolves.push(new Wolf(a.pos.x-25,a.pos.y+(k-0.5)*25,0));
+if(rc&&rc.wolves)for(let k=0;k<rc.wolves;k++){const w=new Wolf(a.pos.x-25,a.pos.y+(k-0.5)*25,0);w.owner=a;wolves.push(w);}
 addDamagePopup(a.pos.x,a.pos.y,'RIDER JOINS','#2e9e8f');
-if(allies.filter(x=>!x.isTemp).length<Save.escortSlots)allyRespawnTimer=720;else allyRespawnTimer=0;}
+allyRespawnTimer=missingSlots.length?720:0;}
 else allyRespawnTimer=0;}}
 for(let i=projectiles.length-1;i>=0;i--){
 const p=projectiles[i];p.update(dt);
@@ -4038,18 +4064,18 @@ if(Math.random()<(e.isBoss?0.6:0.35)){const avail=RELIC_POOL.filter(r=>!Save.rel
 if(avail.length){const r=avail[Math.floor(Math.random()*avail.length)];
 Save.relics.push(r.id);runRelics.push(r.id);newRelics.push(r);
 toast('Claimed: '+r.icon+' '+r.nm);}}
-Save.save();}
-else{runGold+=killGold;Save.gold+=killGold;Save.save();}
+Save.markDirty();}
+else{runGold+=killGold;Save.gold+=killGold;Save.markDirty();}
 if(runRelics.includes('vampire'))player.health=Math.min(player.maxHealth,player.health+5);
 if(Math.random()<0.3){const purse=isEscortRun()?(15+waveCount*2):Math.round(15+(gameMode==='campaign'?curLevel*0.22:currentL()*0.18));
 goldPickups.push(new GoldPickup(e.pos.x,e.pos.y,purse));}
 if(Math.random()<0.22)powerups.push(new Powerup(e.pos.x,e.pos.y));
 spawnParticle(e.pos.x,e.pos.y,'blood');addBloodDecal(e.pos.x,e.pos.y);
 enemies.splice(i,1);}
-else if((e.aiState==='rout'||(e.aiState==='retreat'&&!e.isAssassinTarget&&!e.isBoss&&!e.officer))&&(Math.abs(e.pos.x)>WORLD_HALF-60||Math.abs(e.pos.y)>WORLD_HALF-60)){
+else if((e.aiState==='rout'||e.aiState==='retreat')&&(e.isAssassinTarget||(!e.isBoss&&!e.officer))&&(Math.abs(e.pos.x)>WORLD_HALF-60||Math.abs(e.pos.y)>WORLD_HALF-60)){
 if(e.isAssassinTarget)bountyFled=true;
 {const bolted=Math.round(30+(gameMode==='campaign'?curLevel*0.35:currentL()*0.28));
-enemies.splice(i,1);runGold+=bolted;Save.gold+=bolted;Save.save();}}}
+enemies.splice(i,1);runGold+=bolted;Save.gold+=bolted;Save.markDirty();}}}
 if(player.health<=0){if(gameMode==='tutorial'){player.health=player.maxHealth*0.6;toast('Take cover and keep going');}
 else if(trySecondWind()){}
 else{failBattle();return;}}
@@ -4071,11 +4097,11 @@ if(gameMode==='escort'&&caravanTarget){
 if(caravanTarget.health<=0){failEscort();return;}}
 if(gameMode==='assassin'&&bountyFled){toast('He got away');failBattle('fled');return;}
 if(gameMode==='assassin'&&bountyLive&&!enemies.some(e=>e.isAssassinTarget&&e.health>0)){
-grantAch(true);Save.gold+=300;Save.save();
+Save.gold+=300;grantAch(true);Save.save();
 showEnd('victory','VICTORY!','#f2c14e','The marked man goes down. His gang scatters to the wind.',0,300);return;}
 if(gameMode==='hill'){
 if(!hillYurt||hillYurt.health<=0){failBattle('home');return;}
-if(waveCount>=8&&enemies.length===0){grantAch(true);Save.gold+=350;Save.save();
+if(waveCount>=8&&enemies.length===0){Save.gold+=350;grantAch(true);Save.save();
 showEnd('victory','VICTORY!','#f2c14e','Eight waves broken against the homestead!',0,350);return;}}}
 
 /* ============ 3D ============ */
@@ -5004,7 +5030,7 @@ const lightCands=[];
 const fogNow={col:new T.Color('#c8b090'),near:1,far:1},fogTarget={col:new T.Color(),near:1,far:1};
 let lightMul=1,hemiMul=1;
 function applyLook(){
-biomeIdx=biomeIndex();look=LOOKS[biomeIdx]||LOOKS[0];flavor=FLAVOR[biomeIdx]||FLAVOR[0];
+biomeIdx=biomeIndex();let li=biomeIdx;if(isBountyJob()&&!(LOOKS[li]||{}).night)li=4;look=LOOKS[li]||LOOKS[0];flavor=FLAVOR[biomeIdx]||FLAVOR[0];
 const el=look.elev*Math.PI/180;sunDir.set(Math.cos(look.az)*Math.cos(el),Math.sin(el),Math.sin(look.az)*Math.cos(el)).normalize();
 sun.color.set(look.sun);hemi.color.set(look.sky);hemi.groundColor.set(look.gnd);
 renderer.toneMappingExposure=look.exp;fogNow.col.set(look.fog);
