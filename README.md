@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 31
+# The Outlaw Trail — Build 32
 
 A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
@@ -15,9 +15,11 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Dynamic Trail Events & Weather:** Railroads with passing trains, longhorn/buffalo stampedes, rival gangs, bounty hunters, thunderstorms, dust storms, fog and blizzards.
 - **Procedural Soundtrack & Directional Audio:** Layered Web Audio frontier score that intensifies with combat, gun-specific reports, surface-aware hoofbeats and ambient wildlife.
 - **Full Input Support:** Keyboard, mouse, gamepad and customizable touch controls, with an adaptive live layout.
+- **Canvas Theme & Tri-Colour Icons:** Switch the menus between the dark leather house style and a parchment Light Canvas; the 72 hand-drawn SVG icons use a restrained gold, rust and teal palette.
+- **Actual-Model Outfitter Preview:** The Trading Post preview renders the real 3D horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
 
-## Build 31
-An icon readability and accuracy pass on Build 30: **72 inline SVG menu icons** now use larger targets and heavier strokes, so they stay legible on desktop and touch screens. The four guns are redrawn as clear side-view firearms (lever-action carbine, revolver, double-barrel coach gun and scoped Sharps rifle), and the wagon, saddle, saddlebag, cartridge, wolf, vulture, spyglass and gear icons were redrawn for accuracy. This build also includes Build 30's **Outfitter fifth Trading Post tab** with its live horse/rider preview, **preview-before-buy** outfit colours, custom item previews, posse stat previews, and Build 29's wider battlefield, longer ranges, town hub, Field Zoom and responsive menus. Saved riders carry over. See the parent archive's changelog for full notes.
+## Build 32
+A theme, colour and preview pass on Build 31. **Canvas Theme** in Settings → Display & Performance switches the menus between **Dark Leather** and a parchment **Light Canvas**; the preference is stored in the browser, and the splash and battlefield stay dark. The 72 inline SVG icons are recoloured in a restrained **gold, rust and teal** palette, with contrast-aware colours on gold buttons and price bubbles. The Outfitter preview now renders the **actual in-game 3D horse and rider** using the same geometry, materials, current gun and outfit colours; if WebGL is unavailable it falls back to the in-game 2D drawing. Build 31's icon size and redrawn artwork, Build 30's preview-before-buy Outfitter and Build 29's wider battlefield all stay. Saved riders carry over. See the parent archive's changelog for full notes.
 
 ## Controls
 
