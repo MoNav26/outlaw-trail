@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 29
+# The Outlaw Trail — Build 30
 
 A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
@@ -16,8 +16,8 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Procedural Soundtrack & Directional Audio:** Layered Web Audio frontier score that intensifies with combat, gun-specific reports, surface-aware hoofbeats and ambient wildlife.
 - **Full Input Support:** Keyboard, mouse, gamepad and customizable touch controls, with an adaptive live layout.
 
-## Build 29
-A heavy UI/UX, range and preview pass on Build 28: a new town hub with Continue and Level Select, grouped navigation, a responsive level grid, collapsible posse trade pickers, a tabbed Trading Post with previews for every item, grouped Settings (including Field Zoom), collapsible Trail Guide chapters, clearer touch controls, sticky Back navigation, larger touch targets, and keyboard start on the splash. The battlefield is 1.6x wider with longer weapon and engagement ranges, and the default view pulls back to 82%. Saved riders carry over. See the parent archive's changelog for full notes.
+## Build 30
+An icon, outfit and preview pass on Build 29: **71 hand-drawn SVG icons** replace emoji across the menu screens, the **Outfitter is now the fifth Trading Post tab** with a live illustration of your horse and rider showing the selected horse coat, saddle blanket, rider coat and complexion, and outfit colours are **preview-before-buy** with an explicit Buy & Wear / Wear / Wearing action. Every Trading Post item has a preview panel and per-row preview, posse trades show HP/DMG/SPD previews, and relic badges carry custom icons and descriptions. Build 29's wider battlefield, longer ranges, town hub, Field Zoom, and responsive menus are included. Saved riders carry over. See the parent archive's changelog for full notes.
 
 ## Controls
 

@@ -435,6 +435,85 @@ button.chip{font-family:inherit;appearance:none;-webkit-appearance:none;width:10
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}}
 button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+/* ===== BUILD 30 — custom icon system, merged Outfitter previews ===== */
+svg.ico{width:1.2em;height:1.2em;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible;flex:0 0 auto;}
+svg.ico *{vector-effect:non-scaling-stroke;}
+.btn b .ico{width:1.18em;height:1.18em;vertical-align:-.2em;margin-right:.35em;}
+.goldbar .ico,.rider-stats .ico,.hero-kicker .ico{width:1.05em;height:1.05em;vertical-align:-.17em;}
+.goldbar .ico{margin-right:.15em;}
+.rule .ico{width:1.35em;height:1.35em;vertical-align:0;}
+.iconbtn .ico{width:18px;height:18px;vertical-align:0;}
+.rider-name .ico{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.2em;}
+.rider-ride .ico{width:1.05em;height:1.05em;vertical-align:-.14em;margin-right:.28em;}
+.relic-badge .ico{width:1.05em;height:1.05em;vertical-align:-.18em;margin-right:.15em;}
+.ach .ic{display:flex;align-items:center;justify-content:center;flex:0 0 28px;font-size:0;}
+.ach .ic .ico{width:21px;height:21px;vertical-align:0;}
+.chip .ic,.trade-cur .ic{display:flex;align-items:center;justify-content:center;font-size:0;}
+.chip .ic .ico{width:24px;height:24px;vertical-align:0;}
+.chip .mstats{display:block;margin-top:4px;font-family:'Rye',Georgia,serif;font-size:8px;letter-spacing:.02em;color:var(--gold);opacity:.85;}
+.trade-cur .ic{flex:0 0 32px;width:32px;height:32px;font-size:0;}
+.trade-cur .ic .ico{width:26px;height:26px;vertical-align:0;}
+.dchip .face{display:flex;align-items:center;justify-content:center;font-size:0;}
+.dchip .face .ico{width:34px;height:34px;vertical-align:0;}
+.lmk .ico{width:1.2em;height:1.2em;vertical-align:-.16em;}
+.shop-preview .sp-ic{font-size:0;}
+.shop-preview .sp-ic .ico{width:36px;height:36px;vertical-align:0;}
+.upg button .ico{width:1.08em;height:1.08em;vertical-align:-.16em;}
+.shop-hint .ico{width:1.15em;height:1.15em;vertical-align:-.18em;margin-right:.25em;}
+.helpbox summary .ico,.gsec summary .ico{width:1.15em;height:1.15em;vertical-align:-.14em;margin-right:.35em;}
+.shop-tabs{grid-template-columns:repeat(5,minmax(0,1fr));}
+.shop-tabs .tabbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+.shop-tabs .tabbtn .ico{width:1.5em;height:1.5em;vertical-align:0;}
+.tabtxt{display:block;}
+.logback .ico{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.25em;}
+.outfit-layout{display:grid;grid-template-columns:minmax(230px,.82fr) minmax(0,1.35fr);gap:18px;align-items:start;margin:4px 0;}
+.outfit-preview{position:sticky;top:64px;z-index:4;align-self:start;}
+.outfit-card{padding:13px;border:1px solid rgba(223,163,46,.32);border-radius:4px;background:linear-gradient(180deg,rgba(63,45,29,.82),rgba(30,21,14,.7));}
+.outfit-kicker{display:flex;align-items:center;gap:6px;font-family:'Rye',Georgia,serif;font-size:9px;letter-spacing:.14em;color:var(--gold);}
+.outfit-kicker .ico{width:1.25em;height:1.25em;vertical-align:-.18em;}
+.outfit-card h3{font-family:'Rye',Georgia,serif;font-size:19px;letter-spacing:.06em;color:var(--gold-hi);margin:4px 0 8px;}
+.outfit-stage{margin:8px 0 10px;border:1px solid rgba(223,163,46,.24);border-radius:3px;overflow:hidden;background:#3a2a1d;}
+.outfit-canvas{display:block;width:100%;aspect-ratio:10/7;height:auto;}
+.outfit-pills{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0;}
+.outfit-pill{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--bone-dim);}
+.outfit-pill i{flex:0 0 15px;width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.3);box-shadow:0 0 5px rgba(0,0,0,.45);}
+.outfit-pill b{font-family:'Rye',Georgia,serif;font-size:8px;letter-spacing:.08em;color:var(--gold);font-weight:700;display:block;white-space:nowrap;}
+.outfit-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.outfit-apply{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(223,163,46,.14);}
+.oa-info{flex:1;min-width:120px;font-size:11px;line-height:1.35;color:var(--bone-dim);}
+.oa-info b{display:block;font-family:'Rye',Georgia,serif;font-size:13px;color:var(--bone);}
+.oa-tag{font-family:'Rye',Georgia,serif;font-size:9px;letter-spacing:.1em;color:var(--gold);}
+.outfit-apply .setting-btn{flex:0 0 auto;min-width:40px;min-height:40px;padding:7px 10px;font-size:10px;}
+.outfit-apply .setting-btn .ico{width:1.1em;height:1.1em;vertical-align:-.14em;margin-right:.2em;}
+.outfit-apply.inline{display:none;}
+.outfit-hint{font-size:11px;line-height:1.45;color:var(--bone-dim);padding-top:8px;border-top:1px solid rgba(223,163,46,.14);}
+.outfit-cats h2 .ico{width:1.05em;height:1.05em;margin-right:.25em;vertical-align:-.14em;}
+.outfit-cats .cos{position:relative;}
+.outfit-cats .cosb{position:relative;}
+.outfit-cats .cos.pend{outline:3px solid var(--gold-hi);outline-offset:2px;animation:none;}
+.outfit-cats .cosb.pend{outline:3px solid var(--gold-hi);outline-offset:1px;animation:none;}
+.outfit-cats .cos.pend::after{content:'';position:absolute;inset:22%;border:2px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;}
+.outfit-cats .cos.locked,.outfit-cats .cosb.locked{filter:saturate(.72);}
+.coscur.prev{color:#ffecba;}
+.outfit-pill.pending b{color:#fff;}
+.outfit-hint .ico{width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.2em;}
+.costmark{position:absolute;right:2px;bottom:2px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.72);border:1px solid rgba(223,163,46,.4);color:var(--gold-hi);font-size:0;}
+.costmark .ico{width:10px;height:10px;vertical-align:0;}
+@media (max-width:900px){
+.outfit-layout{grid-template-columns:1fr;gap:12px;}
+.outfit-preview{position:static;}
+}
+@media (max-width:820px){
+.outfit-apply.card{display:none;}
+.outfit-apply.inline{display:flex;}
+.outfit-apply .setting-btn{min-height:44px;padding:8px 12px;font-size:11px;}
+.outfit-card h3{font-size:17px;}
+.shop-tabs .tabbtn{font-size:9px;letter-spacing:0;padding:9px 2px;}
+}
+@media (max-width:560px){
+.outfit-pills{grid-template-columns:1fr 1fr;}
+.outfit-stage{margin:6px 0 8px;}
+}
 </style>
 </head>
 <body>
@@ -460,6 +539,81 @@ let darkCanvas=null,darkCtx=null;
 let settingsReturnTo='menu';
 let lastCounterMsg='';
 let lvlExpand=0;
+/* BUILD 30 — hand-drawn menu icon set (all currentColor, no emoji) */
+const ICONS={
+ornament:'<path d="M12 2.8l1.8 7.4L21.2 12l-7.4 1.8L12 21.2l-1.8-7.4L2.8 12l7.4-1.8z"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+star:'<path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.57 6.1 20.67l1.13-6.57L2.45 9.44l6.6-.96z" fill="currentColor" stroke="none"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.8-1.8-1.3-3-1.3-1.7 0-3 1-3 2.4 0 2.9 6.2 1.5 6.2 4.5 0 1.5-1.4 2.6-3.2 2.6-1.4 0-2.7-.5-3.5-1.4"/><path d="M12 6v12"/>',
+store:'<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M2.5 9h19"/><path d="M9 20v-5h6v5"/><path d="M8 4v5M12 4v5M16 4v5"/>',
+hat:'<path d="M3.5 15.5c3-.4 5.6-1.1 7-3.2 1.1-1.6 1.8-3.8 3.7-3.8 1.8 0 2.6 2.2 3.6 4 1.1 2 3 2.4 5.2 3-3 2.1-6.5 2.5-9.5 2.5s-7.3-.5-10-2.5z"/><path d="M8 14c2.7 1 5.3 1 8 0"/>',
+book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 7h4"/>',
+map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
+house:'<path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M9.5 21v-6h5v6"/>',
+controller:'<rect x="2.5" y="7.5" width="19" height="10" rx="4"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16.5" cy="11" r=".8" fill="currentColor" stroke="none"/><circle cx="19" cy="13.5" r=".8" fill="currentColor" stroke="none"/>',
+importFile:'<path d="M12 3v11"/><path d="M7 9l5 5 5-5"/><path d="M4 16v4h16v-4"/>',
+exportFile:'<path d="M12 21V10"/><path d="M7 14l5-5 5 5"/><path d="M4 8V4h16v4"/>',
+play:'<path d="M8 4l11 8-11 8z" fill="currentColor" stroke="none"/>',
+arrowLeft:'<path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/>',
+arrowRight:'<path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>',
+lock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.2"/>',
+moon:'<path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5z"/>',
+skull:'<path d="M12 3c-4.4 0-8 3-8 7 0 2.4 1.3 4.3 3.2 5.5V19c0 1.1.9 2 2 2h5.6c1.1 0 2-.9 2-2v-3.5C18.7 14.3 20 12.4 20 10c0-4-3.6-7-8-7z"/><circle cx="9" cy="10.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.5" fill="currentColor" stroke="none"/><path d="M11 15h2"/>',
+flame:'<path d="M12 2.5c1 4 4.8 5.5 4.8 9.6A4.8 4.8 0 0 1 12 17a4.8 4.8 0 0 1-4.8-4.9c0-2.2 1.2-3.6 2.3-4.8 0 1.8.6 2.5 1.2 3 .1-2.7.9-5 1.3-7.8z"/><path d="M12 17c-1.3 0-2.3 1-2.3 2.2 0 1.4 1.2 2.3 2.3 2.3s2.3-.9 2.3-2.3c0-1.2-1-2.2-2.3-2.2z"/>',
+pencil:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/><path d="M4 20l4-1"/>',
+flag:'<path d="M5 21V3"/><path d="M5 4h11l-2 4 2 4H5z"/>',
+crown:'<path d="M3 8l4 3 5-6 5 6 4-3-2 12H5z"/><path d="M5 20h14"/>',
+trophy:'<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 13v5"/><path d="M8 20h8"/><path d="M10 18h4"/>',
+diamond:'<path d="M12 2.5l8 6.5-8 12.5L4 9z"/><path d="M4 9h16M12 2.5L8 9l4 12.5L16 9z"/>',
+target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/>',
+chain:'<path d="M9 14l-2 2a3.5 3.5 0 0 0 5 5l2-2"/><path d="M15 10l2-2a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M8.5 15.5l7-7"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+warning:'<path d="M12 3l10 17H2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/>',
+check:'<path d="M4 12.5l5 5L20 6.5"/>',
+close:'<path d="M5 5l14 14M19 5L5 19"/>',
+plus:'<path d="M12 4v16M4 12h16"/>',
+horse:'<path d="M4 21C4 15 6 10 10 8l1-5 3 3 2-3 1 6c3 1 5 4 5 7l-3 2-5-1c0 2-1 4-2 4z" fill="currentColor" fill-opacity=".14"/><circle cx="16" cy="11" r=".9" fill="currentColor" stroke="none"/><path d="M19 16l2-1"/>',
+wagon:'<path d="M3 12h18v7H3z"/><path d="M5 12c0-4 3-7 7-7s7 3 7 7"/><path d="M5 12v7M19 12v7"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M3 9h18"/>',
+fort:'<path d="M3 21V8h4v3h3V8h4v3h3V8h4v13z"/><path d="M3 8l2-3 2 3M10 8l2-3 2 3M17 8l2-3 2 3"/><path d="M10 21v-5h4v5"/>',
+cactus:'<path d="M12 21V6"/><path d="M12 12h-3a2 2 0 0 1-2-2V8"/><path d="M12 15h3a2 2 0 0 0 2-2v-3"/><path d="M9.5 21h5"/><path d="M10.5 6a1.5 1.5 0 0 1 3 0"/>',
+gunCarbine:'<path d="M2 14l3-2h4l1-2h3l1 2h8v2h-7l-1 2H8l-1-1H2z" fill="currentColor" fill-opacity=".16"/><path d="M9 14l1 3M18 13v-2"/>',
+gunRevolver:'<path d="M2 12h8l2-2h5l2 2h3v2h-5l-1 4h-4l1-4H2z" fill="currentColor" fill-opacity=".16"/><circle cx="10" cy="12" r="2.5"/>',
+gunCoach:'<path d="M2 12l4-2h4v3H2zM10 10h11v2H10zM10 13h8v1h-8zM8 15l1 3h2" fill="currentColor" fill-opacity=".16"/>',
+gunSharps:'<path d="M1 14l4-2h4l1-1h2l1 1h10v2h-9l-1 1H8l-1-1H1z" fill="currentColor" fill-opacity=".16"/><path d="M14 9h5v2h-5z"/><path d="M16 8v1M18 8v1"/>',
+wrench:'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17v3h3l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.5-2.5z"/>',
+shield:'<path d="M12 3l8 3v6c0 4.3-3 7.6-8 9-5-1.4-8-4.7-8-9V6z"/><path d="M12 7v9"/>',
+cartridge:'<path d="M9 3h6v4l2 2v11H7V9l2-2z"/><path d="M7 13h10"/><path d="M9 7h6"/>',
+eye:'<path d="M2 12c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7S5 17 2 12z"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+badge:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 14.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/>',
+saddlebag:'<path d="M5 9h14l-2 10H7z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="M9 13h6"/>',
+wind:'<path d="M3 9h9a3 3 0 1 0-3-3"/><path d="M3 13h14a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h7a2 2 0 1 1-2 2"/>',
+wolf:'<path d="M5 20l2-7-2-4 4 2 3-4 3 4 4-2-2 4 2 7-5-2h-4z"/><circle cx="10" cy="13" r=".8" fill="currentColor" stroke="none"/><circle cx="14" cy="13" r=".8" fill="currentColor" stroke="none"/><path d="M12 15v1"/>',
+mask:'<path d="M3 9c3-2 6-2 9-1 3-1 6-1 9 1-2 5-5 8-9 9-4-1-7-4-9-9z"/><path d="M7 11c1.2-1 2.3-1 3.5 0M13.5 11c1.2-1 2.3-1 3.5 0"/>',
+medic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',
+bull:'<path d="M5 7c0-2 1.5-3.5 3-3.5-1 2 0 4 4 4s5-2 4-4c1.5 0 3 1.5 3 3.5"/><path d="M6 11c0 4 2.5 7 6 7s6-3 6-7"/><circle cx="10" cy="13" r=".8" fill="currentColor" stroke="none"/><circle cx="14" cy="13" r=".8" fill="currentColor" stroke="none"/><path d="M12 15v1"/>',
+vulture:'<path d="M12 4c3 0 5 1.5 7 3.5-2 0-3.2.5-4.2 1.6L17 14l-4.2 1.2L12 20l-1.2-4.8L6.5 14l2.2-4.9C7.7 8 6.5 7.5 4.5 7.5 6.5 5.5 9 4 12 4z"/><path d="M10 11l4 3M14 11l-4 3"/>',
+ghost:'<path d="M6 20V10a6 6 0 0 1 12 0v10l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><circle cx="9.5" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11" r=".9" fill="currentColor" stroke="none"/>',
+spyglass:'<path d="M3 9l13-3 2 4L5 13z"/><path d="M5 13l-1 5 3 .5 1.5-4"/><path d="M16 8l3-1"/>',
+dynamite:'<path d="M7 10h10v9H7z"/><path d="M9 10V8h6v2"/><path d="M12 8c1-2 3-3 5-2.5"/><path d="M15 3l.5 2M18 5l-1 1.5"/>',
+bottle:'<path d="M10 3h4v3l2 3v11H8V9l2-3z"/><path d="M8 13h8"/><path d="M10 3V2h4v1"/>',
+face:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M8 15c2-2 6-2 8 0"/>',
+bandana:'<path d="M3 7l9-2 9 2-3 9-6 3-6-3z"/><path d="M7 9h10"/><path d="M9 14h6"/>',
+coat:'<path d="M8 4l4 2 4-2 5 4-2 5-3-1v8H8v-8l-3 1-2-5z"/><path d="M12 6v14"/><path d="M8 4l4 6 4-6"/>',
+saddle:'<path d="M5 9c2-3 5-4 7-4s5 1 7 4l-3 4c-1 2-3 3-4 3h-2c-1 0-3-1-4-3z"/><path d="M9 17l-1 4M15 17l1 4"/><path d="M8 9h8"/>',
+group:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-4 2.7-6 6-6s6 2 6 6"/><path d="M10 20c0-4 2.7-6 6-6s6 2 6 6"/>',
+diffEasy:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M8 15c1.5 2 6.5 2 8 0"/>',
+diffMedium:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M8 15h8"/>',
+diffHard:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r=".9" fill="currentColor" stroke="none"/><path d="M7.5 8.2l3 1.2M16.5 8.2l-3 1.2"/><path d="M8 16c1.5-2 6.5-2 8 0"/>',
+view3d:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+view2d:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 15l5-4 4 3 4-4 5 4"/>',
+music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+speaker:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a6 6 0 0 1 0 8"/><path d="M19.5 6a9 9 0 0 1 0 12"/>',
+sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+spark:'<path d="M12 2.5l1.8 7.7 7.7 1.8-7.7 1.8L12 21.5l-1.8-7.7L2.5 12l7.7-1.8z" fill="currentColor" stroke="none"/><path d="M20 3l.6 2.4L23 6l-2.4.6L20 9l-.6-2.4L17 6l2.4-.6z" fill="currentColor" stroke="none"/>',
+timer:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/><path d="M12 2v3"/>',
+raid:'<path d="M4 6l7 7-2 2-7-7zM20 6l-7 7 2 2 7-7z" fill="currentColor" fill-opacity=".16"/><path d="M5 19l4-4M19 19l-4-4"/><circle cx="5" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.3" fill="currentColor" stroke="none"/>'
+};
+function icn(name,cls){const p=ICONS[name]||ICONS.ornament;return '<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+p+'</svg>';}
 /* consistent sun — every shadow falls toward (+5,+7) */
 const SUNX=5,SUNY=7;
 function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);vignetteGrad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.4,W/2,H/2,Math.max(W,H)*0.8);vignetteGrad.addColorStop(0,'rgba(0,0,0,0)');vignetteGrad.addColorStop(1,'rgba(28,18,10,0.58)');
@@ -762,9 +916,9 @@ terr:{hn:[9,5],hr:[200,190],ha:[110,85],tf:80,sp:240,gp:12,bl:0.70,tree:false}}]
 const CAMPAIGN_BIOMES=[0,1,2,3,4,5,6,7,8,9];
 const TIER_NAMES=['Fence Cutters','Rustler Gangs','Bushwhackers','Road Agents','The Regulators','The Iron Syndicate','The Burning Range','The Quiet Men','The Red Sash Gang','The Last Company'];
 const DIFF_META=[
-{id:'easy',nm:'Easy',face:'☺',tip:'Outlaws at 0.7× strength · rewards ×1',detail:'Enemy health and damage at 0.7×. Money ×1. The gentlest ride on the trail.'},
-{id:'medium',nm:'Medium',face:'😐',tip:'Outlaws at full strength · rewards ×1.5',detail:'Outlaws at full strength. Money ×1.5.'},
-{id:'hard',nm:'Hard',face:'😠',tip:'Outlaws at 1.4× strength · rewards ×2.25',detail:'Enemy health, damage and speed at 1.4×. Money ×2.25. Each difficulty keeps its own progress.'}];
+{id:'easy',nm:'Easy',face:'☺',ico:'diffEasy',tip:'Outlaws at 0.7× strength · rewards ×1',detail:'Enemy health and damage at 0.7×. Money ×1. The gentlest ride on the trail.'},
+{id:'medium',nm:'Medium',face:'😐',ico:'diffMedium',tip:'Outlaws at full strength · rewards ×1.5',detail:'Outlaws at full strength. Money ×1.5.'},
+{id:'hard',nm:'Hard',face:'😠',ico:'diffHard',tip:'Outlaws at 1.4× strength · rewards ×2.25',detail:'Enemy health, damage and speed at 1.4×. Money ×2.25. Each difficulty keeps its own progress.'}];
 const DIFF={easy:{name:'Easy',mult:0.7,reward:1.0},medium:{name:'Medium',mult:1.0,reward:1.5},hard:{name:'Hard',mult:1.4,reward:2.25}};
 const FIELD_SCALE=1.6,FIELD_HALF=2560,ESCORT_START=1120;
 const RANKS=[[0,'Greenhorn'],[15,'Saddle Tramp'],[40,'Drover'],[80,'Trail Hand'],[140,'Ramrod'],[220,'Trail Boss'],[320,'Deputy'],[450,'Marshal'],[600,'Gunfighter'],[800,'Pistolero'],[1050,'Living Legend'],[1300,'Ghost of the Trail']];
@@ -819,42 +973,42 @@ const BIOME_BOSSES=[
 {nm:'Crimson Tate',in:'He dyed his sash in the blood of four rival bosses and hung it over his door.'},
 {nm:'The Last Company',in:'Past them there is nobody left to challenge. Only the range itself.'}];
 const UPG_DEF=[
- {id:'cannons',nm:'Gunsmithing',ic:'🔧',ds:'Shot damage & penetration · sharper Fan Fire',base:150},
- {id:'hull',nm:'Leather & Grit',ic:'🛡️',ds:'Your health & ride-down · stronger Cover',base:120},
- {id:'sails',nm:'Horse Breeding',ic:'🐎',ds:'Top speed & acceleration',base:150},
- {id:'powder',nm:'Cartridge Belt',ic:'🧨',ds:'Reload speed & dynamite carried',base:180},
- {id:'luck',nm:'Dead Eye',ic:'🎯',ds:'Critical chance (to 55%) then ever-harder crits',base:200},
- {id:'squadron',nm:'The Posse',ic:'🎖️',ds:'All posse stats +25% per level',base:200},
- {id:'saddle',nm:'Saddlebags',ic:'🎒',ds:'+6% bounty on every outlaw · longer reach for money on the ground',base:160},
- {id:'nerve',nm:'Second Wind',ic:'💨',ds:'Once a job, a killing blow leaves you standing — more health back per level',base:900,max:3}];
+ {id:'cannons',nm:'Gunsmithing',ic:'wrench',ds:'Shot damage & penetration · sharper Fan Fire',base:150},
+ {id:'hull',nm:'Leather & Grit',ic:'shield',ds:'Your health & ride-down · stronger Cover',base:120},
+ {id:'sails',nm:'Horse Breeding',ic:'horse',ds:'Top speed & acceleration',base:150},
+ {id:'powder',nm:'Cartridge Belt',ic:'cartridge',ds:'Reload speed & dynamite carried',base:180},
+ {id:'luck',nm:'Dead Eye',ic:'eye',ds:'Critical chance (to 55%) then ever-harder crits',base:200},
+ {id:'squadron',nm:'The Posse',ic:'badge',ds:'All posse stats +25% per level',base:200},
+ {id:'saddle',nm:'Saddlebags',ic:'saddlebag',ds:'+6% bounty on every outlaw · longer reach for money on the ground',base:160},
+ {id:'nerve',nm:'Second Wind',ic:'wind',ds:'Once a job, a killing blow leaves you standing — more health back per level',base:900,max:3}];
 const GUNS={
-carbine:{nm:'Lever-Action Carbine',ic:'🔫',ds:'The reliable middle. Good reach, steady rate.',cost:0,spd:42,rate:1.0,settle:1.30,dmg:1.0,fall:Math.round(500*FIELD_SCALE),range:Math.round(900*FIELD_SCALE)},
-revolver:{nm:'Colt Revolver',ic:'🤠',ds:'Fastest gun, a close-range sidearm.',cost:900,spd:38,rate:0.50,settle:2.20,dmg:0.62,fall:Math.round(240*FIELD_SCALE),range:Math.round(520*FIELD_SCALE)},
-coach:{nm:'Coach Gun',ic:'💥',ds:'A door-kicker. Slow enough to aim. Best at close range.',cost:2400,spd:31,rate:1.50,settle:1.00,dmg:2.0,fall:Math.round(150*FIELD_SCALE),range:Math.round(340*FIELD_SCALE)},
-sharps:{nm:'Sharps Buffalo Rifle',ic:'🎯',ds:'Slow, and it reaches forever. Always worth settling.',cost:5200,spd:64,rate:2.60,settle:0.70,dmg:2.6,fall:Math.round(950*FIELD_SCALE),range:Math.round(1500*FIELD_SCALE)}};
+carbine:{nm:'Lever-Action Carbine',ic:'gunCarbine',ds:'The reliable middle. Good reach, steady rate.',cost:0,spd:42,rate:1.0,settle:1.30,dmg:1.0,fall:Math.round(500*FIELD_SCALE),range:Math.round(900*FIELD_SCALE)},
+revolver:{nm:'Colt Revolver',ic:'gunRevolver',ds:'Fastest gun, a close-range sidearm.',cost:900,spd:38,rate:0.50,settle:2.20,dmg:0.62,fall:Math.round(240*FIELD_SCALE),range:Math.round(520*FIELD_SCALE)},
+coach:{nm:'Coach Gun',ic:'gunCoach',ds:'A door-kicker. Slow enough to aim. Best at close range.',cost:2400,spd:31,rate:1.50,settle:1.00,dmg:2.0,fall:Math.round(150*FIELD_SCALE),range:Math.round(340*FIELD_SCALE)},
+sharps:{nm:'Sharps Buffalo Rifle',ic:'gunSharps',ds:'Slow, and it reaches forever. Always worth settling.',cost:5200,spd:64,rate:2.60,settle:0.70,dmg:2.6,fall:Math.round(950*FIELD_SCALE),range:Math.round(1500*FIELD_SCALE)}};
 function curGun(){return GUNS[Save.gun]||GUNS.carbine;}
 function playerCooldown(){const G=curGun();return Math.max(12,Math.round((42/(1+Save.upgLv('powder')*0.085))*G.rate));}
 /* how long a settled shot takes on THIS gun — scaled to its reload, so the
    trade between tapping and settling stays the same at every upgrade level */
 function chargeMs(){const G=curGun();return clamp(playerCooldown()*(G.settle||1.3)*16,190,1500);}
 const ESCORT_CLASSES={
-kheshig:{nm:'Rifleman',icon:'🔫',hp:110,dmg:14,spd:4.4,ranged:true,fire:false,color:'#5c3a1e',skin:'#efc7a2',hat:'slouch',ds:'Steady lever-action'},
-lancer:{nm:'Shotgun Messenger',icon:'🛡️',hp:260,dmg:26,spd:3.6,ranged:false,trample:true,color:'#3a2413',skin:'#8a5230',hat:'bowler',ds:'Armoured · rides them down · draws fire'},
-fire:{nm:'Dynamiter',icon:'🧨',hp:80,dmg:16,spd:4.6,ranged:true,fire:true,color:'#8a241c',skin:'#e3b184',hat:'bowler',ds:'Throws sticks · fragile'},
-wolf:{nm:'Wolf Rider',icon:'🐺',hp:95,dmg:11,spd:5.2,ranged:true,wolves:2,color:'#4a4a5c',skin:'#a56a42',hat:'bare',ds:'Two wolves run the quarry down'},
-mangudai:{nm:'Trick Rider',icon:'🌀',hp:90,dmg:13,spd:5.0,ranged:true,feint:true,color:'#6a5a3a',skin:'#b87c4e',hat:'wide',ds:'Shots that scatter a group'},
-medic:{nm:'Sawbones',icon:'⚕️',hp:100,dmg:8,spd:4.2,ranged:true,healer:true,color:'#4a6a4a',skin:'#b0724a',hat:'bare',ds:'Patches riders, the wagon & the homestead'},
-cataphract:{nm:'The Enforcer',icon:'🐂',hp:340,dmg:32,spd:3.0,ranged:false,trample:true,color:'#3a3a4a',skin:'#63391f',hat:'slouch',ds:'Heaviest rider on the field'},
-eagle:{nm:'Sharpshooter',icon:'🎯',hp:85,dmg:19,spd:4.4,ranged:true,longshot:true,color:'#5a4a3a',skin:'#c98d5f',hat:'wide',ds:'Buffalo rifle · outranges everyone'}};
+kheshig:{nm:'Rifleman',icon:'🔫',ico:'gunCarbine',hp:110,dmg:14,spd:4.4,ranged:true,fire:false,color:'#5c3a1e',skin:'#efc7a2',hat:'slouch',ds:'Steady lever-action'},
+lancer:{nm:'Shotgun Messenger',icon:'🛡️',ico:'shield',hp:260,dmg:26,spd:3.6,ranged:false,trample:true,color:'#3a2413',skin:'#8a5230',hat:'bowler',ds:'Armoured · rides them down · draws fire'},
+fire:{nm:'Dynamiter',icon:'🧨',ico:'dynamite',hp:80,dmg:16,spd:4.6,ranged:true,fire:true,color:'#8a241c',skin:'#e3b184',hat:'bowler',ds:'Throws sticks · fragile'},
+wolf:{nm:'Wolf Rider',icon:'🐺',ico:'wolf',hp:95,dmg:11,spd:5.2,ranged:true,wolves:2,color:'#4a4a5c',skin:'#a56a42',hat:'bare',ds:'Two wolves run the quarry down'},
+mangudai:{nm:'Trick Rider',icon:'🌀',ico:'mask',hp:90,dmg:13,spd:5.0,ranged:true,feint:true,color:'#6a5a3a',skin:'#b87c4e',hat:'wide',ds:'Shots that scatter a group'},
+medic:{nm:'Sawbones',icon:'⚕️',ico:'medic',hp:100,dmg:8,spd:4.2,ranged:true,healer:true,color:'#4a6a4a',skin:'#b0724a',hat:'bare',ds:'Patches riders, the wagon & the homestead'},
+cataphract:{nm:'The Enforcer',icon:'🐂',ico:'bull',hp:340,dmg:32,spd:3.0,ranged:false,trample:true,color:'#3a3a4a',skin:'#63391f',hat:'slouch',ds:'Heaviest rider on the field'},
+eagle:{nm:'Sharpshooter',icon:'🎯',ico:'gunSharps',hp:85,dmg:19,spd:4.4,ranged:true,longshot:true,color:'#5a4a3a',skin:'#c98d5f',hat:'wide',ds:'Buffalo rifle · outranges everyone'}};
 const RELIC_POOL=[
-{id:'split',nm:'Buckshot',desc:'Rounds split into two on impact',icon:'🔫'},
-{id:'vampire',nm:"Vulture's Due",desc:'Heal 5 HP per kill',icon:'🩸'},
-{id:'storm',nm:'Dead Air',desc:'Wind never spoils your shot',icon:'🌪️'},
-{id:'iron',nm:'Iron Nerve',desc:'Cover blocks 80% damage',icon:'🛡️'},
-{id:'ghost',nm:'Sagebrush Ghost',desc:'You vanish in the tall brush',icon:'👻'},
-{id:'inferno',nm:'Nitroglycerin',desc:'Dynamite detonates on impact',icon:'🔥'},
-{id:'eagle',nm:'The Spyglass',desc:'All outlaws revealed on the map',icon:'🔭'},
-{id:'khan',nm:"The Marshal's Star",desc:'All posse deal +50% damage',icon:'⭐'}];
+{id:'split',nm:'Buckshot',desc:'Rounds split into two on impact',icon:'🔫',ico:'cartridge'},
+{id:'vampire',nm:"Vulture's Due",desc:'Heal 5 HP per kill',icon:'🩸',ico:'vulture'},
+{id:'storm',nm:'Dead Air',desc:'Wind never spoils your shot',icon:'🌪️',ico:'wind'},
+{id:'iron',nm:'Iron Nerve',desc:'Cover blocks 80% damage',icon:'🛡️',ico:'shield'},
+{id:'ghost',nm:'Sagebrush Ghost',desc:'You vanish in the tall brush',icon:'👻',ico:'ghost'},
+{id:'inferno',nm:'Nitroglycerin',desc:'Dynamite detonates on impact',icon:'🔥',ico:'dynamite'},
+{id:'eagle',nm:'The Spyglass',desc:'All outlaws revealed on the map',icon:'🔭',ico:'spyglass'},
+{id:'khan',nm:"The Marshal's Star",desc:'All posse deal +50% damage',icon:'⭐',ico:'badge'}];
 const COAT_COLS=[
 {id:'bay',nm:'Bay',col:'#5c3a1e',cost:0},{id:'black',nm:'Black',col:'#2a2018',cost:200},
 {id:'chestnut',nm:'Chestnut',col:'#8a4a2a',cost:200},{id:'grey',nm:'Grey',col:'#8a8478',cost:300},
@@ -897,41 +1051,41 @@ function playerArmor(){const c=ARMOR_STYLES.find(x=>x.id===Save.armor);return c?
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
 r=clamp(r+amt,0,255);g=clamp(g+amt,0,255);b=clamp(b+amt,0,255);return'#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');}
 const ACH_DEF=[
-{id:'first',nm:'First Blood',ds:'Put down your first outlaw',ic:'🔫',rw:50},
-{id:'k10',nm:'Coyote of the Plains',ds:'Put down 10 outlaws',ic:'🔫',rw:100},
-{id:'k50',nm:'Scourge of the Range',ds:'Put down 50 outlaws',ic:'🔫',rw:200},
-{id:'k100',nm:'A Hundred Empty Saddles',ds:'Put down 100 outlaws',ic:'🔫',rw:350},
-{id:'k500',nm:'Five Hundred Empty Saddles',ds:'Put down 500 outlaws',ic:'🔫',rw:800},
-{id:'crit10',nm:'Dead Eye',ds:'Land 10 critical hits',ic:'✨',rw:120},
-{id:'crit100',nm:'Death from Afar',ds:'Land 100 critical hits',ic:'✨',rw:400},
-{id:'boss1',nm:'Bounty Collector',ds:'Bring down a kingpin',ic:'👑',rw:200},
-{id:'boss5',nm:'Kingpin Killer',ds:'Bring down 5 kingpins',ic:'👑',rw:600},
-{id:'star3x1',nm:'Clean Work',ds:'Earn a 3-star victory',ic:'⭐',rw:150},
-{id:'star3x10',nm:'Ten Clean',ds:'Earn ten 3-star victories',ic:'⭐',rw:300},
-{id:'star3x50',nm:'Fifty Clean',ds:'Earn fifty 3-star victories',ic:'⭐',rw:700},
-{id:'gold500',nm:'Two Bits at a Time',ds:'Accumulate 500 dollars',ic:'💰',rw:100},
-{id:'gold5000',nm:'A Man of Means',ds:'Accumulate 5000 dollars',ic:'💰',rw:400},
-{id:'haul500',nm:'Fat Purse',ds:'Haul 500 dollars in one wagon run',ic:'🐎',rw:200},
-{id:'haul2000',nm:'The Great Wagon Robbery',ds:'Haul 2000 dollars in one wagon run',ic:'🐎',rw:600},
-{id:'lvl50',nm:'Blooded',ds:'Take the first territory (level 50)',ic:'🧭',rw:200},
-{id:'lvl100',nm:'Seasoned',ds:'Take two territories (level 100)',ic:'🧭',rw:400},
-{id:'lvl250',nm:'Half the Frontier',ds:'Take five territories (level 250)',ic:'🧭',rw:800},
-{id:'lvl500',nm:'End of the Line',ds:'Take all ten territories (level 500)',ic:'🏆',rw:2500},
-{id:'biome1',nm:'First Territory',ds:'Take The Big Grass',ic:'⚑',rw:250},
-{id:'hunt10',nm:'Lone Hand',ds:'Put down 10 outlaws in one Range War',ic:'🌵',rw:200},
-{id:'hunt50',nm:'Apex Predator',ds:'Put down 50 outlaws in one Range War',ic:'🌵',rw:600},
-{id:'flaw1',nm:'Not a Scratch',ds:'Win without taking a single hit',ic:'🛡',rw:200},
-{id:'swift',nm:'Swift Reckoning',ds:'Win a fight in under 15 seconds',ic:'⏱',rw:300},
-{id:'streak10',nm:'Unbroken',ds:'Win 10 levels in a row',ic:'🔗',rw:500},
-{id:'salv1000',nm:'Scavenger',ds:'Recover 1000 dollars from the field',ic:'🪙',rw:200},
-{id:'salv10000',nm:'Master Scavenger',ds:'Recover 10000 dollars from the field',ic:'🪙',rw:600}];
+{id:'first',nm:'First Blood',ds:'Put down your first outlaw',ic:'gunCarbine',rw:50},
+{id:'k10',nm:'Coyote of the Plains',ds:'Put down 10 outlaws',ic:'gunCarbine',rw:100},
+{id:'k50',nm:'Scourge of the Range',ds:'Put down 50 outlaws',ic:'gunCarbine',rw:200},
+{id:'k100',nm:'A Hundred Empty Saddles',ds:'Put down 100 outlaws',ic:'gunCarbine',rw:350},
+{id:'k500',nm:'Five Hundred Empty Saddles',ds:'Put down 500 outlaws',ic:'gunCarbine',rw:800},
+{id:'crit10',nm:'Dead Eye',ds:'Land 10 critical hits',ic:'target',rw:120},
+{id:'crit100',nm:'Death from Afar',ds:'Land 100 critical hits',ic:'target',rw:400},
+{id:'boss1',nm:'Bounty Collector',ds:'Bring down a kingpin',ic:'crown',rw:200},
+{id:'boss5',nm:'Kingpin Killer',ds:'Bring down 5 kingpins',ic:'crown',rw:600},
+{id:'star3x1',nm:'Clean Work',ds:'Earn a 3-star victory',ic:'star',rw:150},
+{id:'star3x10',nm:'Ten Clean',ds:'Earn ten 3-star victories',ic:'star',rw:300},
+{id:'star3x50',nm:'Fifty Clean',ds:'Earn fifty 3-star victories',ic:'star',rw:700},
+{id:'gold500',nm:'Two Bits at a Time',ds:'Accumulate 500 dollars',ic:'coin',rw:100},
+{id:'gold5000',nm:'A Man of Means',ds:'Accumulate 5000 dollars',ic:'coin',rw:400},
+{id:'haul500',nm:'Fat Purse',ds:'Haul 500 dollars in one wagon run',ic:'wagon',rw:200},
+{id:'haul2000',nm:'The Great Wagon Robbery',ds:'Haul 2000 dollars in one wagon run',ic:'wagon',rw:600},
+{id:'lvl50',nm:'Blooded',ds:'Take the first territory (level 50)',ic:'compass',rw:200},
+{id:'lvl100',nm:'Seasoned',ds:'Take two territories (level 100)',ic:'compass',rw:400},
+{id:'lvl250',nm:'Half the Frontier',ds:'Take five territories (level 250)',ic:'compass',rw:800},
+{id:'lvl500',nm:'End of the Line',ds:'Take all ten territories (level 500)',ic:'trophy',rw:2500},
+{id:'biome1',nm:'First Territory',ds:'Take The Big Grass',ic:'flag',rw:250},
+{id:'hunt10',nm:'Lone Hand',ds:'Put down 10 outlaws in one Range War',ic:'cactus',rw:200},
+{id:'hunt50',nm:'Apex Predator',ds:'Put down 50 outlaws in one Range War',ic:'cactus',rw:600},
+{id:'flaw1',nm:'Not a Scratch',ds:'Win without taking a single hit',ic:'shield',rw:200},
+{id:'swift',nm:'Swift Reckoning',ds:'Win a fight in under 15 seconds',ic:'timer',rw:300},
+{id:'streak10',nm:'Unbroken',ds:'Win 10 levels in a row',ic:'chain',rw:500},
+{id:'salv1000',nm:'Scavenger',ds:'Recover 1000 dollars from the field',ic:'coin',rw:200},
+{id:'salv10000',nm:'Master Scavenger',ds:'Recover 10000 dollars from the field',ic:'coin',rw:600}];
 const MOUNT_NAMES=['Tempest','Copperhead','Marigold','Cinch','Verity','Sundown','Lodestar','Halcyon','Iron Wager','Kestrel','Grim Bargain','Amberline','Nightjar','Providence','Hollow Crown','Farthing','Cold Comfort','Bright Fury','Almanac','Duststorm'];
 function mountNameFor(){let h=0;const src=(Save.name||'Drifter')+'#mount';for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))>>>0;return MOUNT_NAMES[h%MOUNT_NAMES.length];}
 function mountRecord(){if(!Save.mounts)Save.mounts={};if(!Save.mounts.main)Save.mounts.main={nm:mountNameFor(),won:0,lost:0,kills:0,gold:0,best:0};return Save.mounts.main;}
 function esc(s){s=String(s);return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');}
 
 /* ================= BUILD 26 — PROGRESSION: posse training, the general store, briefings, the tally ================= */
-const BUILD_NO=29;
+const BUILD_NO=30;
 const TRAIN_MAX=5;
 function classLv(cid){return(Save.classLv&&Save.classLv[cid])||0;}
 function trainCost(cid){const lv=classLv(cid);return Math.round(400*Math.pow(lv+1,1.8)/10)*10;}
@@ -939,10 +1093,10 @@ function buyTraining(cid){const lv=classLv(cid);if(lv>=TRAIN_MAX)return;const co
 Save.gold-=cost;if(!Save.classLv)Save.classLv={};Save.classLv[cid]=lv+1;Save.save();Snd.coin();
 shopPreview={tab:'posse',id:'train:'+cid};toast(ESCORT_CLASSES[cid].nm+' — '+['','Seasoned','Hardened','Veteran: quicker on the trigger','Ironclad','Legend: faster in the saddle'][lv+1]);showShop(true);}
 const PROVISIONS={
-dyn:{nm:'Crate of Dynamite',icon:'🧨',ds:'Ride out with 4 extra sticks',base:120},
-tonic:{nm:'Snake-Oil Tonic',icon:'🧪',ds:'Drunk for you at death\'s door — restores 40% health, once',base:180},
-scout:{nm:'Scout\'s Report',icon:'🔭',ds:'Every outlaw marked on the map for the job',base:150},
-gun:{nm:'Hired Gun',icon:'🤠',ds:'An extra rifleman rides the whole job with you',base:400}};
+dyn:{nm:'Crate of Dynamite',icon:'🧨',ico:'dynamite',ds:'Ride out with 4 extra sticks',base:120},
+tonic:{nm:'Snake-Oil Tonic',icon:'🧪',ico:'bottle',ds:'Drunk for you at death\'s door — restores 40% health, once',base:180},
+scout:{nm:'Scout\'s Report',icon:'🔭',ico:'spyglass',ds:'Every outlaw marked on the map for the job',base:150},
+gun:{nm:'Hired Gun',icon:'🤠',ico:'hat',ds:'An extra rifleman rides the whole job with you',base:400}};
 function provCost(id){return Math.round(PROVISIONS[id].base*(1+Math.min(TOTAL_LEVELS,Save.unlocked)/70)/5)*5;}
 function provHave(id){return(Save.prov&&Save.prov[id])||0;}
 function provPacked(id){return provHave(id)>0&&!(Save.unpack&&Save.unpack[id]);}
@@ -970,14 +1124,14 @@ let tr='';
 for(const cid in ESCORT_CLASSES){const c=ESCORT_CLASSES[cid],lv=classLv(cid),cost=trainCost(cid),mx=lv>=TRAIN_MAX;
 const desc=mx?'Legend — nothing left to teach':'+10% health &amp; damage'+(lv===2?' · next: quicker on the trigger':'')+(lv===4?' · next: faster in the saddle':'');
 const pv='Lv '+lv+' / '+TRAIN_MAX+' · '+(mx?'Legend':(lv===2?'Next: quicker trigger':(lv===4?'Next: faster saddle':'Next: +10% health &amp; damage')));
-tr+='<div class="upg">'+shopInfoBtn('posse','train:'+cid,c.icon+' '+c.nm+' <span class="pips">'+'●'.repeat(lv)+'○'.repeat(TRAIN_MAX-lv)+'</span>',desc,pv)+
-'<button type="button" onclick="buyTraining(\''+cid+'\')" '+((mx||Save.gold<cost)?'disabled':'')+'>'+(mx?'LEGEND':cost+' 💰')+'</button></div>';}
+tr+='<div class="upg">'+shopInfoBtn('posse','train:'+cid,icn(c.ico)+' '+c.nm+' <span class="pips">'+'●'.repeat(lv)+'○'.repeat(TRAIN_MAX-lv)+'</span>',desc,pv)+
+'<button type="button" onclick="buyTraining(\''+cid+'\')" '+((mx||Save.gold<cost)?'disabled':'')+'>'+(mx?'LEGEND':icn('coin')+' '+cost)+'</button></div>';}
 return tr;}
 function shopProvisionsHTML(){
 let pr='';
 for(const id in PROVISIONS){const P=PROVISIONS[id],cost=provCost(id),n=provHave(id);
-pr+='<div class="upg">'+shopInfoBtn('supplies',id,P.icon+' '+P.nm+(n?' <span class="pips">×'+n+'</span>':''),P.ds,'In saddlebags: '+n+' / 9')+
-'<button type="button" onclick="buyProv(\''+id+'\')" '+((Save.gold<cost||n>=9)?'disabled':'')+'>'+(n>=9?'FULL':cost+' 💰')+'</button></div>';}
+pr+='<div class="upg">'+shopInfoBtn('supplies',id,icn(P.ico)+' '+P.nm+(n?' <span class="pips">×'+n+'</span>':''),P.ds,'In saddlebags: '+n+' / 9')+
+'<button type="button" onclick="buyProv(\''+id+'\')" '+((Save.gold<cost||n>=9)?'disabled':'')+'>'+(n>=9?'FULL':icn('coin')+' '+cost)+'</button></div>';}
 return pr;}
 const DAYPART=['Morning','Bright morning','Hot noon','Overcast','Night','Late afternoon','Golden hour','Moonlit night','Red dusk','Dead of night'];
 function briefingHTML(){
@@ -989,16 +1143,16 @@ return M?'<div class="brief"><div class="bh">'+M[0]+'</div><div class="bl">'+M[1
 const lv=pendingLevel,bi=biomeOf(lv),B=BIOMES[CAMPAIGN_BIOMES[bi]],J=jobOf(lv),boss=isBossLevel(lv),elite=isEliteLevel(lv),cmdr=isCommanderLevel(lv);
 const T=starTimesFor(lv,levelJob(lv));
 let lead='';
-if(boss)lead='<div class="bl warn">☠ <b>'+BIOME_BOSSES[bi].nm+'</b> — '+BOSS_TRICKS[bi].tag+'.</div>';
+if(boss)lead='<div class="bl warn">'+icn('skull')+' <b>'+BIOME_BOSSES[bi].nm+'</b> — '+BOSS_TRICKS[bi].tag+'.</div>';
 else if(elite)lead='<div class="bl warn">An <b>enforcer</b> leads them'+(bi>=1?' — he throws dynamite by the handful':'')+'. Drop him and the gang breaks.</div>';
 else if(cmdr)lead='<div class="bl warn">A <b>lieutenant</b> leads them'+(bi>=1?' — he fans his revolver up close':'')+'. Drop him and the gang breaks.</div>';
 const tac=bi>=1?'<div class="bl dim">These riders flank, and shaken men fall back on their camp to rally — burn it or drop their leader to break them for good.</div>':'';
-return '<div class="brief"><div class="bh">'+(J.mark||'')+' '+J.nm+' <span>· '+B.name+' · '+(levelJob(lv)==='bounty'?'Night':DAYPART[CAMPAIGN_BIOMES[bi]])+' · '+TIER_NAMES[bi]+'</span></div>'+
+return '<div class="brief"><div class="bh">'+icn(J.ico)+' '+J.nm+' <span>· '+B.name+' · '+(levelJob(lv)==='bounty'?'Night':DAYPART[CAMPAIGN_BIOMES[bi]])+' · '+TIER_NAMES[bi]+'</span></div>'+
 '<div class="bl"><b>'+J.how+'</b></div>'+lead+tac+
 '<div class="bl">★★★ under <b>'+T.three+'s</b> of fighting · ★★ under <b>'+T.two+'s</b> · par <b>'+T.one+'s</b></div></div>';}
 function packHTML(){let any=false,h='<div class="packrow">';
 for(const id in PROVISIONS){const n=provHave(id);if(!n)continue;any=true;const on=provPacked(id);
-h+='<button type="button" class="chip '+(on?'sel':'')+'" onclick="togglePack(\''+id+'\')" aria-pressed="'+on+'"><span class="ic">'+PROVISIONS[id].icon+'</span><b>'+PROVISIONS[id].nm+' ×'+n+'</b><span>'+(on?'Packed for this job':'Left in town')+'</span></button>';}
+h+='<button type="button" class="chip '+(on?'sel':'')+'" onclick="togglePack(\''+id+'\')" aria-pressed="'+on+'"><span class="ic">'+icn(PROVISIONS[id].ico)+'</span><b>'+PROVISIONS[id].nm+' ×'+n+'</b><span>'+(on?'Packed for this job':'Left in town')+'</span></button>';}
 h+='</div>';return any?'<div class="slot"><h4>Saddlebags</h4>'+h+'</div>':'<div class="note" style="margin-top:6px">Saddlebags empty — pack provisions at the Trading Post.</div>';}
 function tallyHTML(kind){
 const acc=runShots>0?Math.min(100,Math.round(runHits/runShots*100)):0;
@@ -2612,23 +2766,23 @@ const hv=Math.random()<0.3;
 enemies.push(new HorseRider(bx+Math.cos(ang)*dist,by+Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,spdM,hv,counter,!hv&&Math.random()<0.3)));}
 bountyLive=true;}
 const JOBS={
-raid:{nm:'RAID',mark:'',col:'#c8901f',
+raid:{nm:'RAID',mark:'',ico:'raid',col:'#c8901f',
 brief:'A gang holds this stretch, and their camp is the heart of it.',
 how:'Break every rider AND burn their camp. Leaving either standing means no victory.',
 tip:'Dynamite is the tool for the camp — bullets only chip at timber.'},
-escort:{nm:'WAGON RUN',mark:'🐎',col:'#9a7a3a',
+escort:{nm:'WAGON RUN',mark:'🐎',ico:'wagon',col:'#9a7a3a',
 brief:'A loaded wagon needs to reach the far end of the trail. Riders know it.',
 how:'Keep the wagon rolling and alive until it clears the run. If it burns, the job is lost.',
 tip:'The wagon never mends itself — only a Sawbones can patch it. Every dollar you pick up is yours.'},
-bounty:{nm:'BOUNTY',mark:'☠',col:'#a3221a',
+bounty:{nm:'BOUNTY',mark:'☠',ico:'skull',col:'#a3221a',
 brief:'One rider is worth more than the rest of the gang combined. He rides with them.',
 how:'Put down the marked rider, ringed in red. Nothing else has to die.',
 tip:'It is dark and they see poorly. Keep to the brush, walk your horse, and pick your first shot — a rifle wakes anyone close, dynamite wakes them all.'},
-station:{nm:'HOLD THE STATION',mark:'⛰',col:'#4a7ab0',
+station:{nm:'HOLD THE STATION',mark:'⛰',ico:'fort',col:'#4a7ab0',
 brief:'This way station is yours to keep. They are coming for it in waves.',
 how:'Keep the station standing through five waves, then clear whoever is left.',
 tip:'Your posse rings the station, not you. A Sawbones mends the building as well as the riders.'},
-raze:{nm:'BURN THEM OUT',mark:'🔥',col:'#c8621f',
+raze:{nm:'BURN THEM OUT',mark:'🔥',ico:'flame',col:'#c8621f',
 brief:'They have dug in across the whole valley — not one camp but three.',
 how:'Burn every camp AND break every rider. All three must go.',
 tip:'Spread your dynamite. Three camps is more than one load of sticks.'}};
@@ -2972,7 +3126,7 @@ function kbClear(){keysDown.clear();kbLastV=0;kbLastH=0;shiftHeld=false;}
 function menuBack(){
 if(gameState===STATE.PAUSED){resumeGame();return true;}
 const root=overlay;if(!root||root.classList.contains('hidden'))return false;
-const bs=[...root.querySelectorAll('button')].filter(b=>b.offsetParent!==null);
+const bs=[...root.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&!b.classList.contains('logback'));
 const txt=b=>(b.textContent||'').trim().toUpperCase();
 const pick=bs.find(b=>txt(b)==='BACK')||bs.find(b=>txt(b).startsWith('BACK')&&!txt(b).startsWith('BACK IN'))||bs.find(b=>txt(b).startsWith('DONE'))||bs.find(b=>txt(b)==='KEEP');
 if(pick){pick.click();return true;}return false;}
@@ -3438,7 +3592,7 @@ function showScreen(html,keepScroll){const log=overlay.querySelector('.log');con
 log.className='log';log.innerHTML=html;
 if(gameState!==STATE.TOUCHLAYOUT&&gameState!==STATE.MAIN&&gameState!==STATE.MENU&&gameState!==STATE.PAUSED&&gameState!==STATE.VICTORY&&gameState!==STATE.DEFEAT&&gameState!==STATE.PLAYING){
 const back=[...log.querySelectorAll('button')].some(b=>{const t=(b.textContent||'').trim().toUpperCase();return t==='BACK'||(t.startsWith('BACK')&&!t.startsWith('BACK IN'))||t==='DONE'||t.startsWith('DONE')||t==='KEEP';});
-if(back){const nav=document.createElement('div');nav.className='lognav';nav.innerHTML='<button type="button" class="logback" onclick="menuBack()" aria-label="Back">← Back</button>';log.insertBefore(nav,log.firstChild);}}
+if(back){const nav=document.createElement('div');nav.className='lognav';nav.innerHTML='<button type="button" class="logback" onclick="menuBack()" aria-label="Back">'+icn('arrowLeft')+' Back</button>';log.insertBefore(nav,log.firstChild);}}
 if(gameState!==STATE.TOUCHLAYOUT)overlay.classList.remove('layoutmode');
 overlay.classList.remove('hidden');log.scrollTop=y;}
 function hideOverlay(){overlay.classList.remove('layoutmode');overlay.classList.add('hidden');}
@@ -3503,27 +3657,27 @@ let slotHtml='';
 for(const s of slots){
 const nm=esc(s.name),stars=Math.max(0,Number(s.stars)||0),gold=Math.max(0,Number(s.gold)||0);
 slotHtml+='<div class="rider-card"><div class="rider-main">'+
-'<div class="rider-name">⚑ '+nm+'</div>'+
-'<div class="rider-stats"><span>⭐ '+stars+' stars</span><span>💰 $'+gold+'</span><span>'+rankName(stars)+'</span></div></div>'+
+'<div class="rider-name">'+icn('flag')+' '+nm+'</div>'+
+'<div class="rider-stats"><span>'+icn('star')+' '+stars+' stars</span><span>'+icn('coin')+' $'+gold+'</span><span>'+rankName(stars)+'</span></div></div>'+
 '<div class="rider-actions">'+
-'<button type="button" class="rider-ride" onclick="loadSlot('+s.slot+')">RIDE</button>'+
-'<button type="button" class="iconbtn" onclick="renameSlot('+s.slot+')" aria-label="Rename '+nm+'" title="Rename rider">✎</button>'+
-'<button type="button" class="iconbtn danger" onclick="delSlot('+s.slot+')" aria-label="Delete '+nm+'" title="Delete rider">🔥</button>'+
+'<button type="button" class="rider-ride" onclick="loadSlot('+s.slot+')">'+icn('horse')+' RIDE</button>'+
+'<button type="button" class="iconbtn" onclick="renameSlot('+s.slot+')" aria-label="Rename '+nm+'" title="Rename rider">'+icn('pencil')+'</button>'+
+'<button type="button" class="iconbtn danger" onclick="delSlot('+s.slot+')" aria-label="Delete '+nm+'" title="Delete rider">'+icn('flame')+'</button>'+
 '</div></div>';}
 showScreen(
 '<div class="overline">Mounted Gunfighting on the Open Range</div>'+
 '<h1>THE OUTLAW <span>TRAIL</span></h1>'+
-'<div class="rule">✦ ✯ ✦</div>'+
-(slots.length?('<div class="menu-sec-head"><h2>SADDLED UP</h2><span>'+slots.length+' rider'+(slots.length===1?'':'s')+'</span></div>'+slotHtml+'<div class="rule">✦</div>'):'')+
+'<div class="rule">'+icn('star')+'</div>'+
+(slots.length?('<div class="menu-sec-head"><h2>SADDLED UP</h2><span>'+slots.length+' rider'+(slots.length===1?'':'s')+'</span></div>'+slotHtml+'<div class="rule">'+icn('ornament')+'</div>'):'')+
 '<div class="modebtns">'+
-'<button class="btn squad big" onclick="showName()"><b>🤠 NEW RIDER</b><span>Start a new legend — your old riders are kept safe</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'main\';showGuide()"><b>📖 THE TRAIL GUIDE</b><span>How everything works</span></button>'+
-'<button class="btn" onclick="importKhan()"><b>📥 IMPORT RIDER</b><span>Read a saved legend back off a file</span></button>'+
-'<button class="btn" onclick="exportKhan(-1)"><b>📤 EXPORT ALL RIDERS</b><span>Write every legend out to a file</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'main\';showSettings()"><b>⚙ SETTINGS</b><span>Sound, controls &amp; display</span></button>'+
+'<button class="btn squad big" onclick="showName()"><b>'+icn('horse')+' NEW RIDER</b><span>Start a new legend — your old riders are kept safe</span></button>'+
+'<button class="btn" onclick="settingsReturnTo=\'main\';showGuide()"><b>'+icn('map')+' THE TRAIL GUIDE</b><span>How everything works</span></button>'+
+'<button class="btn" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT RIDER</b><span>Read a saved legend back off a file</span></button>'+
+'<button class="btn" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT ALL RIDERS</b><span>Write every legend out to a file</span></button>'+
+'<button class="btn" onclick="settingsReturnTo=\'main\';showSettings()"><b>'+icn('gear')+' SETTINGS</b><span>Sound, controls &amp; display</span></button>'+
 '</div>'+
 (slots.length?'':'<div class="note">No riders yet — start your first legend above.</div>')+
-'<details class="helpbox"><summary>HOW TO PLAY — CONTROLS AT A GLANCE</summary>'+
+'<details class="helpbox"><summary>'+icn('sliders')+' HOW TO PLAY — CONTROLS AT A GLANCE</summary>'+
 '<div class="note">On a phone or tablet: left thumb rides, right thumb aims — hold to settle your sights, lift to fire. Buttons ring each stick.<br>On a keyboard: WASD ride · hold SHIFT to spur · hold SPACE / Left-Click to settle your sights · F or Right-Click Cover · G Fan Fire · C change load · WHEEL or − / = zoom · ESC pause.<br>On a controller: left stick rides, right stick aims, RT fires · LT Cover · LB Fan Fire · RB load · START pause. Watch for mustang herds that block your charge, and wolves that make off with unattended money.</div></details>');}
 function loadSlot(i){SlotMgr.load(i);showMenu();}
 function renameSlot(i){pendingRenameSlot=i;showRename();const ri=document.getElementById('renameInput');const sl=SlotMgr.list().find(s=>s.slot===i);if(ri&&sl)ri.value=sl.name;}
@@ -3531,11 +3685,11 @@ function delSlot(i){pendingDeleteSlot=i;showConfirmDelete();}
 function showName(){
 gameState=STATE.NAME;Snd.setSection('camp');
 showScreen('<div class="overline">New Rider</div><h1>NAME YOUR <span>RIDER</span></h1>'+
-'<div class="rule">✦</div>'+
+'<div class="rule">'+icn('pencil')+'</div>'+
 '<div class="namerow"><input id="capName" maxlength="20" placeholder="Drifter"></div>'+
 '<div class="modebtns">'+
-'<button class="btn squad" onclick="startCareer()"><b>RIDE OUT</b><span>Begin the long ride</span></button>'+
-'<button class="btn" onclick="showMain()"><b>BACK</b><span>Main menu</span></button></div>');}
+'<button class="btn squad" onclick="startCareer()"><b>'+icn('horse')+' RIDE OUT</b><span>Begin the long ride</span></button>'+
+'<button class="btn" onclick="showMain()"><b>'+icn('arrowLeft')+' BACK</b><span>Main menu</span></button></div>');}
 function startCareer(){
 const inp=document.getElementById('capName');
 const nm=(inp&&inp.value.trim())?inp.value.trim():'Drifter';
@@ -3544,13 +3698,13 @@ if(!Save.tutorialDone)startTutorial();else showMenu();}
 function showRename(){
 gameState=STATE.NAME;Snd.setSection('camp');
 showScreen('<div class="overline">Rename Rider</div><h1>NEW <span>NAME</span></h1>'+
-'<div class="rule">✦</div>'+
+`<div class="rule">${icn('ornament')}</div>`+
 '<div class="namerow"><input id="renameInput" maxlength="20" placeholder="Drifter"></div>'+
 '<div class="modebtns">'+
-'<button class="btn squad" onclick="confirmRename()"><b>SAVE NAME</b><span>Update the legend</span></button>'+
-'<button class="btn" onclick="showMain()"><b>BACK</b><span>Keep the old name</span></button>'+
-'<button class="btn blue" onclick="exportKhan(pendingRenameSlot)"><b>📤 EXPORT</b><span>This rider to file</span></button>'+
-'<button class="btn hunt" onclick="delSlot(pendingRenameSlot)"><b>🔥 BURN THE LEDGER</b><span>Remove this rider</span></button></div>');}
+'<button class="btn squad" onclick="confirmRename()"><b>'+icn('check')+' SAVE NAME</b><span>Update the legend</span></button>'+
+'<button class="btn" onclick="showMain()"><b>'+icn('arrowLeft')+' BACK</b><span>Keep the old name</span></button>'+
+'<button class="btn blue" onclick="exportKhan(pendingRenameSlot)"><b>'+icn('exportFile')+' EXPORT</b><span>This rider to file</span></button>'+
+'<button class="btn hunt" onclick="delSlot(pendingRenameSlot)"><b>'+icn('flame')+' BURN THE LEDGER</b><span>Remove this rider</span></button></div>');}
 function confirmRename(){const ri=document.getElementById('renameInput');const nm=ri?ri.value.trim():'';
 if(nm&&pendingRenameSlot>=0){const arr=SlotMgr.all();if(arr[pendingRenameSlot]){arr[pendingRenameSlot].name=nm;SlotMgr.persist(arr);if(Save.slotIndex===pendingRenameSlot)Save.name=nm;}}
 pendingRenameSlot=-1;showMain();}
@@ -3559,11 +3713,11 @@ Snd.setSection('camp');
 const sl=SlotMgr.list().find(s=>s.slot===pendingDeleteSlot);
 const nm=sl?sl.name:'this rider';
 showScreen('<div class="overline">Burn the Ledger</div><h1>BURN THE <span>RECORD?</span></h1>'+
-'<div class="rule">🔥</div>'+
+'<div class="rule">'+icn('flame')+'</div>'+
 '<div class="note"><b>'+esc(nm)+'</b> and all their progress, money, and upgrades will be lost forever. This cannot be undone.</div>'+
 '<div class="modebtns">'+
-'<button class="btn" onclick="pendingDeleteSlot=-1;showMain()"><b>🤠 KEEP</b><span>Back to the roster</span></button>'+
-'<button class="btn hunt" onclick="confirmDelete()"><b>🔥 DELETE FOREVER</b><span>Cannot be undone</span></button></div>');}
+'<button class="btn" onclick="pendingDeleteSlot=-1;showMain()"><b>'+icn('horse')+' KEEP</b><span>Back to the roster</span></button>'+
+'<button class="btn hunt" onclick="confirmDelete()"><b>'+icn('flame')+' DELETE FOREVER</b><span>Cannot be undone</span></button></div>');}
 function confirmDelete(){if(pendingDeleteSlot>=0){SlotMgr.remove(pendingDeleteSlot);pendingDeleteSlot=-1;}showMain();}
 function showMenu(){Save.flush();
 gameState=STATE.MENU;Snd.setSection('camp');
@@ -3577,38 +3731,37 @@ const nextStars=starsFor(nextL),finale=nextL===TOTAL_LEVELS&&nextStars>0;
 const nextLabel=nextBoss?('Kingpin · '+BIOME_BOSSES[nextBi].nm):(nextElite?'Enforcer fight':(nextCmdr?'Lieutenant fight':NJ.nm));
 const continueCard='<div class="continue-card"><div class="continue-copy">'+
 '<div class="hero-kicker">THE LONG RIDE · LEVEL '+nextL+' OF '+TOTAL_LEVELS+'</div>'+
-'<div class="hero-title">'+(NJ.mark?NJ.mark+' ':'')+NB.name+' <span>'+nextLabel+'</span></div>'+
+'<div class="hero-title">'+(NJ.ico?icn(NJ.ico)+' ':'')+NB.name+' <span>'+nextLabel+'</span></div>'+
 '<div class="hero-sub">'+DIFF[diffId].name+' difficulty · '+('★'.repeat(nextStars)+'☆'.repeat(3-nextStars))+'</div></div>'+
 '<div class="hero-actions">'+
-'<button class="btn squad" onclick="pickLevel('+nextL+')"><b>'+(finale?'↻ REPLAY FINALE':'▶ CONTINUE')+'</b><span>'+(finale?'Replay the finale':(nextStars?'Replay for a better ride':'Next ride'))+'</span></button>'+
-'<button class="btn" onclick="openLevels()"><b>LEVEL SELECT</b><span>Replay · change difficulty</span></button>'+
+'<button class="btn squad" onclick="pickLevel('+nextL+')"><b>'+icn(finale?'arrowRight':'play')+(finale?' REPLAY FINALE':' CONTINUE')+'</b><span>'+(finale?'Replay the finale':(nextStars?'Replay for a better ride':'Next ride'))+'</span></button>'+
+'<button class="btn" onclick="openLevels()"><b>'+icn('map')+' LEVEL SELECT</b><span>Replay · change difficulty</span></button>'+
 '</div></div>';
-let relicHTML=Save.relics.length?'<div style="margin:8px 0;">'+Save.relics.map(r=>{const rl=RELIC_POOL.find(x=>x.id===r);return rl?'<span class="relic-badge">'+rl.icon+' '+rl.nm+'</span>':'';}).join('')+'</div>':'';
+let relicHTML=Save.relics.length?'<div style="margin:8px 0;">'+Save.relics.map(r=>{const rl=RELIC_POOL.find(x=>x.id===r);return rl?'<span class="relic-badge" title="'+rl.desc+'">'+icn(rl.ico)+' '+rl.nm+'</span>':'';}).join('')+'</div>':'';
 showScreen(
 '<div class="overline">Choose your fight · '+esc(Save.name)+' · Build '+BUILD_NO+'</div>'+
 '<h1>THE OUTLAW <span>TRAIL</span></h1>'+
-'<div class="rule">✦ ✯ ✦</div>'+
-'<div class="goldbar"><span>💰 $'+Save.gold+'</span><span>⭐ '+ts+' stars</span><span>'+rankName(ts)+'</span></div>'+
+'<div class="rule">'+icn('star')+'</div>'+
+'<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>'+icn('star')+' '+ts+' stars</span><span>'+rankName(ts)+'</span></div>'+
 relicHTML+
 '<div class="town-top">'+
 '<div class="town-panel"><div class="menu-sec-head"><h2>THE LONG RIDE</h2><span>500 levels · 10 territories</span></div>'+continueCard+'</div>'+
 '<div class="town-panel"><div class="menu-sec-head"><h2>ENDLESS RIDES</h2><span>No campaign stars — just survival</span></div>'+
 '<div class="modebtns">'+
-'<button class="btn hunt" onclick="startMode(\'hunt\')"><b>🌵 RANGE WAR</b><span>Endless survival · fight over the medicine wagon</span></button>'+
-'<button class="btn blue" onclick="startMode(\'escort\')"><b>🐎 THE WAGON TRAIN</b><span>Endless run · every wave harder · haul every dollar you can carry</span></button>'+
-'<button class="btn purple" onclick="startMode(\'assassin\')"><b>☠ BOUNTY HUNT</b><span>Bring down the marked man</span></button>'+
-'<button class="btn" onclick="startMode(\'hill\')"><b>⛰ HOLD THE HOMESTEAD</b><span>Defend the ranch against 8 waves</span></button>'+
+'<button class="btn hunt" onclick="startMode(\'hunt\')"><b>'+icn('cactus')+' RANGE WAR</b><span>Endless survival · fight over the medicine wagon</span></button>'+
+'<button class="btn blue" onclick="startMode(\'escort\')"><b>'+icn('wagon')+' THE WAGON TRAIN</b><span>Endless run · every wave harder · haul every dollar you can carry</span></button>'+
+'<button class="btn purple" onclick="startMode(\'assassin\')"><b>'+icn('skull')+' BOUNTY HUNT</b><span>Bring down the marked man</span></button>'+
+'<button class="btn" onclick="startMode(\'hill\')"><b>'+icn('fort')+' HOLD THE HOMESTEAD</b><span>Defend the ranch against 8 waves</span></button>'+
 '</div></div>'+
 '</div>'+
-'<div class="menu-sec-head"><h2>TOWN &amp; RECORDS</h2><span>Shop, outfit, records &amp; settings</span></div>'+
+'<div class="menu-sec-head"><h2>TOWN &amp; RECORDS</h2><span>Shop, records &amp; settings</span></div>'+
 '<div class="modebtns town-tools">'+
-'<button class="btn" onclick="showShop()"><b>🔨 THE TRADING POST</b><span>Guns, upgrades, provisions &amp; posse training</span></button>'+
-'<button class="btn" onclick="showCos()"><b>🎨 THE OUTFITTER</b><span>Horse coats, bandanas & coats</span></button>'+
-'<button class="btn" onclick="showAch()"><b>📜 THE LEDGER</b><span>Deeds & records</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'menu\';showGuide()"><b>📖 THE TRAIL GUIDE</b><span>How everything works</span></button>'+
-(isTouchDev()?'<button class="btn" onclick="layoutReturnTo=\'menu\';showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move, mirror &amp; resize the on-screen buttons</span></button>':'')+
-'<button class="btn" onclick="settingsReturnTo=\'menu\';showSettings()"><b>⚙ SETTINGS</b><span>Sound, fire mode & controls</span></button>'+
-'<button class="btn'+(isTouchDev()?' big':'')+'" onclick="showMain()"><b>🏠 MAIN MENU</b><span>Switch / create riders</span></button>'+
+'<button class="btn" onclick="showShop()"><b>'+icn('store')+' THE TRADING POST</b><span>Guns, upgrades, supplies, posse &amp; outfits</span></button>'+
+'<button class="btn" onclick="showAch()"><b>'+icn('book')+' THE LEDGER</b><span>Deeds & records</span></button>'+
+'<button class="btn" onclick="settingsReturnTo=\'menu\';showGuide()"><b>'+icn('map')+' THE TRAIL GUIDE</b><span>How everything works</span></button>'+
+(isTouchDev()?'<button class="btn" onclick="layoutReturnTo=\'menu\';showTouchLayout()"><b>'+icn('controller')+' TOUCH CONTROLS</b><span>Move, mirror &amp; resize the on-screen buttons</span></button>':'')+
+'<button class="btn" onclick="settingsReturnTo=\'menu\';showSettings()"><b>'+icn('gear')+' SETTINGS</b><span>Sound, fire mode & controls</span></button>'+
+'<button class="btn'+(isTouchDev()?' big':'')+'" onclick="showMain()"><b>'+icn('house')+' MAIN MENU</b><span>Switch / create riders</span></button>'+
 '</div>');}
 function nextCampaignLevel(){for(let L=1;L<=TOTAL_LEVELS;L++){if(unlockedFor(L)&&!starsFor(L))return L;}return TOTAL_LEVELS;}
 function openLevels(){if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;lvlExpand=Math.min(9,biomeOf(nextCampaignLevel()));showLevels();}
@@ -3617,7 +3770,7 @@ function showLevels(keepScroll){gameState=STATE.LEVELS;Snd.setSection('levels');
 if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;
 const diffBtns='<div class="diffpick">'+DIFF_META.map(function(d){
 return '<button type="button" class="dchip '+d.id+' '+(difficulty===d.id?'sel':'')+'" onclick="setDiff(\''+d.id+'\')" title="'+d.nm+' — '+d.tip+'" aria-pressed="'+(difficulty===d.id)+'">'+
-'<span class="face">'+d.face+'</span><span class="dnm">'+d.nm.toUpperCase()+'</span><span class="mult">×'+DIFF[d.id].reward+'</span></button>';}).join('')+'</div>';
+'<span class="face">'+icn(d.ico)+'</span><span class="dnm">'+d.nm.toUpperCase()+'</span><span class="mult">×'+DIFF[d.id].reward+'</span></button>';}).join('')+'</div>';
 const cur=DIFF_META.find(d=>d.id===difficulty);
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 let rows='';
@@ -3630,28 +3783,28 @@ let tiles='';
 if(open){for(let n=1;n<=LEVELS_PER_BIOME;n++){const L=idx*LEVELS_PER_BIOME+n;
 const u2=unlockedFor(L),st=starsFor(L),boss=isBossLevel(L),elite=isEliteLevel(L),cmdr=isCommanderLevel(L);
 const jb=levelJob(L);
-const mark=boss?'☠':(elite?'◆':(cmdr?'⚑':(jb!=='raid'?JOBS[jb].mark:'')));
+const mark=boss?'skull':(elite?'diamond':(cmdr?'flag':(jb!=='raid'?JOBS[jb].ico:'')));
 const kind=boss?'Kingpin fight':elite?'Enforcer fight':cmdr?'Lieutenant fight':JOBS[jb].nm;
 const aria='Level '+L+', '+kind+', '+st+' of 3 stars'+(u2?'':' (locked)');
 const next=(L===nextCampaignLevel()&&!st)?' next':'';
 tiles+='<button type="button" class="lvl '+(boss?'boss':((cmdr||elite)?'commander':''))+next+'" '+(u2?'onclick="pickLevel('+L+')"':'disabled')+' aria-label="'+aria+'" title="'+aria+'">'+
-(mark?'<span class="lmk">'+mark+'</span>':'')+'<b>'+L+'</b><span class="stars">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</span></button>';}}
+(mark?'<span class="lmk">'+icn(mark)+'</span>':'')+'<b>'+L+'</b><span class="stars">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</span></button>';}}
 rows+='<div class="biome-row2">'+
 '<button class="biome-head" style="background:linear-gradient(160deg,'+b.grass+','+b.dark+')" onclick="setLvlBiome('+idx+')">'+
-'<b>'+(open?'▾':'▸')+' '+b.name.toUpperCase()+(b.isDark?' 🌙':'')+'</b>'+
-'<span>Tier '+ROMAN[idx]+' · '+TIER_NAMES[idx]+' · '+biomeStars+'/'+(LEVELS_PER_BIOME*3)+' ★ · '+(un?(open?'expanded':'tap to expand'):'🔒 locked')+'</span></button>'+
+'<b>'+(open?'▾':'▸')+' '+b.name.toUpperCase()+(b.isDark?' '+icn('moon'):'')+'</b>'+
+'<span>Tier '+ROMAN[idx]+' · '+TIER_NAMES[idx]+' · '+biomeStars+'/'+(LEVELS_PER_BIOME*3)+' ★ · '+(un?(open?'expanded':'tap to expand'):(icn('lock')+' locked'))+'</span></button>'+
 (open?'<div class="lvls">'+tiles+'</div>':'')+
 '</div>';});
 showScreen(
 '<div class="overline">The Long Ride · '+DIFF[difficulty].name+'</div>'+
-'<h1>CHOOSE YOUR <span>COUNTRY</span></h1><div class="rule">⚑</div>'+
+'<h1>CHOOSE YOUR <span>COUNTRY</span></h1><div class="rule">'+icn('flag')+'</div>'+
 diffBtns+
-'<div class="goldbar"><span>💰 $'+Save.gold+'</span><span>Rewards ×'+DIFF[difficulty].reward+'</span><span>Rank: '+rankName(totalStars())+'</span></div>'+
+'<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>Rewards ×'+DIFF[difficulty].reward+'</span><span>Rank: '+rankName(totalStars())+'</span></div>'+
 rows+
 '<div class="note"><b>'+DIFF[difficulty].name+'</b> — '+cur.detail+'</div>'+
-'<div class="note">⚑ lieutenant (every 10th) · ◆ enforcer (every 25th) · ☠ territory kingpin (every 50th)<br>'+
-'🐎 wagon run · ☠ bounty · ⛰ hold the station · 🔥 burn them out — these play by different rules, and each is explained before you ride.</div>'+
-'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>BACK TO TOWN</b></button></div>',keepScroll);}
+'<div class="note">'+icn('flag')+' lieutenant (every 10th) · '+icn('diamond')+' enforcer (every 25th) · '+icn('skull')+' territory kingpin (every 50th)<br>'+
+icn('wagon')+' wagon run · '+icn('skull')+' bounty · '+icn('fort')+' hold the station · '+icn('flame')+' burn them out — these play by different rules, and each is explained before you ride.</div>'+
+'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button></div>',keepScroll);}
 function setDiff(d){difficulty=d;Save.lastDiff=d;Save.save();showLevels(true);}
 function pickLevel(n){if(!unlockedFor(n))return;pendingMode='campaign';pendingLevel=n;
 if(isBossLevel(n)&&!Save.bossSeen[n]){Save.bossSeen[n]=true;Save.save();showBossCard(n);return;}
@@ -3662,23 +3815,23 @@ gameState=STATE.BOSSCARD;Snd.setSection('boss');
 const J=jobOf(lv),T=starTimesFor(lv,levelJob(lv));
 showScreen(
 '<div class="overline">Level '+lv+' · '+BIOMES[CAMPAIGN_BIOMES[biomeOf(lv)]].name+'</div>'+
-'<h1 style="color:'+J.col+'">'+J.mark+' <span>'+J.nm+'</span></h1><div class="rule">✦</div>'+
+'<h1 style="color:'+J.col+'">'+icn(J.ico)+' <span>'+J.nm+'</span></h1><div class="rule">'+icn(J.ico)+'</div>'+
 '<div class="note" style="font-size:15px">'+J.brief+'</div>'+
 '<div class="goldbar"><span>THE JOB</span></div>'+
 '<div class="note" style="text-align:left"><b>'+J.how+'</b></div>'+
 '<div class="note" style="text-align:left">'+J.tip+'</div>'+
 '<div class="note">Three stars under <b>'+T.three+'s</b> of fighting · two under <b>'+T.two+'s</b> · par <b>'+T.one+'s</b>.</div>'+
 '<div class="modebtns">'+
-'<button class="btn" onclick="showLevels()"><b>BACK</b></button>'+
-'<button class="btn squad" onclick="showEscortSelect()"><b>🐎 TAKE THE JOB</b></button></div>');}
+'<button class="btn" onclick="showLevels()"><b>'+icn('arrowLeft')+' BACK</b></button>'+
+'<button class="btn squad" onclick="showEscortSelect()"><b>'+icn('horse')+' TAKE THE JOB</b></button></div>');}
 function showBossCard(lv){gameState=STATE.BOSSCARD;Snd.setSection('boss');
 const B=BIOME_BOSSES[biomeOf(lv)];const T=bossTimesFor(biomeOf(lv));
 showScreen(
 '<div class="overline">Level '+lv+' · '+BIOMES[CAMPAIGN_BIOMES[biomeOf(lv)]].name+'</div>'+
-'<h1>'+B.nm.toUpperCase()+'</h1><div class="rule">☠</div>'+
+'<h1>'+B.nm.toUpperCase()+'</h1><div class="rule">'+icn('skull')+'</div>'+
 '<div class="note" style="font-style:normal;font-size:15px;line-height:1.55">'+B.in+'</div>'+
 '<div class="note">Break the gang and burn the camp. Three stars: under <b>'+T.three+'s</b> of fighting. Two: under <b>'+T.two+'s</b>.</div>'+
-'<div class="modebtns"><button class="btn squad big" onclick="showEscortSelect()"><b>🐎 RIDE OUT</b><span>Go after '+B.nm+'</span></button></div>');
+'<div class="modebtns"><button class="btn squad big" onclick="showEscortSelect()"><b>'+icn('horse')+' RIDE OUT</b><span>Go after '+B.nm+'</span></button></div>');
 overlay.querySelector('.log').classList.add('boss');}
 function startMode(m){pendingMode=m;pendingLevel=1;showEscortSelect();}
 let escortOpenSlot=-1;
@@ -3691,9 +3844,9 @@ for(let i=0;i<Save.escortSlots;i++){
 const curCid=used[i]||'kheshig',cur=ESCORT_CLASSES[curCid],open=escortOpenSlot===i;
 let chips='';
 for(const key in ESCORT_CLASSES){const c=ESCORT_CLASSES[key];
-chips+='<button type="button" class="chip '+(curCid===key?'sel':'')+'" onclick="pickEscort('+i+',\''+key+'\')" aria-pressed="'+(curCid===key)+'"><span class="ic">'+c.icon+'</span><b>'+c.nm+'</b><span>'+c.ds+'</span></button>';}
+chips+='<button type="button" class="chip '+(curCid===key?'sel':'')+'" onclick="pickEscort('+i+',\''+key+'\')" aria-pressed="'+(curCid===key)+'"><span class="ic">'+icn(c.ico)+'</span><b>'+c.nm+'</b><span>'+c.ds+'</span><span class="mstats">HP '+c.hp+' · DMG '+c.dmg+' · SPD '+c.spd+'</span></button>';}
 slotsHTML+='<div class="slot'+(open?' open':'')+'"><h4>Rider '+(i+1)+'</h4>'+
-'<button type="button" class="trade-cur'+(open?' open':'')+'" onclick="toggleEscortSlot('+i+')" aria-expanded="'+open+'"><span class="ic">'+cur.icon+'</span>'+
+'<button type="button" class="trade-cur'+(open?' open':'')+'" onclick="toggleEscortSlot('+i+')" aria-expanded="'+open+'"><span class="ic">'+icn(cur.ico)+'</span>'+
 '<span class="trade-info"><b>'+cur.nm+'</b><span>'+cur.ds+'</span></span><span class="trade-cta">'+(open?'DONE ▴':'CHANGE ▾')+'</span></button>'+
 (open?'<div class="chips">'+chips+'</div>':'')+'</div>';}
 slotsHTML+='</div>';
@@ -3702,19 +3855,24 @@ const modeDiff=pendingMode==='campaign'?'':'<div class="modediff"><span class="l
 return '<button type="button" class="mdtbtn '+(difficulty===d.id?'sel':'')+'" onclick="setModeDiff(\''+d.id+'\')" aria-pressed="'+(difficulty===d.id)+'">'+d.nm+'</button>';}).join('')+'</div>';
 showScreen(
 '<div class="overline">Saddling Up — '+modeNames[pendingMode]+'</div>'+
-'<h1>RIDE WITH A <span>POSSE</span></h1><div class="rule">⚑</div>'+briefingHTML()+modeDiff+slotsHTML+packHTML()+
-'<div class="synergy '+(syn.type==='none'?'none':'')+'">'+(syn.type==='none'?'❖ ':'⚑ ')+syn.desc+'</div>'+
+'<h1>RIDE WITH A <span>POSSE</span></h1><div class="rule">'+icn('flag')+'</div>'+briefingHTML()+modeDiff+slotsHTML+packHTML()+
+'<div class="synergy '+(syn.type==='none'?'none':'')+'">'+(syn.type==='none'?icn('diamond'):icn('flag'))+' '+syn.desc+'</div>'+
 '<div class="note">Your riders hold a ring around you, the wagon or the station. Fallen riders rejoin after about 12 seconds while your camp stands. A bigger posse brings a bigger gang.</div>'+
 '<div class="modebtns musterbtns">'+
-'<button class="btn squad big" onclick="launchBattle()"><b>🐎 RIDE OUT</b><span>'+Save.escortSlots+' riders · '+(syn.type==='regiment'?'Company bonus':syn.type==='versatile'?'Mixed Outfit bonus':syn.type==='tumen'?'Full Complement bonus':'no bonus')+'</span></button>'+
-'<button class="btn" onclick="'+(pendingMode==='campaign'?'showLevels()':'showMenu()')+'"><b>BACK</b></button></div>',keepScroll);}
+'<button class="btn squad big" onclick="launchBattle()"><b>'+icn('horse')+' RIDE OUT</b><span>'+Save.escortSlots+' riders · '+(syn.type==='regiment'?'Company bonus':syn.type==='versatile'?'Mixed Outfit bonus':syn.type==='tumen'?'Full Complement bonus':'no bonus')+'</span></button>'+
+'<button class="btn" onclick="'+(pendingMode==='campaign'?'showLevels()':'showMenu()')+'"><b>'+icn('arrowLeft')+' BACK</b></button></div>',keepScroll);}
 function toggleEscortSlot(i){escortOpenSlot=(escortOpenSlot===i?-1:i);showEscortSelect(true);}
 function pickEscort(slot,cls){Save.escortLoadout[slot]=cls;Save.save();escortOpenSlot=-1;showEscortSelect(true);}
 function setModeDiff(d){if(!DIFF[d])return;difficulty=d;Save.lastDiff=d;Save.save();showEscortSelect(true);}
 function launchBattle(){if(document.activeElement)document.activeElement.blur();startBattle(pendingMode,pendingMode==='campaign'?pendingLevel:1);}
-let shopTab='upgrades',shopPreview={tab:'upgrades',id:'cannons'};
+let shopTab='upgrades',shopPreview={tab:'upgrades',id:'cannons'},cosPreview=null;
 const SHOP_SLOT_COSTS={3:1200,4:3500,5:8000,6:16000,7:30000,8:50000};
-const SHOP_TABS=[['guns','GUNS'],['upgrades','UPGRADES'],['supplies','SUPPLIES'],['posse','POSSE']];
+const SHOP_TABS=[['guns','GUNS','gunCarbine'],['upgrades','UPGRADES','wrench'],['supplies','SUPPLIES','bottle'],['posse','POSSE','group'],['outfitter','OUTFITTER','hat']];
+const OUTFIT_CATS=[
+{key:'coat',label:'Horse Coat',short:'HORSE',icon:'horse',list:COAT_COLS},
+{key:'banner',label:'Saddle & Bandana',short:'SADDLE',icon:'saddle',list:BANNER_COLS},
+{key:'armor',label:'Rider Coat',short:'COAT',icon:'coat',list:ARMOR_STYLES},
+{key:'skin',label:'Complexion',short:'SKIN',icon:'face',list:SKIN_TONES}];
 function shopPreviewValid(tab,id){
 if(!id)return false;
 if(tab==='guns')return !!GUNS[id];
@@ -3766,75 +3924,179 @@ let icon='?',kicker='PREVIEW',title='',desc='',facts=[],status='';
 if(tab==='guns'){
 const G=GUNS[id];if(!G)return '';
 const owned=G.cost===0||Save.owned['gun_'+id],eq=Save.gun===id;
-icon=G.ic||'🔫';kicker='GUN';title=G.nm;desc=G.ds;
+icon=G.ic||'gunCarbine';kicker='GUN';title=G.nm;desc=G.ds;
 facts=[['Damage','×'+G.dmg.toFixed(2)],['Reach',String(G.range)],['Rate',gunRate(G).toFixed(1)+' / sec'],['Reload',(gunFrames(G)/62.5).toFixed(2)+' s']];
 status=eq?'CARRIED':(owned?'OWNED':'$'+G.cost);}
 else if(tab==='upgrades'){
 const def=UPG_DEF.find(u=>u.id===id);if(!def)return '';
 const lv=Save.upgLv(id),mx=def.max&&lv>=def.max,cost=Save.upgCost(def);
-icon=def.ic||'⚙️';kicker=mx?('UPGRADE · LEVEL '+lv+' / '+def.max):('UPGRADE · LEVEL '+lv+' → '+(lv+1));title=def.nm;desc=def.ds;
+icon=def.ic||'ornament';kicker=mx?('UPGRADE · LEVEL '+lv+' / '+def.max):('UPGRADE · LEVEL '+lv+' → '+(lv+1));title=def.nm;desc=def.ds;
 const ur=upgradeRows(id,lv);
 facts=mx?ur.map(r=>[r[0],r[1]]):ur.map(r=>[r[0],r[1]+' → '+r[2]]);
 status=mx?'MAXED':'$'+cost;}
 else if(tab==='supplies'){
 const P=PROVISIONS[id];if(!P)return '';
 const n=provHave(id),cost=provCost(id);
-icon=P.icon;kicker='PROVISION';title=P.nm;desc=P.ds;
+icon=P.ico;kicker='PROVISION';title=P.nm;desc=P.ds;
 facts=[['In saddlebags',n+' / 9'],['Price',n>=9?'FULL':'$'+cost],['Use','Once per job']];}
 else if(tab==='posse'){
 if(id.indexOf('slot:')===0){
 const n=parseInt(id.slice(5),10),cost=SHOP_SLOT_COSTS[n]||0,owned=Save.escortSlots>=n;
-icon='⚑';kicker='POSSE · SLOT '+n;title='Ride out with '+n+' at your back';desc='More guns at your side — and a bigger gang rides out to meet you.';
+icon='group';kicker='POSSE · SLOT '+n;title='Ride out with '+n+' at your back';desc='More guns at your side — and a bigger gang rides out to meet you.';
 facts=[['Current posse',String(Save.escortSlots)],['This slot',n+' riders'],['Price',owned?'OWNED':'$'+cost]];status=owned?'OWNED':('$'+cost);}
 else{
 const cid=id.slice(6),c=ESCORT_CLASSES[cid];if(!c)return '';
 const lv=classLv(cid),mx=lv>=TRAIN_MAX,cost=trainCost(cid);
-icon=c.icon;kicker='POSSE TRAINING · LEVEL '+lv+' / '+TRAIN_MAX;title=c.nm;desc=c.ds;
+icon=c.ico;kicker='POSSE TRAINING · LEVEL '+lv+' / '+TRAIN_MAX;title=c.nm;desc=c.ds;
 facts=[['Health & damage','+'+lv*10+'%'+(mx?'':' → +'+(lv+1)*10+'%')],['Next lesson',mx?'Legend':(lv===2?'Quicker trigger':(lv===4?'Faster in the saddle':'+10% health & damage'))],['Price',mx?'LEGEND':'$'+cost]];
 status=mx?'LEGEND':('$'+cost);}}
 return '<div class="shop-preview" id="shopPreview" role="region" aria-label="Item preview" aria-live="polite">'+
-'<div class="sp-ic" aria-hidden="true">'+icon+'</div>'+
+'<div class="sp-ic" aria-hidden="true">'+icn(icon)+'</div>'+
 '<div class="sp-body"><div class="sp-kicker">'+kicker+(status?'<span class="sp-status">'+status+'</span>':'')+'</div>'+
 '<div class="sp-title">'+title+'</div><div class="sp-desc">'+desc+'</div>'+
 (facts.length?'<div class="sp-facts">'+facts.map(f=>'<span><b>'+f[0]+'</b>'+f[1]+'</span>').join('')+'</div>':'')+'</div></div>';}
+/* ===== BUILD 30 — Outfitter tab inside the Trading Post ===== */
+function cosFind(kind,id){const cat=OUTFIT_CATS.find(c=>c.key===kind);return cat?cat.list.find(c=>c.id===id):null;}
+function cosShownId(kind){return (cosPreview&&cosPreview.kind===kind)?cosPreview.id:Save[kind];}
+function cosShownColor(kind){const it=cosFind(kind,cosShownId(kind));if(it)return it.col;return kind==='coat'?'#5c3a1e':(kind==='banner'?'#2b5c3b':(kind==='armor'?'#5c4326':'#c98d5f'));}
+function cosItemState(kind,id){const item=cosFind(kind,id);if(!item)return null;const free=kind==='skin'||!item.cost;const owned=free||!!Save.owned[kind+'_'+id];const cost=item.cost||0;return {item:item,owned:owned,current:Save[kind]===id,cost:cost,afford:free||Save.gold>=cost};}
+function focusOutfitSwatch(kind,id){const el=document.querySelector('.outfit-cats button[data-oid="'+kind+':'+id+'"]');if(el)try{el.focus({preventScroll:true});}catch(e){}}
+function previewCos(kind,id){if(!cosFind(kind,id))return;cosPreview={kind:kind,id:id};showShop(true);focusOutfitSwatch(kind,id);}
+function cancelCos(){cosPreview=null;showShop(true);}
+function confirmCos(){if(!cosPreview)return;const st=cosItemState(cosPreview.kind,cosPreview.id);if(!st||st.current)return;
+if(!st.owned){if(Save.gold<st.cost)return;Save.gold-=st.cost;Save.owned[cosPreview.kind+'_'+cosPreview.id]=true;Snd.coin();}
+Save[cosPreview.kind]=cosPreview.id;Save.save();toast('You take the '+st.item.nm);showShop(true);focusOutfitSwatch(cosPreview.kind,cosPreview.id);}
+function outfitApplyHTML(inline){if(!cosPreview)return '';const cat=OUTFIT_CATS.find(c=>c.key===cosPreview.kind),st=cosItemState(cosPreview.kind,cosPreview.id);if(!cat||!st)return '';
+let btn;
+if(st.current)btn='<button type="button" class="setting-btn" disabled>'+icn('check')+' WEARING</button>';
+else if(st.owned)btn='<button type="button" class="setting-btn" onclick="confirmCos()">'+icn('check')+' WEAR</button>';
+else if(st.afford)btn='<button type="button" class="setting-btn" onclick="confirmCos()">'+icn('coin')+' BUY &amp; WEAR · '+st.cost+'</button>';
+else btn='<button type="button" class="setting-btn" disabled>'+icn('lock')+' NEED '+(st.cost-Save.gold)+' MORE</button>';
+const info=st.current?'Currently worn':(st.owned?'Owned — ready to wear':('Price '+st.cost+' gold · you have $'+Save.gold));
+return '<div class="outfit-apply '+(inline?'inline':'card')+'"><div class="oa-info"><span class="oa-tag">'+icn(cat.icon)+' '+cat.short+'</span><b>'+st.item.nm+'</b>'+info+'</div>'+btn+'<button type="button" class="setting-btn" onclick="cancelCos()" aria-label="Cancel preview">'+icn('close')+'</button></div>';}
+function outfitSwatchesHTML(cat){return cat.list.map(function(c){
+const st=cosItemState(cat.key,c.id),pend=cosPreview&&cosPreview.kind===cat.key&&cosPreview.id===c.id;
+const cls=(cat.key==='armor'?'cosb':'cos')+(st.current?' sel':'')+(pend?' pend':'')+((!st.owned)?' locked':'');
+const title='Preview '+c.nm+(c.cost?(' · '+c.cost+' gold'):(st.owned?' · owned':''))+(pend?' · previewing':'');
+const mark=(!st.owned&&c.cost>0)?'<span class="costmark">'+icn('coin')+'</span>':'';
+if(cat.key==='armor')return '<button type="button" class="'+cls+'" data-oid="'+cat.key+':'+c.id+'" onclick="previewCos(\''+cat.key+'\',\''+c.id+'\')" title="'+title+'" aria-label="Preview '+c.nm+'" aria-pressed="'+!!pend+'"><span class="sw" style="background:'+c.col+'"></span>'+c.nm+mark+'</button>';
+return '<button type="button" class="'+cls+'" data-oid="'+cat.key+':'+c.id+'" style="background:'+c.col+'" onclick="previewCos(\''+cat.key+'\',\''+c.id+'\')" title="'+title+'" aria-label="Preview '+c.nm+'" aria-pressed="'+!!pend+'">'+mark+'</button>';}).join('');}
+function outfitCatsHTML(){let h='';for(const cat of OUTFIT_CATS){const shown=cosFind(cat.key,cosShownId(cat.key)),pend=cosPreview&&cosPreview.kind===cat.key;
+h+='<h2>'+icn(cat.icon)+' '+cat.label+' <span class="coscur'+(pend?' prev':'')+'">'+(pend?'Preview: ':'')+(shown?shown.nm:'')+'</span></h2><div class="cosrow">'+outfitSwatchesHTML(cat)+'</div>';
+if(pend)h+=outfitApplyHTML(true);}return h;}
+function outfitPreviewHTML(){let pills='';for(const cat of OUTFIT_CATS){const shown=cosFind(cat.key,cosShownId(cat.key)),pend=cosPreview&&cosPreview.kind===cat.key;
+pills+='<span class="outfit-pill'+(pend?' pending':'')+'"><i style="background:'+cosShownColor(cat.key)+'"></i><b>'+cat.short+'</b><span>'+(shown?shown.nm:'')+'</span></span>';}
+return '<div class="outfit-card"><div class="outfit-kicker">'+icn('eye')+' LIVE PREVIEW</div><h3>YOUR RIDER</h3>'+
+'<div class="outfit-stage"><canvas id="outfitCanvas" class="outfit-canvas" role="img" aria-label="Horse and rider preview with the selected horse coat, saddle, coat and complexion colours"></canvas></div>'+
+'<div class="outfit-pills">'+pills+'</div>'+outfitApplyHTML(false)+'</div>';}
+function outfitLayoutHTML(){return '<div class="outfit-layout"><div class="outfit-preview">'+outfitPreviewHTML()+'</div><div class="outfit-cats">'+outfitCatsHTML()+'</div></div>';}
+function drawOutfitPreview(){
+const c=document.getElementById('outfitCanvas');if(!c)return;
+const cw=Math.max(200,Math.round(c.clientWidth||300)),ch=Math.max(140,Math.round(cw*0.7)),dpr=Math.min(window.devicePixelRatio||1,2);
+c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);const g=c.getContext('2d');if(!g)return;
+g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,ch);g.save();g.scale(cw/400,ch/280);
+const coat=cosShownColor('coat'),banner=cosShownColor('banner'),armor=cosShownColor('armor'),skinCol=cosShownColor('skin');
+const coatDark=shade(coat,-42),coatLine=shade(coat,-62),armorDark=shade(armor,-38),armorLine=shade(armor,-58);
+let grd=g.createLinearGradient(0,0,0,280);grd.addColorStop(0,'#2b1d16');grd.addColorStop(.55,'#7a4f31');grd.addColorStop(1,'#b3824b');g.fillStyle=grd;g.fillRect(0,0,400,280);
+g.fillStyle='rgba(247,193,96,.62)';g.beginPath();g.arc(322,74,36,0,Math.PI*2);g.fill();
+g.fillStyle='rgba(56,35,27,.52)';const mesa=(x,w,h)=>{g.beginPath();g.moveTo(x,180);g.lineTo(x+12,180-h);g.lineTo(x+w-8,180-h);g.lineTo(x+w,180);g.closePath();g.fill();};
+mesa(10,80,50);mesa(95,65,70);mesa(200,95,42);mesa(315,75,62);
+grd=g.createLinearGradient(0,150,0,280);grd.addColorStop(0,'rgba(95,73,38,0)');grd.addColorStop(.35,'rgba(88,68,38,.92)');grd.addColorStop(1,'#3b2d1a');g.fillStyle=grd;g.fillRect(0,150,400,130);
+g.fillStyle='rgba(178,139,84,.2)';g.beginPath();g.ellipse(196,246,190,28,0,0,Math.PI*2);g.fill();
+g.strokeStyle='rgba(63,57,28,.5)';g.lineWidth=2;g.lineCap='round';
+for(const [x,y] of [[34,236],[60,250],[338,238],[365,250],[305,260]]){g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y-9);g.moveTo(x,y);g.lineTo(x+3,y-10);g.moveTo(x,y);g.lineTo(x+8,y-6);g.stroke();}
+g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(206,238,108,17,0,0,Math.PI*2);g.fill();
+const leg=(x1,y1,x2,y2,col)=>{g.strokeStyle=col;g.lineWidth=15;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.fillStyle='#21170f';g.beginPath();g.ellipse(x2,y2+4,10,5,0,0,Math.PI*2);g.fill();};
+leg(145,179,132,228,coatDark);leg(216,181,226,228,coatDark);leg(160,181,152,233,coat);leg(232,181,244,233,coat);
+g.strokeStyle=coatDark;g.lineWidth=13;g.lineCap='round';g.beginPath();g.moveTo(105,147);g.quadraticCurveTo(66,160,58,219);g.stroke();
+g.fillStyle=coat;g.strokeStyle=coatLine;g.lineWidth=3;
+g.beginPath();g.ellipse(178,154,80,39,0,0,Math.PI*2);g.fill();g.stroke();
+g.beginPath();g.moveTo(224,137);g.quadraticCurveTo(250,108,278,72);g.lineTo(315,88);g.quadraticCurveTo(295,112,279,134);g.quadraticCurveTo(254,164,227,170);g.closePath();g.fill();g.stroke();
+g.strokeStyle=coatLine;g.lineWidth=11;g.lineCap='round';g.beginPath();g.moveTo(239,128);g.quadraticCurveTo(266,96,298,66);g.stroke();
+g.beginPath();g.moveTo(287,72);g.quadraticCurveTo(306,60,319,66);g.stroke();
+g.fillStyle=coatDark;g.strokeStyle=coatLine;g.lineWidth=2.4;
+g.beginPath();g.moveTo(292,50);g.lineTo(287,23);g.lineTo(306,44);g.closePath();g.fill();g.stroke();
+g.beginPath();g.moveTo(309,46);g.lineTo(312,17);g.lineTo(325,45);g.closePath();g.fill();g.stroke();
+g.save();g.translate(307,73);g.rotate(.12);
+g.fillStyle=coat;g.strokeStyle=coatLine;g.lineWidth=3;
+g.beginPath();g.moveTo(-25,-19);g.quadraticCurveTo(-4,-32,24,-22);g.lineTo(48,4);g.quadraticCurveTo(56,13,45,20);g.lineTo(34,27);g.quadraticCurveTo(-5,30,-30,13);g.closePath();g.fill();g.stroke();
+g.fillStyle='rgba(255,236,206,.18)';g.beginPath();g.ellipse(43,10,10,12,.3,0,Math.PI*2);g.fill();
+g.fillStyle='#1a120c';g.beginPath();g.arc(48,12,2.6,0,Math.PI*2);g.fill();
+g.fillStyle='#fff1d6';g.beginPath();g.arc(0,-7,3.3,0,Math.PI*2);g.fill();g.fillStyle='#1a120c';g.beginPath();g.arc(0,-7,1.7,0,Math.PI*2);g.fill();
+g.strokeStyle=coatLine;g.lineWidth=2;g.beginPath();g.moveTo(30,22);g.quadraticCurveTo(42,24,50,18);g.stroke();
+g.restore();
+g.strokeStyle='#3a2416';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(278,66);g.quadraticCurveTo(292,82,283,102);g.stroke();g.beginPath();g.moveTo(331,79);g.lineTo(342,98);g.stroke();
+g.fillStyle=banner;g.strokeStyle=shade(banner,-55);g.lineWidth=3;
+g.beginPath();g.ellipse(180,137,58,29,-.06,0,Math.PI*2);g.fill();g.stroke();
+g.strokeStyle='rgba(255,240,205,.28)';g.lineWidth=1.5;g.beginPath();g.ellipse(180,137,51,23,-.06,0,Math.PI*2);g.stroke();
+g.strokeStyle='#3a2416';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(180,151);g.quadraticCurveTo(184,177,188,194);g.stroke();
+g.fillStyle=shade('#56391f',12);g.strokeStyle='#2a1a0c';g.lineWidth=2.5;
+g.beginPath();g.ellipse(180,132,39,15,-.05,0,Math.PI*2);g.fill();g.stroke();
+g.beginPath();g.moveTo(208,124);g.quadraticCurveTo(225,111,238,121);g.quadraticCurveTo(228,132,211,133);g.closePath();g.fill();g.stroke();
+g.strokeStyle=shade(armor,-18);g.lineWidth=16;g.lineCap='round';g.beginPath();g.moveTo(169,126);g.quadraticCurveTo(176,153,194,169);g.stroke();
+g.fillStyle='#2a1c12';g.beginPath();g.ellipse(198,173,13,8,.25,0,Math.PI*2);g.fill();
+g.fillStyle=armor;g.strokeStyle=armorLine;g.lineWidth=3;
+g.beginPath();g.moveTo(158,128);g.quadraticCurveTo(150,98,175,82);g.quadraticCurveTo(202,78,211,104);g.lineTo(203,137);g.quadraticCurveTo(180,146,158,128);g.closePath();g.fill();g.stroke();
+g.strokeStyle=armor;g.lineWidth=15;g.lineCap='round';g.beginPath();g.moveTo(200,99);g.quadraticCurveTo(222,110,239,123);g.stroke();
+g.fillStyle=skinCol;g.beginPath();g.arc(241,125,7,0,Math.PI*2);g.fill();g.strokeStyle=armorLine;g.lineWidth=2;g.stroke();
+g.strokeStyle='#3a2416';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(238,124);g.quadraticCurveTo(274,108,309,85);g.stroke();
+g.fillStyle=skinCol;g.strokeStyle=shade(skinCol,-55);g.lineWidth=2;g.fillRect(178,72,16,20);g.beginPath();g.arc(186,65,16,0,Math.PI*2);g.fill();g.stroke();
+g.fillStyle='#2a1c12';g.beginPath();g.arc(194,62,2,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(192,74);g.lineTo(198,74);g.stroke();
+g.fillStyle=banner;g.strokeStyle=shade(banner,-55);g.lineWidth=2;g.beginPath();g.moveTo(168,82);g.quadraticCurveTo(186,95,207,80);g.lineTo(202,95);g.quadraticCurveTo(185,105,170,94);g.closePath();g.fill();g.stroke();
+g.beginPath();g.moveTo(178,96);g.lineTo(170,114);g.lineTo(187,104);g.closePath();g.fill();g.stroke();
+g.fillStyle=shade(armor,-25);g.strokeStyle=armorLine;g.lineWidth=2.5;
+g.beginPath();g.moveTo(150,56);g.quadraticCurveTo(185,64,223,54);g.quadraticCurveTo(236,52,228,45);g.quadraticCurveTo(190,36,150,48);g.closePath();g.fill();g.stroke();
+g.beginPath();g.moveTo(170,49);g.quadraticCurveTo(174,22,190,18);g.quadraticCurveTo(206,24,208,51);g.closePath();g.fill();g.stroke();
+g.strokeStyle=shade(armor,-60);g.lineWidth=2;g.beginPath();g.moveTo(170,48);g.quadraticCurveTo(188,53,207,49);g.stroke();
+g.strokeStyle='#2a1c12';g.lineWidth=2;g.beginPath();g.moveTo(178,72);g.quadraticCurveTo(186,77,195,73);g.stroke();
+g.strokeStyle='#4a3524';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(206,120);g.lineTo(252,94);g.stroke();g.strokeStyle='#5b626b';g.lineWidth=5;g.beginPath();g.moveTo(238,103);g.lineTo(279,82);g.stroke();
+g.restore();}
+window.addEventListener('resize',function(){if(document.getElementById('outfitCanvas'))drawOutfitPreview();});
+function showCos(keepScroll){shopTab='outfitter';if(!keepScroll)cosPreview=null;showShop(keepScroll);}
 function showShop(keepScroll){gameState=STATE.SHOP;Snd.setSection('camp');
 if(!SHOP_TABS.some(t=>t[0]===shopTab))shopTab='upgrades';
-if(!shopPreview||shopPreview.tab!==shopTab||!shopPreviewValid(shopTab,shopPreview.id))shopPreview={tab:shopTab,id:shopDefaultPreview(shopTab)};
+if(shopTab==='outfitter'){if(cosPreview&&!cosFind(cosPreview.kind,cosPreview.id))cosPreview=null;}
+else if(!shopPreview||shopPreview.tab!==shopTab||!shopPreviewValid(shopTab,shopPreview.id))shopPreview={tab:shopTab,id:shopDefaultPreview(shopTab)};
 let rows='';
 for(const def of UPG_DEF){const lv=Save.upgLv(def.id),cost=Save.upgCost(def);
 const mx=def.max&&lv>=def.max,pv=mx?('MAXED · Lv '+lv+(def.max?' / '+def.max:'')):('Lv '+lv+' · '+upgradeRows(def.id,lv).map(r=>r[0]+' '+r[1]+' → '+r[2])[0]);
-rows+='<div class="upg">'+shopInfoBtn('upgrades',def.id,def.ic+' '+def.nm+' <span class="pips">Lv '+lv+(def.max?'/'+def.max:'')+'</span>',def.ds,pv)+
-'<button type="button" onclick="buyUpg(\''+def.id+'\')" '+((mx||Save.gold<cost)?'disabled':'')+'>'+(mx?'MAXED':cost+' 💰')+'</button></div>';}
+rows+='<div class="upg">'+shopInfoBtn('upgrades',def.id,icn(def.ic)+' '+def.nm+' <span class="pips">Lv '+lv+(def.max?'/'+def.max:'')+'</span>',def.ds,pv)+
+'<button type="button" onclick="buyUpg(\''+def.id+'\')" '+((mx||Save.gold<cost)?'disabled':'')+'>'+(mx?'MAXED':icn('coin')+' '+cost)+'</button></div>';}
 let slotRows='';
 [[3,1200],[4,3500],[5,8000],[6,16000],[7,30000],[8,50000]].forEach(pair=>{const n=pair[0],cost=pair[1],owned=Save.escortSlots>=n;
-slotRows+='<div class="upg">'+shopInfoBtn('posse','slot:'+n,'⚑ Posse — Slot '+n,'Ride out with '+n+' at your back',owned?('Owned · '+Save.escortSlots+' riders now'):('Current posse: '+Save.escortSlots+' riders'))+
-'<button type="button" onclick="buySlot('+n+','+cost+')" '+((owned||Save.gold<cost)?'disabled':'')+'>'+(owned?'OWNED':cost+' 💰')+'</button></div>';});
+slotRows+='<div class="upg">'+shopInfoBtn('posse','slot:'+n,icn('group')+' Posse — Slot '+n,'Ride out with '+n+' at your back',owned?('Owned · '+Save.escortSlots+' riders now'):('Current posse: '+Save.escortSlots+' riders'))+
+'<button type="button" onclick="buySlot('+n+','+cost+')" '+((owned||Save.gold<cost)?'disabled':'')+'>'+(owned?'OWNED':icn('coin')+' '+cost)+'</button></div>';});
 let gunRows='';
 for(const gid in GUNS){const G=GUNS[gid];const owned=G.cost===0||Save.owned['gun_'+gid];const eq=Save.gun===gid;
-gunRows+='<div class="upg">'+shopInfoBtn('guns',gid,G.ic+' '+G.nm+(eq?' <span class="pips">carried</span>':''),G.ds,'DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s')+
-'<button type="button" onclick="buyGun(\''+gid+'\')" '+((eq||(!owned&&Save.gold<G.cost))?'disabled':'')+'>'+(eq?'CARRIED':(owned?'CARRY':G.cost+' 💰'))+'</button></div>';}
-const tabBar='<div class="shop-tabs" role="tablist" aria-label="Trading Post sections">'+SHOP_TABS.map(t=>'<button type="button" role="tab" aria-selected="'+(shopTab===t[0])+'" class="tabbtn'+(shopTab===t[0]?' sel':'')+'" onclick="setShopTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
+gunRows+='<div class="upg">'+shopInfoBtn('guns',gid,icn(G.ic)+' '+G.nm+(eq?' <span class="pips">carried</span>':''),G.ds,'DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s')+
+'<button type="button" onclick="buyGun(\''+gid+'\')" '+((eq||(!owned&&Save.gold<G.cost))?'disabled':'')+'>'+(eq?'CARRIED':(owned?'CARRY':icn('coin')+' '+G.cost))+'</button></div>';}
+const tabBar='<div class="shop-tabs" role="tablist" aria-label="Trading Post sections">'+SHOP_TABS.map(t=>'<button type="button" role="tab" aria-selected="'+(shopTab===t[0])+'" class="tabbtn'+(shopTab===t[0]?' sel':'')+'" onclick="setShopTab(\''+t[0]+'\')">'+icn(t[2])+'<span class="tabtxt">'+t[1]+'</span></button>').join('')+'</div>';
 let content='';
 if(shopTab==='guns'){
-content='<h2>THE GUN RACK</h2><div class="rule">🔫</div>'+gunRows+
+content='<h2>'+icn('gunCarbine')+' THE GUN RACK</h2><div class="rule">'+icn('gunCarbine')+'</div>'+gunRows+
 '<div class="note">You carry one gun. Reach and rate of fire are the real difference — a Sharps still bites at a distance where a revolver has nothing left.</div>';}
 else if(shopTab==='upgrades'){
-content='<h2>UPGRADES</h2><div class="rule">⚙</div>'+rows+
+content='<h2>'+icn('wrench')+' UPGRADES</h2><div class="rule">'+icn('wrench')+'</div>'+rows+
 '<div class="note">Every level makes you and your riders tougher. The costs climb, and there is no cap.</div>';}
 else if(shopTab==='supplies'){
-content='<h2>THE GENERAL STORE</h2><div class="rule">🧺</div>'+shopProvisionsHTML()+
+content='<h2>'+icn('bottle')+' THE GENERAL STORE</h2><div class="rule">'+icn('bottle')+'</div>'+shopProvisionsHTML()+
 '<div class="note">Provisions are used up one per job. You choose what to pack when you saddle up.</div>';}
-else{
-content='<h2>POSSE SIZE</h2><div class="rule">⚑</div>'+slotRows+
+else if(shopTab==='posse'){
+content='<h2>'+icn('group')+' POSSE SIZE</h2><div class="rule">'+icn('group')+'</div>'+slotRows+
 '<div class="note">Every extra rider you bring enlarges the gang that comes out to meet you.</div>'+
-'<h2>POSSE TRAINING</h2><div class="rule">🎯</div>'+shopTrainingHTML()+
+'<h2>'+icn('target')+' POSSE TRAINING</h2><div class="rule">'+icn('target')+'</div>'+shopTrainingHTML()+
 '<div class="note">Training belongs to the trade, not the man — every rider of that trade you bring is better for it.</div>';}
+else{
+content='<div class="shop-hint">'+icn('eye')+' Preview any colour on your rider before buying — nothing is charged until you confirm.</div>'+outfitLayoutHTML()+
+'<div class="note">Your outfit changes only how you look — never how you shoot. Horse, saddle blanket and rider coat all preview live.</div>';}
+const previewBlock=shopTab==='outfitter'?'':('<div class="shop-hint">'+icn('eye')+' Tap or focus an item to preview it here.</div>'+shopPreviewHTML());
 showScreen(
-'<div class="overline">Main Street</div><h1>THE TRADING <span>POST</span></h1><div class="rule">🔨</div>'+
-'<div class="goldbar"><span>💰 $'+Save.gold+'</span><span>Spend it on guns, upgrades, supplies or riders</span></div>'+tabBar+
-'<div class="shop-hint">Tap or focus an item to preview it here.</div>'+shopPreviewHTML()+content+
-'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>BACK TO TOWN</b></button></div>',keepScroll);}
-function setShopTab(t){if(!SHOP_TABS.some(x=>x[0]===t))return;shopTab=t;shopPreview={tab:t,id:shopDefaultPreview(t)};showShop(false);}
+'<div class="overline">Main Street</div><h1>THE TRADING <span>POST</span></h1><div class="rule">'+icn('store')+'</div>'+
+'<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>Spend it on guns, upgrades, supplies, posse or a new look</span></div>'+tabBar+
+previewBlock+content+
+'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button></div>',keepScroll);
+if(shopTab==='outfitter')drawOutfitPreview();}
+function setShopTab(t){if(!SHOP_TABS.some(x=>x[0]===t))return;shopTab=t;if(t==='outfitter')cosPreview=null;else shopPreview={tab:t,id:shopDefaultPreview(t)};showShop(false);}
 function buyGun(gid){const G=GUNS[gid];if(!G)return;
 const owned=G.cost===0||Save.owned['gun_'+gid];
 if(!owned){if(Save.gold<G.cost)return;Save.gold-=G.cost;Save.owned['gun_'+gid]=true;Snd.coin();}
@@ -3844,7 +4106,6 @@ if(def.max&&Save.upgLv(id)>=def.max)return;
 if(Save.gold>=cost){Save.gold-=cost;Save.upgrades[id]=Save.upgLv(id)+1;Save.save();Snd.coin();shopPreview={tab:'upgrades',id};showShop(true);}}
 function buySlot(n,cost){if(Save.escortSlots>=n||Save.gold<cost)return;
 Save.gold-=cost;Save.escortSlots=n;Save.save();Snd.coin();shopPreview={tab:'posse',id:'slot:'+n};toast('Posse slot '+n+' unlocked!');showShop(true);}
-function pickSkin(id){Save.skin=id;Save.save();showCos(true);}
 function showAch(){gameState=STATE.ACH;Snd.setSection('camp');
 let logRows='';
 CAMPAIGN_BIOMES.forEach((bi,idx)=>{
@@ -3853,58 +4114,34 @@ const bossL=(idx+1)*LEVELS_PER_BIOME;
 const done=starsFor(bossL)>0;
 const seen=unlockedFor(idx*LEVELS_PER_BIOME+1);
 if(!done&&!seen)return;
-logRows+='<div class="ach '+(done?'done':'')+'"><span class="ic">'+(done?'⚑':'○')+'</span><div>'+
+logRows+='<div class="ach '+(done?'done':'')+'"><span class="ic">'+(done?icn('flag'):icn('compass'))+'</span><div>'+
 '<div class="nm">'+b.name+'</div>'+
 '<div class="ds">'+(done?'Taken. The '+TIER_NAMES[idx]+' broke before you.':'In progress — '+(BIOME_BOSSES[idx]?BIOME_BOSSES[idx].nm:'the kingpin')+' still holds this country.')+'</div></div></div>';});
 if(!logRows)logRows='<div class="note">Your ledger is empty. Ride the trail and it will fill.</div>';
 const R=mountRecord();
 const bestHaul=Save.counters.bestCaravan||0;
-const mountHtml='<div class="ach done"><span class="ic">🐎</span><div>'+
+const mountHtml='<div class="ach done"><span class="ic">'+icn('horse')+'</span><div>'+
 '<div class="nm">'+esc(R.nm)+' — your horse</div>'+
 '<div class="ds">'+R.won+' wins, '+R.lost+' losses · '+R.kills+' outlaws down · $'+R.gold+' taken'+
 (R.best?(' · fastest fight '+Math.floor(R.best/60)+':'+('0'+(R.best%60)).slice(-2)):'')+
 (bestHaul?(' · best wagon haul $'+bestHaul):'')+'</div></div></div>';
 let rows='';
 for(const a of ACH_DEF){const done=!!Save.ach[a.id];
-rows+='<div class="ach '+(done?'done':'')+'"><span class="ic">'+a.ic+'</span><div><div class="nm">'+a.nm+'</div><div class="ds">'+a.ds+'</div></div><span class="rw">'+(done?'✓':('+'+a.rw))+'</span></div>';}
+rows+='<div class="ach '+(done?'done':'')+'"><span class="ic">'+icn(a.ic)+'</span><div><div class="nm">'+a.nm+'</div><div class="ds">'+a.ds+'</div></div><span class="rw">'+(done?'✓':('+'+a.rw))+'</span></div>';}
 const earned=ACH_DEF.filter(a=>Save.ach[a.id]).length;
 const secHead=(t,s)=>'<div class="menu-sec-head"><h2>'+t+'</h2><span>'+s+'</span></div>';
 showScreen('<div class="overline">The Ledger</div><h1>DEEDS OF <span>RENOWN</span></h1>'+
-'<div class="rule">📜</div>'+
+'<div class="rule">'+icn('book')+'</div>'+
 secHead('THE TERRITORIES','')+logRows+
 secHead('YOUR HORSE','')+mountHtml+
 secHead('DEEDS',earned+' of '+ACH_DEF.length+' earned')+'<div class="achgrid">'+rows+'</div>'+
-'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>BACK TO TOWN</b></button></div>');}
-function showCos(keepScroll){gameState=STATE.COS;Snd.setSection('camp');
-let skins='';
-for(const t of SKIN_TONES){const on=Save.skin===t.id;
-skins+='<button type="button" class="cos '+(on?'sel':'')+'" style="background:'+t.col+'" onclick="pickSkin(\''+t.id+'\')" title="'+t.nm+'" aria-label="Complexion: '+t.nm+(on?' (selected)':'')+'"></button>';}
-let coats='',banners='',armors='';
-for(const c of COAT_COLS){const owned=c.cost===0||Save.owned['coat_'+c.id],on=Save.coat===c.id;
-coats+='<button type="button" class="cos '+(on?'sel':'')+'" style="background:'+c.col+'" onclick="buyCos(\'coat\',\''+c.id+'\','+c.cost+')" '+(owned||Save.gold>=c.cost?'':'disabled')+' title="'+c.nm+(c.cost?' ('+c.cost+'g)':'')+'" aria-label="Horse coat: '+c.nm+(owned?'':' — $'+c.cost)+'"></button>';}
-for(const c of BANNER_COLS){const owned=c.cost===0||Save.owned['banner_'+c.id];
-banners+='<button type="button" class="cos '+(Save.banner===c.id?'sel':'')+'" style="background:'+c.col+'" onclick="buyCos(\'banner\',\''+c.id+'\','+c.cost+')" '+(owned||Save.gold>=c.cost?'':'disabled')+' title="'+c.nm+(c.cost?' ('+c.cost+'g)':'')+'" aria-label="Bandana: '+c.nm+(owned?'':' — $'+c.cost)+'"></button>';}
-for(const c of ARMOR_STYLES){const owned=c.cost===0||Save.owned['armor_'+c.id];
-armors+='<button type="button" class="cosb '+(Save.armor===c.id?'sel':'')+'" onclick="buyCos(\'armor\',\''+c.id+'\','+c.cost+')" '+(owned||Save.gold>=c.cost?'':'disabled')+' title="'+c.nm+(c.cost?' ('+c.cost+'g)':'')+'" aria-label="Coat: '+c.nm+(owned?'':' — $'+c.cost)+'"><span class="sw" style="background:'+c.col+'"></span>'+c.nm+'</button>';}
-const curCoat=(COAT_COLS.find(x=>x.id===Save.coat)||{}).nm||'Bay',curSkin=(SKIN_TONES.find(x=>x.id===Save.skin)||{}).nm||'Tan',curBanner=(BANNER_COLS.find(x=>x.id===Save.banner)||{}).nm||'Trail Green',curArmor=(ARMOR_STYLES.find(x=>x.id===Save.armor)||{}).nm||'Worn Leather';
-showScreen('<div class="overline">The Outfitter</div><h1>DRESS YOUR <span>RIDER</span></h1>'+
-'<div class="rule">🎨</div><div class="goldbar"><span>💰 $'+Save.gold+'</span></div>'+
-'<h2>Horse Coat <span class="coscur">'+curCoat+'</span></h2><div class="cosrow">'+coats+'</div>'+
-'<h2>Complexion <span class="coscur">'+curSkin+'</span></h2><div class="cosrow">'+skins+'</div>'+
-'<h2>Bandana <span class="coscur">'+curBanner+'</span></h2><div class="cosrow">'+banners+'</div>'+
-'<h2>Coat <span class="coscur">'+curArmor+'</span></h2><div class="cosrow">'+armors+'</div>'+
-'<div class="note">Your outfit changes only how you look — never how you shoot.</div>'+
-'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>BACK TO TOWN</b></button></div>',keepScroll);}
-function buyCos(kind,id,cost){
-const owned=cost===0||Save.owned[kind+'_'+id];
-if(!owned&&Save.gold>=cost){Save.gold-=cost;Save.owned[kind+'_'+id]=true;}
-if(owned||Save.owned[kind+'_'+id]){Save[kind]=id;Save.save();showCos(true);}}
+'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button></div>');}
 function showGuide(){
 gameState=STATE.SETTINGS;Snd.setSection('camp');
 let first=true;
 const sec=(t,b)=>{const h='<details class="gsec"'+(first?' open':'')+'><summary>'+t+'</summary><div class="gsec-body">'+b+'</div></details>';first=false;return h;};
 showScreen(
-'<div class="overline">The Trail Guide</div><h1>HOW TO <span>RIDE</span></h1><div class="rule">✦</div>'+
+'<div class="overline">The Trail Guide</div><h1>HOW TO <span>RIDE</span></h1><div class="rule">'+icn('map')+'</div>'+
 '<div class="note guidehint">Choose a chapter to open it. Everything you need to know is here whenever you need it.</div>'+
 sec('Riding','<b>WASD</b> or the arrows ride — forward, back, and turning (any keyboard layout). Hold <b>SHIFT</b> to spur (Settings can make it a toggle); sprinting burns stamina and gives you away at night. Uphill costs speed and softens your shots; downhill does the reverse.')+
 sec('On a Controller','Left stick rides — by default the horse goes the way you point it (Settings can switch to tank steering). Right stick aims and a ring shows where. <b>RT</b> or <b>A</b> fires: hold to settle. <b>LT</b> or <b>B</b> takes cover, <b>LB</b> fans the hammer, <b>RB</b> or the D-pad picks your load, <b>X</b> or <b>L3</b> spurs, <b>Y</b> shoots over your shoulder, <b>START</b> pauses. Every menu works with the D-pad, <b>A</b> and <b>B</b>.')+
@@ -3918,31 +4155,31 @@ sec('Your Own Camp','On a raid, roughly two in five outlaws ignore the fight and
 sec('Stars','The clock starts at first contact, not when you ride out. Three stars, two stars and par all scale with how deep into the frontier you are, and they ease off on kingpin fights.')+
 sec('Gangs &amp; Kingpins','Past the first territory the gangs think. Some riders swing wide to take you from the side. Men who lose their nerve fall back on their camp or their leader and come again — burn the camp or drop the leader and they break for good. Every kingpin has a trick of his own, told to you before you ride out. A red line on the ground means a long rifle is settling on you: keep moving.')+
 sec('Trouble on the Trail','Fights do not stay tidy. A <b>stampede</b> or a <b>train</b> will flatten anyone in the way — outlaws included, so use them. <b>Dust storms</b> spoil every shot. Now and then <b>bounty hunters</b> after the same gang ride with you a while.')+
-sec('Spending Your Take','The Trading Post now sells <b>provisions</b> for a single job, <b>training</b> for each posse trade, bigger <b>saddlebags</b> and a <b>second wind</b>. Kill quickly in a row and every outlaw pays a streak bonus.')+
+sec('Spending Your Take','The Trading Post sells <b>guns</b>, <b>upgrades</b>, <b>provisions</b> for a single job, and <b>training</b> for each posse trade. Its <b>Outfitter</b> tab sells horse coats, saddle blankets, rider coats and complexions. Kill quickly in a row and every outlaw pays a streak bonus.')+
 sec('The Country','Weather changes wind, accuracy, speed and fire. Tall brush hides you. Mustang herds stampede if you gallop at them. Wolves will make off with money left on the ground. Water and terrain differ by territory — mountains and mesas play very differently from open grass.')+
 '<div class="modebtns">'+
-'<button class="btn" onclick="startTutorial()"><b>🐎 RIDE THE TUTORIAL</b><span>Run through the basics again</span></button>'+
-'<button class="btn" onclick="settingsBack()"><b>BACK</b></button></div>');}
+'<button class="btn" onclick="startTutorial()"><b>'+icn('horse')+' RIDE THE TUTORIAL</b><span>Run through the basics again</span></button>'+
+'<button class="btn" onclick="settingsBack()"><b>'+icn('arrowLeft')+' BACK</b></button></div>');}
 function showSettings(keepScroll){
 gameState=STATE.SETTINGS;if(settingsReturnTo!=='pause')Snd.setSection('camp');
 const touch=isTouchDev();
 const btn=(label,desc,fn,val)=>'<div class="setting"><div class="setinfo"><div class="setname">'+label+'</div><div class="setdesc">'+desc+'</div></div><div class="setctl"><button type="button" class="setting-btn" onclick="'+fn+'">'+val+'</button></div></div>';
 const rng=(id,label,desc,min,max,val,fn)=>'<div class="setting"><div class="setinfo"><div class="setname"><label for="'+id+'">'+label+'</label></div><div class="setdesc">'+desc+'</div></div><div class="setctl"><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+fn+'"><span class="setval"></span></div></div>';
-let cards='<div class="settings-card"><h3>AUDIO</h3>'+
+let cards='<div class="settings-card"><h3>'+icn('music')+' AUDIO</h3>'+
 rng('set-music','Music','The frontier score.',0,100,Math.round(lsNum('horde_music',0.18)*100),'setVol(\'music\',this.value,this)')+
 rng('set-sfx','Effects','Gunfire, hits, wildlife and menus.',0,100,Math.round(lsNum('horde_sfx',0.75)*100),'setVol(\'sfx\',this.value,this)')+
 '</div>';
-let display='<div class="settings-card"><h3>DISPLAY &amp; PERFORMANCE</h3>';
+let display='<div class="settings-card"><h3>'+icn('view3d')+' DISPLAY &amp; PERFORMANCE</h3>';
 display+=rng('set-zoom','Field Zoom','See more of the range. The wheel or minus/equals also zoom in a fight.',55,150,Math.round(savedZoom()*100),'setZoomSlider(this.value,this)');
 if(G3.ok){
-display+=btn('View','3D diorama or the flat 2D drawing. Takes effect next battle.','setView()','VIEW: '+(view2d?'FLAT 2D':'3D DIORAMA'));
+display+=btn('View','3D diorama or the flat 2D drawing. Takes effect next battle.','setView()','VIEW: '+(view2d?icn('view2d')+' FLAT 2D':icn('view3d')+' 3D DIORAMA'));
 display+=rng('set-tilt','Tilt-Shift','Soft focus at the top and bottom of the picture.',0,100,G3.getBlur(),'setTiltShift(this.value,this)');
 display+=btn('Graphics','Shadow and scenery detail.','cycleGraphics()','GRAPHICS: '+['LOW','MEDIUM','HIGH'][G3.getQuality()]);
 display+=btn('Smooth Frames','Softens the picture briefly when the frame rate drops.','setFx(\'dyn\')','SMOOTH FRAMES: '+(perf.on?'AUTO':'OFF'));
 }
 display+=btn('Frame Counter','Shows frames per second during a fight.','setFx(\'fps\')','FRAME COUNTER: '+(perf.show?'ON':'OFF'));
 display+='</div>';cards+=display;
-let controls='<div class="settings-card"><h3>CONTROLS</h3>';
+let controls='<div class="settings-card"><h3>'+icn('controller')+' CONTROLS</h3>';
 controls+=btn('Fire Mode',fireModeIs()==='hold'?'Hold to settle for a truer shot, release to fire.':'Auto-fire while held — faster, wilder, weaker.','setFireMode(\''+(fireModeIs()==='hold'?'tap':'hold')+'\')',fireModeIs()==='hold'?'HOLD &amp; RELEASE':'TAP TO FIRE');
 controls+=btn('Steering','Screen-relative direct steering, or tank steering.','setInp(\'padsteer\')','STEER: '+(padOpts.steer==='direct'?'DIRECT':'TANK'));
 controls+=btn('Spur Key','Hold Shift to spur, or tap to toggle it.','setInp(\'sprint\')','SHIFT: '+(sprintHold?'HOLD TO SPUR':'TAP TO TOGGLE'));
@@ -3953,17 +4190,17 @@ controls+=btn('Auto-Landscape','Prefer landscape during fights on touch screens.
 controls+=btn('Aim Help','A touch shot near a rider leads him for you.','setInp(\'assist\')','AIM HELP: '+(aimAssistOn()?'ON':'OFF'));
 }
 controls+=rng('set-vib','Vibration','Rumble strength on a connected controller.',0,100,Math.round(padOpts.vib*100),'setVib(this.value,this)');
-if(touch)controls+=btn('Touch Controls','Move, mirror and resize the on-screen buttons.','layoutReturnTo=settingsReturnTo;showTouchLayout()','🎛 OPEN EDITOR');
+if(touch)controls+=btn('Touch Controls','Move, mirror and resize the on-screen buttons.','layoutReturnTo=settingsReturnTo;showTouchLayout()',icn('controller')+' OPEN EDITOR');
 controls+='</div>';cards+=controls;
-let feedback='<div class="settings-card"><h3>FEEDBACK</h3>';
+let feedback='<div class="settings-card"><h3>'+icn('spark')+' FEEDBACK</h3>';
 feedback+=btn('Slow Motion','Time drags on kingpins, the last man and hot streaks.','setFx(\'slow\')','SLOW MOTION: '+(fxOpts.slow?'ON':'OFF'));
 feedback+=rng('set-shake','Camera Kick','How far shots and hits move the camera.',0,150,Math.round(fxOpts.shake*100),'setShake(this.value,this)');
 feedback+='</div>';cards+=feedback;
-const help='<details class="helpbox"><summary>KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable above) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
-showScreen('<div class="overline">Settings</div><h1>SOUND &amp; <span>SADDLE</span></h1><div class="rule">⚙</div>'+
+const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable above) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
+showScreen('<div class="overline">Settings</div><h1>SOUND &amp; <span>SADDLE</span></h1><div class="rule">'+icn('gear')+'</div>'+
 '<div class="settings-intro">Changes are saved as you make them.</div>'+
 '<div class="settings-grid">'+cards+'</div>'+help+
-'<div class="modebtns"><button class="btn" onclick="settingsBack()"><b>BACK</b></button></div>',keepScroll);
+'<div class="modebtns"><button class="btn" onclick="settingsBack()"><b>'+icn('arrowLeft')+' BACK</b></button></div>',keepScroll);
 document.querySelectorAll('.settings-grid input[type=range]').forEach(inp=>{const v=inp.nextElementSibling;if(v)v.textContent=inp.value+'%';});}
 function setFx(k){try{if(k==='slow'){fxOpts.slow=!fxOpts.slow;localStorage.setItem('outlaw_slowmo',fxOpts.slow?'1':'0');}
 else if(k==='dyn'){perf.on=!perf.on;localStorage.setItem('outlaw_dynres',perf.on?'1':'0');if(!perf.on&&G3.ok){perf.scale=1;G3.setDyn(1);}}
@@ -3997,38 +4234,38 @@ input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;input.sprint=false;in
 input.fire.active=false;input.fire.sway=0;input.fire.heldMs=0;fireBuf=null;}
 function showPause(){clearTouchInput();gameState=STATE.PAUSED;Snd.setSection('paused');
 const modeLabel=gameMode==='campaign'?('Level '+curLevel+' · '+DIFF[difficulty].name):({hunt:'Range War',escort:'Wagon Run',assassin:'Bounty Hunt',hill:'Hold the Homestead',tutorial:'The Tutorial'})[gameMode];
-showScreen('<div class="overline">Paused</div><h1>REINS <span>DOWN</span></h1><div class="rule">✦</div>'+
-'<div class="goldbar"><span>🤠 '+esc(Save.name)+' · '+rankName(totalStars())+'</span><span>'+modeLabel+'</span></div>'+
-'<div class="goldbar"><span>💰 $'+runGold+' this ride</span><span>🔫 '+runKills+' down</span></div>'+
+showScreen('<div class="overline">Paused</div><h1>REINS <span>DOWN</span></h1><div class="rule">'+icn('ornament')+'</div>'+
+'<div class="goldbar"><span>'+icn('hat')+' '+esc(Save.name)+' · '+rankName(totalStars())+'</span><span>'+modeLabel+'</span></div>'+
+'<div class="goldbar"><span>'+icn('coin')+' $'+runGold+' this ride</span><span>'+icn('gunCarbine')+' '+runKills+' down</span></div>'+
 '<div class="modebtns pausebtns">'+
-'<button class="btn squad big" onclick="resumeGame()"><b>BACK IN THE SADDLE</b><span>Return to the fight</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'pause\';showGuide()"><b>📖 THE TRAIL GUIDE</b><span>How everything works</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'pause\';showSettings()"><b>⚙ SETTINGS</b><span>Sound &amp; controls</span></button>'+
-(G3.ok?'<button class="btn" onclick="setView()"><b>'+(view2d?'🗺 VIEW: FLAT 2D':'🏔 VIEW: 3D DIORAMA')+'</b><span>'+((view2d!==!v3)?'Switches at the next battle':'Switch view — takes effect at the next battle')+'</span></button>':'')+
-(touchMode?'<button class="btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>🎛 TOUCH CONTROLS</b><span>Move the on-screen controls</span></button>':'')+
-(gameMode==='tutorial'?'<button class="btn" onclick="showMenu()"><b>⏭ SKIP THE LESSON</b><span>Leave the tutorial and return to town</span></button>':'')+
-'<button class="btn hunt'+(((G3.ok?1:0)+(touchMode?1:0))%2===0?' big':'')+'" onclick="confirmAbandon(this)"><b>RIDE BACK TO TOWN</b><span>Abandon the ride</span></button></div>');}
+'<button class="btn squad big" onclick="resumeGame()"><b>'+icn('horse')+' BACK IN THE SADDLE</b><span>Return to the fight</span></button>'+
+'<button class="btn" onclick="settingsReturnTo=\'pause\';showGuide()"><b>'+icn('map')+' THE TRAIL GUIDE</b><span>How everything works</span></button>'+
+'<button class="btn" onclick="settingsReturnTo=\'pause\';showSettings()"><b>'+icn('gear')+' SETTINGS</b><span>Sound &amp; controls</span></button>'+
+(G3.ok?'<button class="btn" onclick="setView()"><b>'+(view2d?icn('view2d')+' VIEW: FLAT 2D':icn('view3d')+' VIEW: 3D DIORAMA')+'</b><span>'+((view2d!==!v3)?'Switches at the next battle':'Switch view — takes effect at the next battle')+'</span></button>':'')+
+(touchMode?'<button class="btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>'+icn('controller')+' TOUCH CONTROLS</b><span>Move the on-screen controls</span></button>':'')+
+(gameMode==='tutorial'?'<button class="btn" onclick="showMenu()"><b>'+icn('arrowRight')+' SKIP THE LESSON</b><span>Leave the tutorial and return to town</span></button>':'')+
+'<button class="btn hunt'+(((G3.ok?1:0)+(touchMode?1:0))%2===0?' big':'')+'" onclick="confirmAbandon(this)"><b>'+icn('house')+' RIDE BACK TO TOWN</b><span>Abandon the ride</span></button></div>');}
 function resumeGame(){padFireLatch=true;fireBuf=null;clearTouchInput();if(lastDevice==='kbm')kbAxes();gameState=STATE.PLAYING;Snd.setSection(Snd.battleSection||'battle');hideOverlay();lastTime=performance.now();}
 function showEnd(kind,title,accent,note,stars,goldEarned){clearTouchInput();
 gameState=kind==='victory'?STATE.VICTORY:STATE.DEFEAT;
 Snd.setSection(kind==='victory'?'victory':'defeat');
 if(kind!=='victory')Snd.lament();
 let relicHTML='';
-if(newRelics.length)relicHTML='<div style="margin:8px 0;"><b style="color:var(--gold-hi)">Claimed:</b> '+newRelics.map(r=>'<span class="relic-badge">'+r.icon+' '+r.nm+' — '+r.desc+'</span>').join('')+'</div>';
+if(newRelics.length)relicHTML='<div style="margin:8px 0;"><b style="color:var(--gold-hi)">Claimed:</b> '+newRelics.map(r=>'<span class="relic-badge">'+icn(r.ico)+' '+r.nm+' — '+r.desc+'</span>').join('')+'</div>';
 let starHTML='';
 if(kind==='victory'&&gameMode==='campaign'){
 starHTML='<div class="endstars">'+[1,2,3].map(i=>'<span class="st '+(i<=stars?'on':'')+'">★</span>').join('')+'</div>'+
 '<div class="note" style="text-align:center">Fight: <b>'+fightClock()+'</b> from first shot to last man — three stars under '+starTimes().three+'s, two under '+starTimes().two+'s, par is '+starTimes().one+'s.</div>';}
 let btns='';
 if(kind==='victory'&&gameMode==='campaign'&&curLevel<TOTAL_LEVELS)
-btns+='<button class="btn squad big" onclick="pendingMode=\'campaign\';pendingLevel='+(curLevel+1)+';pickLevel('+(curLevel+1)+')"><b>🐎 NEXT LEVEL — '+(curLevel+1)+'</b><span>'+(isBossLevel(curLevel+1)?'A kingpin is waiting':(isEliteLevel(curLevel+1)?'An enforcer is waiting':'Onward'))+'</span></button>';
-if(gameMode==='tutorial')btns+='<button class="btn squad big" onclick="pendingMode=\'campaign\';pendingLevel=1;pickLevel(1)"><b>🐎 RIDE TO LEVEL 1</b><span>The Long Ride begins</span></button>';
-else btns+='<button class="btn" onclick="pendingMode=gameMode;pendingLevel=curLevel;showEscortSelect()"><b>'+(kind==='victory'?'RIDE AGAIN':'RETRY')+'</b></button>';
-btns+='<button class="btn" onclick="showMenu()"><b>BACK TO TOWN</b></button>';
+btns+='<button class="btn squad big" onclick="pendingMode=\'campaign\';pendingLevel='+(curLevel+1)+';pickLevel('+(curLevel+1)+')"><b>'+icn('horse')+' NEXT LEVEL — '+(curLevel+1)+'</b><span>'+(isBossLevel(curLevel+1)?'A kingpin is waiting':(isEliteLevel(curLevel+1)?'An enforcer is waiting':'Onward'))+'</span></button>';
+if(gameMode==='tutorial')btns+='<button class="btn squad big" onclick="pendingMode=\'campaign\';pendingLevel=1;pickLevel(1)"><b>'+icn('horse')+' RIDE TO LEVEL 1</b><span>The Long Ride begins</span></button>';
+else btns+='<button class="btn" onclick="pendingMode=gameMode;pendingLevel=curLevel;showEscortSelect()"><b>'+icn(kind==='victory'?'play':'arrowLeft')+(kind==='victory'?' RIDE AGAIN':' RETRY')+'</b></button>';
+btns+='<button class="btn" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button>';
 if(kind==='victory')Snd.fanfare();
-showScreen('<h1 style="color:'+accent+'">'+title+'</h1><div class="rule">'+(kind==='victory'?'⚑':'☠')+'</div>'+
+showScreen('<h1 style="color:'+accent+'">'+title+'</h1><div class="rule">'+(kind==='victory'?icn('flag'):icn('skull'))+'</div>'+
 '<p style="margin:12px 0;font-size:15px;line-height:1.55;color:var(--bone)">'+note+'</p>'+starHTML+(gameMode==='tutorial'?'':tallyHTML(kind))+relicHTML+
-'<div class="goldbar"><span>Take: +$'+runGold+'</span>'+(goldEarned>0?'<span>Victory bonus: +$'+goldEarned+'</span>':'')+'</div>'+
+'<div class="goldbar"><span>'+icn('coin')+' Take: +$'+runGold+'</span>'+(goldEarned>0?'<span>Victory bonus: +$'+goldEarned+'</span>':'')+'</div>'+
 '<div class="modebtns">'+btns+'</div>');
 overlay.querySelector('.log').classList.add(kind==='victory'?'win':'lose');}
 
