@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 30
+# The Outlaw Trail — Build 31
 
 A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
@@ -16,8 +16,8 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Procedural Soundtrack & Directional Audio:** Layered Web Audio frontier score that intensifies with combat, gun-specific reports, surface-aware hoofbeats and ambient wildlife.
 - **Full Input Support:** Keyboard, mouse, gamepad and customizable touch controls, with an adaptive live layout.
 
-## Build 30
-An icon, outfit and preview pass on Build 29: **71 hand-drawn SVG icons** replace emoji across the menu screens, the **Outfitter is now the fifth Trading Post tab** with a live illustration of your horse and rider showing the selected horse coat, saddle blanket, rider coat and complexion, and outfit colours are **preview-before-buy** with an explicit Buy & Wear / Wear / Wearing action. Every Trading Post item has a preview panel and per-row preview, posse trades show HP/DMG/SPD previews, and relic badges carry custom icons and descriptions. Build 29's wider battlefield, longer ranges, town hub, Field Zoom, and responsive menus are included. Saved riders carry over. See the parent archive's changelog for full notes.
+## Build 31
+An icon readability and accuracy pass on Build 30: **72 inline SVG menu icons** now use larger targets and heavier strokes, so they stay legible on desktop and touch screens. The four guns are redrawn as clear side-view firearms (lever-action carbine, revolver, double-barrel coach gun and scoped Sharps rifle), and the wagon, saddle, saddlebag, cartridge, wolf, vulture, spyglass and gear icons were redrawn for accuracy. This build also includes Build 30's **Outfitter fifth Trading Post tab** with its live horse/rider preview, **preview-before-buy** outfit colours, custom item previews, posse stat previews, and Build 29's wider battlefield, longer ranges, town hub, Field Zoom and responsive menus. Saved riders carry over. See the parent archive's changelog for full notes.
 
 ## Controls
 
@@ -30,3 +30,7 @@ An icon, outfit and preview pass on Build 29: **71 hand-drawn SVG icons** replac
 ## Play Locally
 
 Open [index.html](index.html) in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, procedural textures, Web Audio synthesis, and all game logic live inside that single HTML file. Saves are stored locally in your browser with JSON export/import support.
+
+## Credits
+- **Three.js r169** — embedded for offline 3D rendering (MIT).
+- **Horse Saddle** icon adapted from [Hugeicons](https://hugeicons.com) (MIT).
