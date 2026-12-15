@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 28
+# The Outlaw Trail — Build 29
 
 A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
@@ -16,8 +16,8 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Procedural Soundtrack & Directional Audio:** Layered Web Audio frontier score that intensifies with combat, gun-specific reports, surface-aware hoofbeats and ambient wildlife.
 - **Full Input Support:** Keyboard, mouse, gamepad and customizable touch controls, with an adaptive live layout.
 
-## Build 28
-An audit and bugcheck pass on Build 27: corrected job-card star times, real shot dispersion, the reload ring, bounty escapes and night bounties, robust throttled saves with import validation, posse respawn and wolf fixes, consistent difficulty speed scaling, and tutorial/menu polish. Saved riders carry over. See the parent archive's changelog for full notes.
+## Build 29
+A heavy UI/UX, range and preview pass on Build 28: a new town hub with Continue and Level Select, grouped navigation, a responsive level grid, collapsible posse trade pickers, a tabbed Trading Post with previews for every item, grouped Settings (including Field Zoom), collapsible Trail Guide chapters, clearer touch controls, sticky Back navigation, larger touch targets, and keyboard start on the splash. The battlefield is 1.6x wider with longer weapon and engagement ranges, and the default view pulls back to 82%. Saved riders carry over. See the parent archive's changelog for full notes.
 
 ## Controls
 
