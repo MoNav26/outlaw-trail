@@ -5753,14 +5753,14 @@ for(const k in tracerPool)tracerPool[k].forEach(t=>{scene.remove(t);});}
 const MODELS={ready:false,rider:null,horse:null,saddle:null,hat:null,horseClips:[],riderPelvis:null,gunMountLocal:null,clone:null};
 const _saddlePadGeo=(function(){
   const xs=17,zs=15,positions=[],indices=[];
-  const halfW=0.30,halfL=0.32,flatW=0.21,flatL=0.24;
+  const halfW=0.30,halfL=0.32,flatW=0.25,flatL=0.27;
   for(let iz=0;iz<zs;iz++){
     const z=(-1+2*iz/(zs-1))*halfL, az=Math.abs(z);
     for(let ix=0;ix<xs;ix++){
       const x=(-1+2*ix/(xs-1))*halfW, ax=Math.abs(x);
       const side=Math.pow(clamp((ax-flatW)/(halfW-flatW),0,1),1.6);
       const end=Math.pow(clamp((az-flatL)/(halfL-flatL),0,1),1.5);
-      positions.push(x,-side*0.16-end*0.03,z);
+      positions.push(x,-side*0.03-end*0.01,z);
     }
   }
   for(let iz=0;iz<zs-1;iz++)for(let ix=0;ix<xs-1;ix++){
@@ -5990,7 +5990,7 @@ function _newSaddle(L){
   root.add(scene);
   const padMat=new T.MeshStandardMaterial({color:L.blanket,roughness:0.9,metalness:0,side:T.DoubleSide});
   const pad=new T.Mesh(_saddlePadGeo,padMat);
-  pad.position.set(0,0.14,0.30);pad.castShadow=false;pad.frustumCulled=false;
+  pad.position.set(0,0.12,0.30);pad.castShadow=false;pad.frustumCulled=false;
   return {root,scene,mats,pad,padMat};
 }
 function _mountRiderOnHorse(horseInfo,rider,saddle){
