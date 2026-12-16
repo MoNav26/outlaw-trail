@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 32
+# The Outlaw Trail — Build 33
 
 A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
@@ -15,11 +15,12 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Dynamic Trail Events & Weather:** Railroads with passing trains, longhorn/buffalo stampedes, rival gangs, bounty hunters, thunderstorms, dust storms, fog and blizzards.
 - **Procedural Soundtrack & Directional Audio:** Layered Web Audio frontier score that intensifies with combat, gun-specific reports, surface-aware hoofbeats and ambient wildlife.
 - **Full Input Support:** Keyboard, mouse, gamepad and customizable touch controls, with an adaptive live layout.
-- **Canvas Theme & Tri-Colour Icons:** Switch the menus between the dark leather house style and a parchment Light Canvas; the 72 hand-drawn SVG icons use a restrained gold, rust and teal palette.
+- **Day/Night Canvas Theme & Tri-Colour Icons:** Flip the menus between the dark leather house style and a parchment Light Canvas from the sun/moon button on the main page; the 74 hand-drawn SVG icons use a restrained gold, rust and teal palette.
+- **Aim Lock:** An optional general lock (on by default) snaps the sights to a nearby rider and leads a moving target; switch it off in Settings → Controls for precise manual aim.
 - **Actual-Model Outfitter Preview:** The Trading Post preview renders the real 3D horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
 
-## Build 32
-A theme, colour and preview pass on Build 31. **Canvas Theme** in Settings → Display & Performance switches the menus between **Dark Leather** and a parchment **Light Canvas**; the preference is stored in the browser, and the splash and battlefield stay dark. The 72 inline SVG icons are recoloured in a restrained **gold, rust and teal** palette, with contrast-aware colours on gold buttons and price bubbles. The Outfitter preview now renders the **actual in-game 3D horse and rider** using the same geometry, materials, current gun and outfit colours; if WebGL is unavailable it falls back to the in-game 2D drawing. Build 31's icon size and redrawn artwork, Build 30's preview-before-buy Outfitter and Build 29's wider battlefield all stay. Saved riders carry over. See the parent archive's changelog for full notes.
+## Build 33
+A controls and settings pass on Build 32. The **Canvas Theme** control has moved out of Settings to a **day/night sun/moon button** on the top-right of both main pages; the icon shows the current mode and the preference still saves on this browser. The old touch-only Aim Help is replaced by a general **Aim Lock** setting (on by default) that snaps to a rider near your aim, leads moving targets, and keeps the lock while your aim stays near the target; turn it off for precise manual aim. Settings are now split into **Audio, Display, Controls** and **Touch** tabs (Touch appears on touch devices), with controls and feedback grouped and the long all-at-once list removed. Build 32's three-colour icon set (now 74 icons, including the new sun/moon glyphs), actual-model Outfitter preview and light/dark canvas all remain. Saved riders and settings carry over; the save format is unchanged. See the parent archive's changelog for full notes.
 
 ## Controls
 
@@ -28,6 +29,8 @@ A theme, colour and preview pass on Build 31. **Canvas Theme** in Settings → D
 | **Keyboard & Mouse** | `WASD` / Arrows ride · `Shift` spur · Aim with mouse, hold `Space` or Left-click to settle, release to fire · `F` / Right-click Cover · `G` Fan Fire · `C` or `1–3` load · `-` / `=` or wheel zoom · `Esc` pause |
 | **Gamepad** | Left stick rides · Right stick aims · `RT` / `A` fires · `LT` / `B` Cover · `LB` Fan Fire · `RB` / D-pad load · `X` / `L3` spurs · `Y` looks back · `Start` pauses |
 | **Touch** | Left stick rides · Right stick aims, hold to settle and lift to fire · Dedicated `COVER`, `FAN` and load buttons (customizable in Settings) |
+
+**Aim Lock** is on by default for mouse, touch and gamepad; turn it off in Settings → Controls for precise manual aim.
 
 ## Play Locally
 

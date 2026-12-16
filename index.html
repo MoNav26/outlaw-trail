@@ -651,6 +651,14 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 @media (max-width:820px),(max-height:520px){
 .log.light>.modebtns:last-child:not(:has(.btn:nth-child(3))){background:linear-gradient(rgba(243,231,207,.92),rgba(243,231,207,.99) 18%);}
 }
+
+/* ===== BUILD 33 — main-page day/night toggle and grouped settings ===== */
+.main-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.main-head .overline{flex:1 1 auto;min-width:0;}
+.main-head .theme-toggle{flex:0 0 auto;}
+.settings-tabs{display:flex;}
+.settings-tabs .tabbtn{flex:1;min-width:0;}
+.settings-grid.single{grid-template-columns:1fr;}
 </style>
 </head>
 <body>
@@ -678,6 +686,7 @@ let W=0,H=0,dpr=1,vignetteGrad=null,shakeMag=0,shakeX=0,shakeY=0,camZoom=1,isDar
 let streakCount=0,streakTimer=0;
 let darkCanvas=null,darkCtx=null;
 let settingsReturnTo='menu';
+let settingsTab='controls';
 let lastCounterMsg='';
 let lvlExpand=0;
 /* BUILD 30 — hand-drawn menu icon set (all currentColor, no emoji) */
@@ -754,6 +763,8 @@ music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" 
 speaker:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a6 6 0 0 1 0 8"/><path d="M19.5 6a9 9 0 0 1 0 12"/>',
 sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
 spark:'<path d="M12 2.5l1.8 7.7 7.7 1.8-7.7 1.8L12 21.5l-1.8-7.7L2.5 12l7.7-1.8z" fill="currentColor" stroke="none"/><path d="M20 3l.6 2.4L23 6l-2.4.6L20 9l-.6-2.4L17 6l2.4-.6z" fill="currentColor" stroke="none"/>',
+sun:'<circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/>',
+moon:'<path d="M20.8 13.1A8.4 8.4 0 1 1 10.9 3.2a6.8 6.8 0 0 0 9.9 9.9z" fill="currentColor" fill-opacity=".18"/>',
 timer:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/><path d="M12 2v3"/>',
 raid:'<path d="M4 6l7 7-2 2-7-7zM20 6l-7 7 2 2 7-7z" fill="currentColor" fill-opacity=".16"/><path d="M5 19l4-4M19 19l-4-4"/><circle cx="5" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.3" fill="currentColor" stroke="none"/>'
 };
@@ -770,11 +781,23 @@ function lsSet(k,v){try{localStorage.setItem(k,String(v));}catch(e){}}
 const THEME_KEY='outlaw_theme';
 function savedTheme(){try{return localStorage.getItem(THEME_KEY)==='light'?'light':'dark';}catch(e){return 'dark';}}
 function themeMode(){return document.documentElement.dataset.theme==='light'?'light':'dark';}
+function themeButtonHTML(){
+const light=themeMode()==='light';
+const cur=light?'Light Canvas (day)':'Dark Leather (night)',next=light?'Dark Leather (night)':'Light Canvas (day)';
+return '<button type="button" class="iconbtn theme-toggle" onclick="setTheme()" aria-label="Canvas theme: '+cur+'. Switch to '+next+'." title="Canvas theme: '+cur+' — click for '+next+'.">'+icn(light?'sun':'moon')+'</button>';
+}
+function mainHeaderHTML(overline){
+return '<div class="main-head"><div class="overline">'+overline+'</div>'+themeButtonHTML()+'</div>';
+}
 function applyTheme(mode){const m=mode==='light'?'light':'dark';document.documentElement.dataset.theme=m;
 try{const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',m==='light'?'#e9d6b4':'#241a12');}catch(e){}
 const log=overlay.querySelector('.log');if(log&&!log.classList.contains('splash')&&gameState!==STATE.TOUCHLAYOUT)log.classList.toggle('light',m==='light');}
 function setTheme(){const next=themeMode()==='light'?'dark':'light';try{localStorage.setItem(THEME_KEY,next);}catch(e){}applyTheme(next);
-if(gameState===STATE.SETTINGS)showSettings(true);}
+const log=overlay.querySelector('.log');
+if(log&&log.classList.contains('splash'))return;
+if(gameState===STATE.SETTINGS)showSettings(true);
+else if(gameState===STATE.MENU)showMenu();
+else if(gameState===STATE.MAIN)showMain();}
 function accentForTheme(hex){return themeMode()==='light'?shade(hex,-34):hex;}
 
 
@@ -1238,7 +1261,7 @@ function mountRecord(){if(!Save.mounts)Save.mounts={};if(!Save.mounts.main)Save.
 function esc(s){s=String(s);return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');}
 
 /* ================= BUILD 26 — PROGRESSION: posse training, the general store, briefings, the tally ================= */
-const BUILD_NO=32;
+const BUILD_NO=33;
 const TRAIN_MAX=5;
 function classLv(cid){return(Save.classLv&&Save.classLv[cid])||0;}
 function trainCost(cid){const lv=classLv(cid);return Math.round(400*Math.pow(lv+1,1.8)/10)*10;}
@@ -2204,12 +2227,10 @@ const rawAim=Math.atan2(touchState.aim.dy,touchState.aim.dx);
 const ak=1-Math.pow(0.76,dt);
 touchAimAngle+=deltaAngle(touchAimAngle,rawAim)*ak;
 this.aimAngle=touchAimAngle;
-if(aimAssistOn())this.aimAngle=assistAim(this,this.aimAngle);
-else touchAimTarget=null;
 }else{
-touchAimTarget=null;
 const mouseW=v3?G3.screenToWorld(input.mouseX,input.mouseY):new Vec2(camX+(input.mouseX-W/2)/camZoom+W/2,camY+(input.mouseY-H/2)/camZoom+H/2);
 this.aimAngle=Math.atan2(mouseW.y-this.pos.y,mouseW.x-this.pos.x)+lookBack;}
+if(aimLockOn())this.aimAngle=lockAim(this,this.aimAngle);else aimLockTarget=null;
 if(input.fire.active&&fireModeIs()==='hold'){
 const graceMs=touchMode?4000:2500;
 const overMs=Math.max(0,heldMs()-chargeMs()-graceMs);
@@ -3482,7 +3503,7 @@ const AMMO_NM=['Rifle Round','Buckshot','Dynamite'];
 function ammoUsable(i){return i!==2||player.fireCharges>0;}
 function setAmmo(i){if(!ammoUsable(i))return false;if(i!==0)lastSpecial=i;input.ammo=i;
 if(touchMode)toast(AMMO_NM[i]);return true;}
-let touchAimAngle=0,touchAimTarget=null;
+let touchAimAngle=0,aimLockTarget=null;
 const touchState={
 move:{id:null,cx:0,cy:0,dx:0,dy:0},
 aim:{id:null,cx:0,cy:0,dx:0,dy:0,live:false,inCancel:false},
@@ -3498,16 +3519,19 @@ document.body.appendChild(p);}
 const cs=getComputedStyle(p);SAFE={t:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0};}catch(e){}}
 window.addEventListener('resize',readSafe);window.addEventListener('orientationchange',()=>setTimeout(readSafe,350));
 function hudCompact(){return H<500;}
-function aimAssistOn(){try{return localStorage.getItem('outlaw_assist')!=='0';}catch(e){return true;}}
-/* touch only: a shot within a few degrees of a rider bends toward where he will be */
-function assistAim(p,a){const G=curGun();let best=null,bestE=null,bd=0.21;
-for(const e of enemies){if(e.health<=0||e.isHidden)continue;
-const dx=e.pos.x-p.pos.x,dy=e.pos.y-p.pos.y,d=Math.hypot(dx,dy);if(d<30||d>G.range*0.95)continue;
-const t=d/(G.spd*1.05),lx=e.pos.x+(e.vel?e.vel.x*t:0),ly=e.pos.y+(e.vel?e.vel.y*t:0);
-const la=Math.atan2(ly-p.pos.y,lx-p.pos.x),df=Math.abs(deltaAngle(a,la));
-if(df<bd){bd=df;best=la;bestE=e;}}
-touchAimTarget=bestE;
-return best===null?a:a+deltaAngle(a,best)*0.78;}
+function aimLockOn(){try{return localStorage.getItem('outlaw_assist')!=='0';}catch(e){return true;}}
+/* Aim Lock: a clean snap to the nearest rider inside a forgiving cone, leading a moving target. */
+function enemySightAngle(p,G,a,e){
+ if(!e||e.health<=0||e.isHidden||e.iframe>0)return null;
+ const dx=e.pos.x-p.pos.x,dy=e.pos.y-p.pos.y,d=Math.hypot(dx,dy);if(d<30||d>G.range*0.95)return null;
+ const t=d/(G.spd*1.05),la=Math.atan2(e.pos.y+(e.vel?e.vel.y*t:0)-p.pos.y,e.pos.x+(e.vel?e.vel.x*t:0)-p.pos.x);
+ return{angle:la,diff:Math.abs(deltaAngle(a,la))};
+}
+function lockAim(p,a){const G=curGun();let best=null,bestE=null,bd=0.30;
+for(const e of enemies){const s=enemySightAngle(p,G,a,e);if(s&&s.diff<bd){bd=s.diff;best=s.angle;bestE=e;}}
+if(!bestE){const s=enemySightAngle(p,G,a,aimLockTarget);if(s&&s.diff<0.60){best=s.angle;bestE=aimLockTarget;}}
+aimLockTarget=bestE;
+return best===null?a:best;}
 function touchLayout(){
 const cfg=touchCfg();
 const m=Math.min(W,H);
@@ -3727,7 +3751,7 @@ if(touchCfg().stickFire&&!input.fire.active)startCharge();}}}},{passive:false});
 function endTouchPointer(id){
 if(id===touchState.move.id){touchState.move.fullT=0;touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;input.sprint=false;}
 else if(id===touchState.aim.id){const flick=touchState.aim.moved&&!touchState.aim.inCancel&&touchCfg().stickFire,alreadyFull=!!touchState.aim.firedFull;
-touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=false;touchState.aim.moved=false;touchState.aim.inCancel=false;touchState.aim.firedFull=false;touchAimTarget=null;
+touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=false;touchState.aim.moved=false;touchState.aim.inCancel=false;touchState.aim.firedFull=false;aimLockTarget=null;
 if(!touchState.press.fire){if(flick&&!alreadyFull&&input.fire.active&&fireModeIs()==='hold')releaseCharge(false);else{input.fire.active=false;input.fire.sway=0;input.fire.heldMs=0;}}}
 for(const k in touchState.press){if(touchState.press[k]===id){releaseTouchButton(k);delete touchState.press[k];}}}
 function handlePointerEnd(e){
@@ -3818,7 +3842,7 @@ slotHtml+='<div class="rider-card"><div class="rider-main">'+
 '<button type="button" class="iconbtn danger" onclick="delSlot('+s.slot+')" aria-label="Delete '+nm+'" title="Delete rider">'+icn('flame')+'</button>'+
 '</div></div>';}
 showScreen(
-'<div class="overline">Mounted Gunfighting on the Open Range</div>'+
+mainHeaderHTML('Mounted Gunfighting on the Open Range')+
 '<h1>THE OUTLAW <span>TRAIL</span></h1>'+
 '<div class="rule">'+icn('star')+'</div>'+
 (slots.length?('<div class="menu-sec-head"><h2>SADDLED UP</h2><span>'+slots.length+' rider'+(slots.length===1?'':'s')+'</span></div>'+slotHtml+'<div class="rule">'+icn('ornament')+'</div>'):'')+
@@ -3892,7 +3916,7 @@ const continueCard='<div class="continue-card"><div class="continue-copy">'+
 '</div></div>';
 let relicHTML=Save.relics.length?'<div style="margin:8px 0;">'+Save.relics.map(r=>{const rl=RELIC_POOL.find(x=>x.id===r);return rl?'<span class="relic-badge" title="'+rl.desc+'">'+icn(rl.ico)+' '+rl.nm+'</span>':'';}).join('')+'</div>':'';
 showScreen(
-'<div class="overline">Choose your fight · '+esc(Save.name)+' · Build '+BUILD_NO+'</div>'+
+mainHeaderHTML('Choose your fight · '+esc(Save.name)+' · Build '+BUILD_NO)+
 '<h1>THE OUTLAW <span>TRAIL</span></h1>'+
 '<div class="rule">'+icn('star')+'</div>'+
 '<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>'+icn('star')+' '+ts+' stars</span><span>'+rankName(ts)+'</span></div>'+
@@ -4268,7 +4292,7 @@ showScreen(
 '<div class="note guidehint">Choose a chapter to open it. Everything you need to know is here whenever you need it.</div>'+
 sec('Riding','<b>WASD</b> or the arrows ride — forward, back, and turning (any keyboard layout). Hold <b>SHIFT</b> to spur (Settings can make it a toggle); sprinting burns stamina and gives you away at night. Uphill costs speed and softens your shots; downhill does the reverse.')+
 sec('On a Controller','Left stick rides — by default the horse goes the way you point it (Settings can switch to tank steering). Right stick aims and a ring shows where. <b>RT</b> or <b>A</b> fires: hold to settle. <b>LT</b> or <b>B</b> takes cover, <b>LB</b> fans the hammer, <b>RB</b> or the D-pad picks your load, <b>X</b> or <b>L3</b> spurs, <b>Y</b> shoots over your shoulder, <b>START</b> pauses. Every menu works with the D-pad, <b>A</b> and <b>B</b>.')+
-sec('Shooting','Your aim is separate from where the horse is pointed. <b>Hold &amp; Release</b> settles your sights — the longer you hold, the harder and truer the shot, but you lose shots waiting. <b>Tap to Fire</b> shoots the moment you press and keeps firing while held: faster, wilder, weaker. Which is better depends on the gun, and you can switch in Settings.')+
+sec('Shooting','Your aim is separate from where the horse is pointed. <b>Hold &amp; Release</b> settles your sights — the longer you hold, the harder and truer the shot, but you lose shots waiting. <b>Tap to Fire</b> shoots the moment you press and keeps firing while held: faster, wilder, weaker. Which is better depends on the gun, and you can switch in Settings. <b>Aim Lock</b> under Settings → Controls can snap the sights to a rider near your aim; turn it off for precise manual aim.')+
 sec('The Gun Rack','The <b>Revolver</b> fires faster than you can settle it — tap it. The <b>Carbine</b> is an even trade. The <b>Coach Gun</b> is ruinous close up and useless beyond it. The <b>Sharps</b> is slow and reaches forever; always worth the beat. Reach matters more than raw damage: a Sharps still bites where a revolver has nothing left.')+
 sec('Your Load','<b>C</b> cycles it. <b>Rifle rounds</b> punch through two riders. <b>Buckshot</b> scatters a cluster and slows them. <b>Dynamite</b> is thrown, arcs, sets fires — and it is the only real tool against buildings. You carry a limited number of sticks.')+
 sec('Cover &amp; Fan Fire','<b>F</b> or right-click takes cover behind your horse: much less damage taken, much less speed. <b>G</b> fans the hammer for a spread of close shots. Both are on cooldowns that shorten as you upgrade.')+
@@ -4288,7 +4312,7 @@ gameState=STATE.SETTINGS;if(settingsReturnTo!=='pause')Snd.setSection('camp');
 const touch=isTouchDev();
 const btn=(label,desc,fn,val)=>'<div class="setting"><div class="setinfo"><div class="setname">'+label+'</div><div class="setdesc">'+desc+'</div></div><div class="setctl"><button type="button" class="setting-btn" onclick="'+fn+'">'+val+'</button></div></div>';
 const rng=(id,label,desc,min,max,val,fn)=>'<div class="setting"><div class="setinfo"><div class="setname"><label for="'+id+'">'+label+'</label></div><div class="setdesc">'+desc+'</div></div><div class="setctl"><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+fn+'"><span class="setval"></span></div></div>';
-let cards='<div class="settings-card"><h3>'+icn('music')+' AUDIO</h3>'+
+const audioCard='<div class="settings-card"><h3>'+icn('music')+' AUDIO</h3>'+
 rng('set-music','Music','The frontier score.',0,100,Math.round(lsNum('horde_music',0.18)*100),'setVol(\'music\',this.value,this)')+
 rng('set-sfx','Effects','Gunfire, hits, wildlife and menus.',0,100,Math.round(lsNum('horde_sfx',0.75)*100),'setVol(\'sfx\',this.value,this)')+
 '</div>';
@@ -4301,31 +4325,43 @@ display+=btn('Graphics','Shadow and scenery detail.','cycleGraphics()','GRAPHICS
 display+=btn('Smooth Frames','Softens the picture briefly when the frame rate drops.','setFx(\'dyn\')','SMOOTH FRAMES: '+(perf.on?'AUTO':'OFF'));
 }
 display+=btn('Frame Counter','Shows frames per second during a fight.','setFx(\'fps\')','FRAME COUNTER: '+(perf.show?'ON':'OFF'));
-display+=btn('Canvas Theme','Light parchment menus or the dark leather house style. Saved on this browser.','setTheme()','THEME: '+(themeMode()==='light'?'LIGHT CANVAS':'DARK LEATHER'));
-display+='</div>';cards+=display;
+display+='</div>';
 let controls='<div class="settings-card"><h3>'+icn('controller')+' CONTROLS</h3>';
+controls+=btn('Aim Lock','Point near a rider and the sights snap to him, leading the shot. Turn off for precise manual aim.','setInp(\'assist\')','AIM LOCK: '+(aimLockOn()?'ON':'OFF'));
 controls+=btn('Fire Mode',fireModeIs()==='hold'?'Hold to settle for a truer shot, release to fire.':'Auto-fire while held — faster, wilder, weaker.','setFireMode(\''+(fireModeIs()==='hold'?'tap':'hold')+'\')',fireModeIs()==='hold'?'HOLD &amp; RELEASE':'TAP TO FIRE');
 controls+=btn('Steering','Screen-relative direct steering, or tank steering.','setInp(\'padsteer\')','STEER: '+(padOpts.steer==='direct'?'DIRECT':'TANK'));
 controls+=btn('Spur Key','Hold Shift to spur, or tap to toggle it.','setInp(\'sprint\')','SHIFT: '+(sprintHold?'HOLD TO SPUR':'TAP TO TOGGLE'));
-if(touch){
-controls+=btn('Smart Load','Automatically arm dynamite when you line up on a camp.','setSmartLoad('+(touchCfg().smart?'false':'true')+')','SMART LOAD: '+(touchCfg().smart?'ON':'OFF'));
-controls+=btn('Aim Stick','Hold to aim and lift to shoot, or cancel by dragging back.','setStickFire('+(touchCfg().stickFire?'false':'true')+')',touchCfg().stickFire?'AIMS &amp; FIRES':'AIMS ONLY');
-controls+=btn('Auto-Landscape','Prefer landscape during fights on touch screens.','setAutoLandscape('+(touchCfg().auto?'false':'true')+')','AUTO-LANDSCAPE: '+(touchCfg().auto?'ON':'OFF'));
-controls+=btn('Aim Help','A touch shot near a rider leads him for you.','setInp(\'assist\')','AIM HELP: '+(aimAssistOn()?'ON':'OFF'));
-}
 controls+=rng('set-vib','Vibration','Rumble strength on a connected controller.',0,100,Math.round(padOpts.vib*100),'setVib(this.value,this)');
-if(touch)controls+=btn('Touch Controls','Move, mirror and resize the on-screen buttons.','layoutReturnTo=settingsReturnTo;showTouchLayout()',icn('controller')+' OPEN EDITOR');
-controls+='</div>';cards+=controls;
+controls+='</div>';
 let feedback='<div class="settings-card"><h3>'+icn('spark')+' FEEDBACK</h3>';
 feedback+=btn('Slow Motion','Time drags on kingpins, the last man and hot streaks.','setFx(\'slow\')','SLOW MOTION: '+(fxOpts.slow?'ON':'OFF'));
 feedback+=rng('set-shake','Camera Kick','How far shots and hits move the camera.',0,150,Math.round(fxOpts.shake*100),'setShake(this.value,this)');
-feedback+='</div>';cards+=feedback;
-const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable above) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
+feedback+='</div>';
+let touchCard='';
+if(touch){
+touchCard='<div class="settings-card"><h3>'+icn('sliders')+' TOUCH</h3>';
+touchCard+=btn('Smart Load','Automatically arm dynamite when you line up on a camp.','setSmartLoad('+(touchCfg().smart?'false':'true')+')','SMART LOAD: '+(touchCfg().smart?'ON':'OFF'));
+touchCard+=btn('Aim Stick','Hold to aim and lift to shoot, or cancel by dragging back.','setStickFire('+(touchCfg().stickFire?'false':'true')+')',touchCfg().stickFire?'AIMS &amp; FIRES':'AIMS ONLY');
+touchCard+=btn('Auto-Landscape','Prefer landscape during fights on touch screens.','setAutoLandscape('+(touchCfg().auto?'false':'true')+')','AUTO-LANDSCAPE: '+(touchCfg().auto?'ON':'OFF'));
+touchCard+=btn('Touch Controls','Move, mirror and resize the on-screen buttons.','layoutReturnTo=settingsReturnTo;showTouchLayout()',icn('controller')+' OPEN EDITOR');
+touchCard+='</div>';
+}
+const tabs=[['audio','AUDIO','music'],['display','DISPLAY','view3d'],['controls','CONTROLS','controller']];
+if(touch)tabs.push(['touch','TOUCH','sliders']);
+if(!tabs.some(t=>t[0]===settingsTab))settingsTab='controls';
+const tabbar='<div class="shop-tabs settings-tabs" role="tablist" aria-label="Settings groups">'+tabs.map(t=>'<button type="button" role="tab" aria-selected="'+(settingsTab===t[0])+'" class="tabbtn'+(settingsTab===t[0]?' sel':'')+'" onclick="setSettingsTab(\''+t[0]+'\')">'+icn(t[2])+'<span>'+t[1]+'</span></button>').join('')+'</div>';
+let cards='',gridClass=' single';
+if(settingsTab==='audio')cards=audioCard;
+else if(settingsTab==='display')cards=display;
+else if(settingsTab==='controls'){cards=controls+feedback;gridClass=' two';}
+else cards=touchCard;
+const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable in Controls) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
 showScreen('<div class="overline">Settings</div><h1>SOUND &amp; <span>SADDLE</span></h1><div class="rule">'+icn('gear')+'</div>'+
-'<div class="settings-intro">Changes are saved as you make them.</div>'+
-'<div class="settings-grid">'+cards+'</div>'+help+
+'<div class="settings-intro">Changes are saved as you make them. Use the tabs to switch groups.</div>'+tabbar+
+'<div class="settings-grid'+gridClass+'">'+cards+'</div>'+help+
 '<div class="modebtns"><button class="btn" onclick="settingsBack()"><b>'+icn('arrowLeft')+' BACK</b></button></div>',keepScroll);
 document.querySelectorAll('.settings-grid input[type=range]').forEach(inp=>{const v=inp.nextElementSibling;if(v)v.textContent=inp.value+'%';});}
+function setSettingsTab(tab){settingsTab=tab;showSettings();}
 function setFx(k){try{if(k==='slow'){fxOpts.slow=!fxOpts.slow;localStorage.setItem('outlaw_slowmo',fxOpts.slow?'1':'0');}
 else if(k==='dyn'){perf.on=!perf.on;localStorage.setItem('outlaw_dynres',perf.on?'1':'0');if(!perf.on&&G3.ok){perf.scale=1;G3.setDyn(1);}}
 else if(k==='fps'){perf.show=!perf.show;localStorage.setItem('outlaw_fps',perf.show?'1':'0');}}catch(e){}showSettings(true);}
@@ -4339,7 +4375,7 @@ function isTouchDev(){try{return touchMode||('ontouchstart' in window)||navigato
 function setInp(k){try{
 if(k==='sprint'){sprintHold=!sprintHold;localStorage.setItem('outlaw_sprint',sprintHold?'hold':'toggle');input.sprint=false;}
 else if(k==='padsteer'){padOpts.steer=padOpts.steer==='direct'?'tank':'direct';localStorage.setItem('outlaw_steer',padOpts.steer);localStorage.setItem('outlaw_padsteer',padOpts.steer);}
-else if(k==='assist'){localStorage.setItem('outlaw_assist',aimAssistOn()?'0':'1');}}catch(e){}
+else if(k==='assist'){localStorage.setItem('outlaw_assist',aimLockOn()?'0':'1');aimLockTarget=null;}}catch(e){}
 showSettings(true);}
 function setVib(v,el){padOpts.vib=clamp(v/100,0,1);try{localStorage.setItem('outlaw_vib',String(padOpts.vib));}catch(e){}if(el&&el.nextElementSibling)el.nextElementSibling.textContent=v+'%';rumble(0.5,0.5,120);}
 function confirmAbandon(b){if(b.dataset.armed){showMenu();return;}b.dataset.armed='1';b.innerHTML='<b>SURE? ABANDON THE RIDE</b><span>Press again to ride back to town — this ride is lost</span>';
@@ -4351,7 +4387,7 @@ else{if(Snd.sfxGain)Snd.sfxGain.gain.value=val;lsSet('horde_sfx',val);}
 const span=el?el.nextElementSibling:null;if(span)span.textContent=v+'%';}
 function clearTouchInput(){
 touchState.move.id=null;touchState.move.dx=0;touchState.move.dy=0;touchState.move.fullT=0;
-touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=false;touchState.aim.moved=false;touchState.aim.inCancel=false;touchState.aim.firedFull=false;touchAimTarget=null;
+touchState.aim.id=null;touchState.aim.dx=0;touchState.aim.dy=0;touchState.aim.live=false;touchState.aim.moved=false;touchState.aim.inCancel=false;touchState.aim.firedFull=false;aimLockTarget=null;
 touchState.press={};
 loadRadial.on=false;loadRadial.choice=-1;loadRadial.pid=null;
 input.throttle=0;input.steer=0;input.moveX=0;input.moveY=0;input.sprint=false;input.lookBack=false;
@@ -5882,8 +5918,8 @@ groundRing(c,player.pos.x,player.pos.y,30,0,Math.PI*2,'rgba(0,0,0,0.30)',4.5);gr
 if(isBracing)groundRing(c,player.pos.x,player.pos.y,40,player.angle-Math.PI*0.5,player.angle+Math.PI*0.5,'rgba(212,160,23,0.9)',4);
 for(const a of allies)if(a.health>0&&a.classId==='lancer')groundRing(c,a.pos.x,a.pos.y,38,a.angle-Math.PI*0.4,a.angle+Math.PI*0.4,'rgba(212,160,23,0.55)',3);
 const touchAiming=(touchMode&&touchState.aim.id!==null&&touchState.aim.moved&&!touchState.aim.inCancel);
-if(touchAiming&&touchAimTarget&&touchAimTarget.health>0){
-groundRing(c,touchAimTarget.pos.x,touchAimTarget.pos.y,28,0,Math.PI*2,'rgba(255,213,79,0.78)',2.2,[5,4]);}
+if(aimLockTarget&&aimLockTarget.health>0){
+groundRing(c,aimLockTarget.pos.x,aimLockTarget.pos.y,28,0,Math.PI*2,'rgba(255,213,79,0.78)',2.2,[5,4]);}
 if(input.fire.active&&fireModeIs()==='hold'&&player.cooldown<=0){
 const charge=clamp(heldMs()/chargeMs(),0,1);
 const colr=charge<0.35?'#c2aa82':(charge<0.95?'#ffd54f':'#7ee08a');
@@ -5894,7 +5930,7 @@ if(input.fire.sway>0.02)groundRing(c,player.pos.x,player.pos.y,58,0,Math.PI*2,'r
 if(input.fire.active||touchAiming){
 const ch=(input.fire.active&&fireModeIs()==='hold'&&player.cooldown<=0)?clamp(heldMs()/chargeMs(),0,1):0.4;
 const ax=Math.cos(player.aimAngle),ay=Math.sin(player.aimAngle);
-const aimLen=touchAimTarget?clamp(touchAimTarget.pos.sub(player.pos).mag()-20,90,340):260;
+const aimLen=aimLockTarget?clamp(aimLockTarget.pos.sub(player.pos).mag()-20,90,340):260;
 const p1=proj(player.pos.x+ax*44,player.pos.y+ay*44,GUN_H),x1=p1.x,y1=p1.y;
 const p2=proj(player.pos.x+ax*aimLen,player.pos.y+ay*aimLen,GUN_H);
 c.save();c.strokeStyle=player.cooldown>0?'rgba(240,222,158,0.24)':(ch>=0.95?'rgba(126,224,138,0.72)':'rgba(245,226,162,'+(0.36+ch*0.42)+')');
@@ -6303,13 +6339,13 @@ else{ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fill(
 ctx.restore();}
 if(player&&player.health>0){ctx.save();ctx.strokeStyle='rgba(242,193,78,0.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(toSX(player.pos.x),toSY(player.pos.y),26*camZoom,0,Math.PI*2);ctx.stroke();ctx.restore();}
 const touchAiming2=(touchMode&&touchState.aim.id!==null&&touchState.aim.moved&&!touchState.aim.inCancel);
-if(touchAiming2&&touchAimTarget&&touchAimTarget.health>0){
+if(aimLockTarget&&aimLockTarget.health>0){
 ctx.save();ctx.strokeStyle='rgba(255,213,79,0.78)';ctx.lineWidth=2.2;ctx.setLineDash([5,4]);
-ctx.beginPath();ctx.arc(toSX(touchAimTarget.pos.x),toSY(touchAimTarget.pos.y),28*camZoom,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ctx.beginPath();ctx.arc(toSX(aimLockTarget.pos.x),toSY(aimLockTarget.pos.y),28*camZoom,0,Math.PI*2);ctx.stroke();ctx.restore();}
 if(player&&(input.fire.active||touchAiming2)){
 const ch=(input.fire.active&&fireModeIs()==='hold'&&player.cooldown<=0)?clamp(heldMs()/chargeMs(),0,1):0.4;
 const ax=Math.cos(player.aimAngle),ay=Math.sin(player.aimAngle);
-const aimLen=touchAimTarget?clamp(touchAimTarget.pos.sub(player.pos).mag()-20,90,340):260;
+const aimLen=aimLockTarget?clamp(aimLockTarget.pos.sub(player.pos).mag()-20,90,340):260;
 const x1=toSX(player.pos.x+ax*44),y1=toSY(player.pos.y+ay*44);
 const x2=toSX(player.pos.x+ax*aimLen),y2=toSY(player.pos.y+ay*aimLen);
 ctx.save();ctx.strokeStyle=player.cooldown>0?'rgba(240,222,158,0.24)':(ch>=0.95?'rgba(126,224,138,0.72)':'rgba(245,226,162,'+(0.36+ch*0.42)+')');
