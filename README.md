@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 34
+# The Outlaw Trail — Build 35
 
 A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
@@ -8,7 +8,7 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 
 ## Highlights
 - **3D Tilt-Shift Frontier with 2D Fallback:** Mounted gunfighting with lean-into-gallop animations, cast shadows, campfire glow, terrain elevation, and a remembered 3D/2D view switch.
-- **Rebuilt Horse & Rider Models:** Detailed horse anatomy, articulated legs, layered Western tack, shaped riders with boots and spurs, and reshaped period guns; the Outfitter preview shows the same model.
+- **Refined Horse & Rider Models:** More realistic horse proportions and rider silhouette, articulated legs, cleaner Western tack, shaped boots and creased hats, and reshaped period guns; the Outfitter preview shows the same model.
 - **Deeper Riding Physics:** Surface-aware traction, speed-sensitive steering, a new acceleration/braking model, boulder collisions and acceleration-driven body pitch make the ride feel weightier.
 - **10 Territories & 10 Kingpins:** Progress across frontier territories from *The Big Grass* to *The Last Company*, each capped by a kingpin with a distinct combat trick.
 - **5 Job Types & 4 Endless Modes:** Raid, Wagon Run, Bounty, Hold the Station and Burn Them Out campaign jobs, plus Range War, The Wagon Train, Bounty Hunt and Hold the Homestead.
@@ -21,8 +21,8 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Aim Lock:** An optional general lock (on by default) snaps the sights to a nearby rider and leads a moving target; switch it off in Settings → Controls for precise manual aim.
 - **Actual-Model Outfitter Preview:** The Trading Post preview renders the real 3D horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
 
-## Build 34
-A major model and handling pass on Build 33. **Horse and rider models** are rebuilt from far richer geometry: shaped body masses, a segmented neck and detailed head, ears/eyes/nostrils, bridle and forelock, a mane and multi-segment tail, two-joint articulated legs with knees/fetlocks/hooves, a draped saddle blanket, girth, seat, horn, cantle, fenders, stirrups, bedroll, saddlebags and team trim; the rider gains a shaped torso, coat tails, belt, shirt/lapels, jointed sleeves and hands, face, bandana, boots, spurs, knee guards and layered hats. **Weapons** are reshaped with stocks, receivers, barrels, chambers, scopes, lever loops and trigger guards. The same model is used by the player, enemies, posse, wild horses and the Outfitter preview. **Riding physics** gains surface-aware traction, speed-sensitive steering, a new acceleration/braking/coast model, boulder collisions with reflection and shake, acceleration-driven body pitch and rider counter-lean. Top speed and the save format are unchanged. Build 33's day/night Canvas Theme, Aim Lock, tabbed Settings and three-colour icons remain. Saved riders carry over. See the parent archive's changelog for full notes.
+## Build 35
+A realism and simplification pass on Build 34's models, with the Build 34 **physics and movement untouched**. The horse gets a slimmer anatomical body, a smoother skull and tapered jaw/face, a lighter muzzle and recessed nostrils, a ring noseband, cleaner mane tufts and refined ears, eyes and tail; the tack drops the saddlebags, bedroll and wide fenders, keeping a smaller saddle pad, girth, saddle, horn, cantle, stirrup leathers and correctly placed stirrups. The rider gets a proportioned chest and waist, buttons, belt, smaller head with eyes/nose/mouth, jointed arms, simpler trousers and boots with toes/heels and spurs, plus a creased slouch crown and smaller brim. The broad sashes, layered shirt/lapels, knee guards and chaps panels are removed for a cleaner silhouette; team colour remains on the bandana and saddle pad. Build 34's handling, Aim Lock, day/night Canvas Theme, tabbed Settings, three-colour icons, actual-model Outfitter preview and save format remain unchanged. The 2D fallback artwork is unchanged. Parent archive changelog has the full notes and verification.
 
 ## Controls
 
