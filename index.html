@@ -482,7 +482,7 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 .outfit-kicker .ico{width:18px;height:18px;vertical-align:-.22em;}
 .outfit-card h3{font-family:'Rye',Georgia,serif;font-size:19px;letter-spacing:.06em;color:var(--gold-hi);margin:4px 0 8px;}
 .outfit-stage{margin:8px 0 10px;border:1px solid rgba(223,163,46,.24);border-radius:3px;overflow:hidden;background:#3a2a1d;}
-.outfit-canvas{display:block;width:100%;aspect-ratio:10/7;height:auto;}
+.outfit-canvas{display:block;width:100%;aspect-ratio:10/7;height:auto;image-rendering:pixelated;}
 .outfit-pills{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0;}
 .outfit-pill{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--bone-dim);}
 .outfit-pill i{flex:0 0 15px;width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.3);box-shadow:0 0 5px rgba(0,0,0,.45);}
@@ -1279,7 +1279,7 @@ function mountRecord(){if(!Save.mounts)Save.mounts={};if(!Save.mounts.main)Save.
 function esc(s){s=String(s);return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');}
 
 /* ================= BUILD 26 — PROGRESSION: posse training, the general store, briefings, the tally ================= */
-const BUILD_NO=36;
+const BUILD_NO=37;
 const TRAIN_MAX=5;
 function classLv(cid){return(Save.classLv&&Save.classLv[cid])||0;}
 function trainCost(cid){const lv=classLv(cid);return Math.round(400*Math.pow(lv+1,1.8)/10)*10;}
@@ -4970,42 +4970,55 @@ void main(){vec3 c=texture2D(tex,vUv).rgb*0.2270270;
 c+=texture2D(tex,vUv+dir*1.3846154).rgb*0.3162162;c+=texture2D(tex,vUv-dir*1.3846154).rgb*0.3162162;
 c+=texture2D(tex,vUv+dir*3.2307692).rgb*0.0702703;c+=texture2D(tex,vUv-dir*3.2307692).rgb*0.0702703;
 gl_FragColor=vec4(c,1.);}`,depthTest:false,depthWrite:false,toneMapped:false});
-const finalMat=new T.ShaderMaterial({uniforms:{sharp:{value:null},b1:{value:null},b2:{value:null},amount:{value:0.6},focus:{value:0.5},band:{value:0.1},
-sat:{value:1.1},contrast:{value:1.06},time:{value:0},bloom:{value:0.3},slow:{value:0},res:{value:new T.Vector2(1,1)}},
-vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-fragmentShader:`uniform sampler2D sharp,b1,b2;uniform float amount,focus,band,sat,contrast,time,bloom,slow;uniform vec2 res;varying vec2 vUv;
+const finalMat=new T.ShaderMaterial({uniforms:{sharp:{value:null},b1:{value:null},b2:{value:null},depthTex:{value:null},amount:{value:0.6},focus:{value:0.5},band:{value:0.1},
+ sat:{value:1.1},contrast:{value:1.06},time:{value:0},bloom:{value:0.3},slow:{value:0},res:{value:new T.Vector2(1,1)},
+ art:{value:new T.Vector2(960,600)},levels:{value:16},edgeAmt:{value:1.0},near:{value:2},far:{value:900},edgeLo:{value:0.04},edgeHi:{value:0.16}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`uniform sampler2D sharp,b1,b2,depthTex;uniform float amount,focus,band,sat,contrast,time,bloom,slow,levels,edgeAmt,near,far,edgeLo,edgeHi;uniform vec2 res,art;varying vec2 vUv;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float linD(float z){return (near*far)/(far-z*(far-near));}
 void main(){
-float d=max(0.,abs(vUv.y-focus)-band)/(0.5-band);
-float t=clamp(d*1.15,0.,1.);t=t*t*(3.-2.*t)*amount*1.6;
-vec3 c=texture2D(sharp,vUv).rgb;vec3 c1=texture2D(b1,vUv).rgb;vec3 c2=texture2D(b2,vUv).rgb;
-c=t<1.?mix(c,c1,t):mix(c1,c2,clamp(t-1.,0.,1.));
-c+=(max(c2-vec3(1.25),0.)+max(c1-vec3(1.7),0.)*0.6)*bloom;
-float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,sat*(1.-slow*0.35));
+ vec2 uv=(floor(vUv*art)+0.5)/art;
+ float d=max(0.,abs(vUv.y-focus)-band)/(0.5-band);
+ float t=clamp(d*1.15,0.,1.);t=t*t*(3.-2.*t)*amount*1.6;
+ vec3 c=texture2D(sharp,uv).rgb;vec3 c1=texture2D(b1,uv).rgb;vec3 c2=texture2D(b2,uv).rgb;
+ c=t<1.?mix(c,c1,t):mix(c1,c2,clamp(t-1.,0.,1.));
+ c+=(max(c2-vec3(1.25),0.)+max(c1-vec3(1.7),0.)*0.6)*bloom;
+ vec2 ep=1.0/art;
+ float z0=linD(texture2D(depthTex,uv).x);
+ float zd=abs(linD(texture2D(depthTex,uv+vec2(ep.x,0.)).x)-z0)+abs(linD(texture2D(depthTex,uv-vec2(ep.x,0.)).x)-z0)
+   +abs(linD(texture2D(depthTex,uv+vec2(0.,ep.y)).x)-z0)+abs(linD(texture2D(depthTex,uv-vec2(0.,ep.y)).x)-z0);
+ float ol=smoothstep(edgeLo,edgeHi,zd/max(z0,0.001))*edgeAmt*(1.-smoothstep(0.02,0.35,t));
+ c*=1.0-clamp(ol,0.,1.);
+ float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,sat*(1.-slow*0.35));
 c*=mix(vec3(1.),vec3(1.07,0.99,0.89),slow);
 vec2 vq=vUv-0.5;c*=1.-dot(vq,vq)*slow*0.9;
 c=(c-0.18)*contrast+0.18;c=max(c,0.);
-gl_FragColor=vec4(c,1.);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-gl_FragColor.rgb+=(h(vUv*res+time)-0.5)/255.*2.;
+ gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ gl_FragColor.rgb=floor(clamp(gl_FragColor.rgb,0.,1.)*levels+0.5)/levels;
 }`,depthTest:false,depthWrite:false,toneMapped:true});
 let rtMain=null,rtA,rtB,rtC,rtD,bufW=0,bufH=0;
 function makeTargets(){
 [rtMain,rtA,rtB,rtC,rtD].forEach(r=>r&&r.dispose());
-const s=renderer.getDrawingBufferSize(new T.Vector2());bufW=s.x;bufH=s.y;
-const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false};
-rtMain=new T.WebGLRenderTarget(bufW,bufH,{type:T.HalfFloatType,samples:cfg.q>0?4:0,depthBuffer:true});
+ const s=renderer.getDrawingBufferSize(new T.Vector2());bufW=s.x;bufH=s.y;
+ const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false};
+ rtMain=new T.WebGLRenderTarget(bufW,bufH,{type:T.HalfFloatType,samples:0,depthBuffer:true});
+ rtMain.depthTexture=new T.DepthTexture(bufW,bufH,T.UnsignedIntType);
 rtA=new T.WebGLRenderTarget(Math.max(1,bufW>>1),Math.max(1,bufH>>1),o);rtB=new T.WebGLRenderTarget(Math.max(1,bufW>>1),Math.max(1,bufH>>1),o);
 rtC=new T.WebGLRenderTarget(Math.max(1,bufW>>2),Math.max(1,bufH>>2),o);rtD=new T.WebGLRenderTarget(Math.max(1,bufW>>2),Math.max(1,bufH>>2),o);
-finalMat.uniforms.res.value.set(bufW,bufH);}
+ finalMat.uniforms.res.value.set(bufW,bufH);
+ finalMat.uniforms.depthTex.value=rtMain.depthTexture;
+ const artH=600,asp=H>0&&W>0?W/H:bufW/Math.max(1,bufH);
+ finalMat.uniforms.art.value.set(Math.max(1,Math.round(artH*asp)),artH);}
 function blurPass(src,dst,dx,dy){blurMat.uniforms.tex.value=src.texture;blurMat.uniforms.dir.value.set(dx/dst.width,dy/dst.height);quad.material=blurMat;renderer.setRenderTarget(dst);renderer.render(quadScene,quadCam);}
 function renderFrame(time){
 renderer.setRenderTarget(rtMain);renderer.render(scene,camera);
 const amt=cfg.blur;const bl=cfg.q===0?0:(look.night?0.55:0.3);
 if(amt>0.001||bl>0){blurPass(rtMain,rtA,1.2,0);blurPass(rtA,rtB,0,1.2);
 blurPass(rtB,rtC,1.5,0);blurPass(rtC,rtD,0,1.5);blurPass(rtD,rtC,2.6,0);blurPass(rtC,rtD,0,2.6);}
-const u=finalMat.uniforms;u.sharp.value=rtMain.texture;u.b1.value=rtB.texture;u.b2.value=rtD.texture;u.amount.value=amt;u.time.value=time%10;u.bloom.value=bl;slowAmt=lerp(slowAmt,gameState===STATE.PLAYING?1-timeScale:0,0.2);u.slow.value=slowAmt;
+ const u=finalMat.uniforms;u.sharp.value=rtMain.texture;u.b1.value=rtB.texture;u.b2.value=rtD.texture;u.amount.value=amt;u.time.value=time%10;u.bloom.value=bl;u.near.value=camera.near;u.far.value=camera.far;slowAmt=lerp(slowAmt,gameState===STATE.PLAYING?1-timeScale:0,0.2);u.slow.value=slowAmt;
 quad.material=finalMat;renderer.setRenderTarget(null);renderer.render(quadScene,quadCam);}
 
 /* ---------- how each territory is lit ---------- */
@@ -6655,8 +6668,8 @@ function outfitPreviewModelProcedural(L){
 function ensureOutfitPV(){
  if(outfitPV)return outfitPV;
  const c=document.createElement('canvas');
- const renderer=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'default'});
- renderer.setPixelRatio(1);renderer.setSize(640,448,false);
+ const renderer=new T.WebGLRenderer({canvas:c,antialias:false,alpha:true,preserveDrawingBuffer:true,powerPreference:'default'});
+ renderer.setPixelRatio(1);renderer.setSize(320,224,false);
  renderer.setClearColor(0x000000,0);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
  renderer.outputColorSpace=T.SRGBColorSpace;
  const scene=new T.Scene();
@@ -6690,7 +6703,12 @@ function outfitPreview3D(spec){
   pv.floor.scale.set(Math.max(1.2,size.z*0.62),1,Math.max(1.2,size.z*1.06));
   pv.key.target.position.copy(center);pv.rim.target.position.copy(center);pv.fill.target.position.copy(center);
   pv.renderer.render(pv.scene,pv.camera);
-  const url=pv.canvas.toDataURL('image/png');
+  const pc=document.createElement('canvas');pc.width=pv.canvas.width;pc.height=pv.canvas.height;
+  const pg=pc.getContext('2d');pg.drawImage(pv.canvas,0,0);
+  const id=pg.getImageData(0,0,pc.width,pc.height),d=id.data,q=16;
+  for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;d[i]=Math.round(d[i]/255*q)*255/q;d[i+1]=Math.round(d[i+1]/255*q)*255/q;d[i+2]=Math.round(d[i+2]/255*q)*255/q;}
+  pg.putImageData(id,0,0);
+  const url=pc.toDataURL('image/png');
   pv.cache.set(key,url);if(pv.cache.size>48)pv.cache.delete(pv.cache.keys().next().value);
   return url;
  }catch(e){return null;}

@@ -1,13 +1,13 @@
-# The Outlaw Trail — Build 36
+# The Outlaw Trail — Build 37
 
-A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback), now with professionally authored open-source rider and horse models packed inside the same HTML file. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
+A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback), professionally authored open-source rider and horse models, and a high-resolution pixel-art render over the live 3D scene. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
 **▶ Play in your browser:** https://monav26.github.io/outlaw-trail/
 
-![The Outlaw Trail 3D Gameplay](screenshots/gameplay.jpg)
+![The Outlaw Trail pixel-art gameplay](screenshots/gameplay.jpg)
 
 ## Highlights
-- **3D Tilt-Shift Frontier with 2D Fallback:** Mounted gunfighting with lean-into-gallop animations, cast shadows, campfire glow, terrain elevation, and a remembered 3D/2D view switch.
+- **High-Res Pixel-Art 3D Frontier with 2D Fallback:** Mounted gunfighting rendered through a virtual pixel-art grid with a limited palette and depth-edge outlines, while keeping the 3D tilt-shift camera, gallop animations, cast shadows, campfire glow, terrain elevation and remembered 3D/2D switch.
 - **Professionally Authored Mounted Models:** A fully rigged Quaternius ranger (CC0) on the Quaternius animated horse (CC0), with a Poly by Google cowboy hat and western saddle (CC BY 3.0), a baked riding/aiming pose, three speed-driven horse gaits, recolourable outfits and live Outfitter previews. The rider's head may be bare or wear a scaled slouch, wide or bowler hat; boss and commander riders carry command banners. The old procedural models remain as an automatic fallback.
 - **Deeper Riding Physics:** Surface-aware traction, speed-sensitive steering, a new acceleration/braking model, boulder collisions and acceleration-driven body pitch make the ride feel weightier.
 - **10 Territories & 10 Kingpins:** Progress across frontier territories from *The Big Grass* to *The Last Company*, each capped by a kingpin with a distinct combat trick.
@@ -19,7 +19,19 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Full Input Support:** Keyboard, mouse, gamepad and customizable touch controls, with an adaptive live layout.
 - **Day/Night Canvas Theme & Tri-Colour Icons:** Flip the menus between the dark leather house style and a parchment Light Canvas from the sun/moon button on the main page; the 74 hand-drawn SVG icons use a restrained gold, rust and teal palette.
 - **Aim Lock:** An optional general lock (on by default) snaps the sights to a nearby rider and leads a moving target; switch it off in Settings → Controls for precise manual aim.
-- **Actual-Model Outfitter Preview:** The Trading Post preview renders the real 3D horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
+- **Actual-Model Outfitter Preview:** The Trading Post preview renders the real pixel-art horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
+
+## Build 37 — High-Res Pixel-Art Render
+The 3D scene now goes through a high-resolution pixel-art render while keeping the rigged 3D models, independent aiming, gait animation and the full Outfitter underneath:
+
+- **Render:** a virtual art grid at 960×600 on a 16:10 screen (600 lines high, width follows the display aspect), nearest-grid sampling, a 16-step colour palette, and depth-derived outlines around silhouettes. MSAA and the animated film grain are off for crisp sprite-like edges; the tilt-shift/bloom settings remain available.
+- **Models:** the same Quaternius rider and horse, Poly by Google saddle and hat, and custom gear from Build 36. Nothing needs a separate sprite sheet, so outfit colours, horse coats, bandana, hat variants, command banners, ghosting, death/runaway states and individual aiming keep working.
+- **Outfitter:** the live preview is rendered at 320×224 with 16-step colour quantization and nearest-neighbour display, matching the new look.
+- **Boot:** the old “Saddling up the imported horse and rider models…” cover is gone; the splash waits for the model preload with no loading message.
+
+This is the pixel-art-render route: it is still the live 3D rigs under the render, not separate hand-drawn 2D billboard sprites. The 2D fallback artwork and the crisp HUD are unchanged.
+
+![Build 37 pixel-art mounted ranger detail](screenshots/build37-ranger-detail.png)
 
 ## Build 36 — Character Model Redo
 The procedural horse and rider were replaced with embedded, professionally authored open-source models from **Quaternius** (CC0) and **Poly by Google** (CC BY 3.0).
