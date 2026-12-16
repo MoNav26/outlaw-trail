@@ -1,6 +1,6 @@
-# The Outlaw Trail — Build 35
+# The Outlaw Trail — Build 36
 
-A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
+A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback), now with professionally authored open-source rider and horse models packed inside the same HTML file. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
 **▶ Play in your browser:** https://monav26.github.io/outlaw-trail/
 
@@ -8,7 +8,7 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 
 ## Highlights
 - **3D Tilt-Shift Frontier with 2D Fallback:** Mounted gunfighting with lean-into-gallop animations, cast shadows, campfire glow, terrain elevation, and a remembered 3D/2D view switch.
-- **Refined Horse & Rider Models:** More realistic horse proportions and rider silhouette, articulated legs, cleaner Western tack, shaped boots and creased hats, and reshaped period guns; the Outfitter preview shows the same model.
+- **Professionally Authored Mounted Models:** A fully rigged Quaternius ranger (CC0) on the Quaternius animated horse (CC0), with a Poly by Google cowboy hat and western saddle (CC BY 3.0), a baked riding/aiming pose, three speed-driven horse gaits, recolourable outfits and live Outfitter previews. The rider's head may be bare or wear a scaled slouch, wide or bowler hat; boss and commander riders carry command banners. The old procedural models remain as an automatic fallback.
 - **Deeper Riding Physics:** Surface-aware traction, speed-sensitive steering, a new acceleration/braking model, boulder collisions and acceleration-driven body pitch make the ride feel weightier.
 - **10 Territories & 10 Kingpins:** Progress across frontier territories from *The Big Grass* to *The Last Company*, each capped by a kingpin with a distinct combat trick.
 - **5 Job Types & 4 Endless Modes:** Raid, Wagon Run, Bounty, Hold the Station and Burn Them Out campaign jobs, plus Range War, The Wagon Train, Bounty Hunt and Hold the Homestead.
@@ -20,6 +20,19 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Day/Night Canvas Theme & Tri-Colour Icons:** Flip the menus between the dark leather house style and a parchment Light Canvas from the sun/moon button on the main page; the 74 hand-drawn SVG icons use a restrained gold, rust and teal palette.
 - **Aim Lock:** An optional general lock (on by default) snaps the sights to a nearby rider and leads a moving target; switch it off in Settings → Controls for precise manual aim.
 - **Actual-Model Outfitter Preview:** The Trading Post preview renders the real 3D horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
+
+## Build 36 — Character Model Redo
+The procedural horse and rider were replaced with embedded, professionally authored open-source models from **Quaternius** (CC0) and **Poly by Google** (CC BY 3.0).
+
+- **Rider:** Quaternius' assembled *quaternius_ranger* (Universal Base Characters + Modular Character Outfits: Fantasy Ranger + Universal Animation Library), adapted with the hood and pauldron removed, a riding lower-body pose baked in, the UAL aiming pose baked into the torso/arms, and a leather-and-bandana frontier recolour. The hat, bandana, gun mount, saddle blanket and command banner are fitted to the new skeleton; skin tone and rider coat use the existing palette.
+- **Horse:** Quaternius' *Ultimate Animated Animals* horse, with its original **Idle**, **Walk** and **Gallop** clips blended by speed. Its mounted saddle and rider are parented to the horse's back bone, so the whole mount moves with the gait. Wild herds and the shrine horse use the same animated asset.
+- **Tack and hats:** A Poly by Google **western saddle** and **cowboy hat** (CC BY 3.0) are rescaled, fitted and recoloured. The saddle blanket and bandana carry the chosen banner colour.
+- **Performance:** Mesh/material groups were merged (rider 10 meshes/11 primitives → 5 primitives; horse 8 materials → 3 primitives), the rider was simplified (about 28k → 11k triangles) and its textures resized to 512px JPEGs. The complete imported payload is about 1.73 MB before base64, keeping a test hunt near the old draw-call/triangle budget.
+- **Preserved:** riding physics, boulder collision, top speed, controls, Aim Lock, day/night theme, tabbed Settings, icons, save format and the 2D fallback are unchanged. The Outfitter's live 3D preview now renders the imported model, and the 2D preview remains available without WebGL.
+
+![Build 36 mounted ranger detail](screenshots/build36-ranger-detail.png)
+
+Full asset sources, licences and modification notes are in the Credits section below, and in the parent archive's `Notes\BUILD_36_CHARACTER_MODEL_AUDIT.md`.
 
 ## Build 35
 A realism and simplification pass on Build 34's models, with the Build 34 **physics and movement untouched**. The horse gets a slimmer anatomical body, a smoother skull and tapered jaw/face, a lighter muzzle and recessed nostrils, a ring noseband, cleaner mane tufts and refined ears, eyes and tail; the tack drops the saddlebags, bedroll and wide fenders, keeping a smaller saddle pad, girth, saddle, horn, cantle, stirrup leathers and correctly placed stirrups. The rider gets a proportioned chest and waist, buttons, belt, smaller head with eyes/nose/mouth, jointed arms, simpler trousers and boots with toes/heels and spurs, plus a creased slouch crown and smaller brim. The broad sashes, layered shirt/lapels, knee guards and chaps panels are removed for a cleaner silhouette; team colour remains on the bandana and saddle pad. Build 34's handling, Aim Lock, day/night Canvas Theme, tabbed Settings, three-colour icons, actual-model Outfitter preview and save format remain unchanged. The 2D fallback artwork is unchanged. Parent archive changelog has the full notes and verification.
@@ -36,8 +49,12 @@ A realism and simplification pass on Build 34's models, with the Build 34 **phys
 
 ## Play Locally
 
-Open [index.html](index.html) in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, procedural textures, Web Audio synthesis, and all game logic live inside that single HTML file. Saves are stored locally in your browser with JSON export/import support.
+Open [index.html](index.html) in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, the base64-packed rider/horse/hat/saddle models and animation poses, textures, Web Audio synthesis and all game logic live inside that single HTML file (about 3.6 MB). No model files are fetched at runtime. Saves are stored locally in your browser with JSON export/import support.
 
 ## Credits
 - **Three.js r169** — embedded for offline 3D rendering (MIT).
 - **Horse Saddle** icon adapted from [Hugeicons](https://hugeicons.com) (MIT).
+- **Rider, horse and animation poses** — [Quaternius](https://quaternius.com) CC0 1.0: *Universal Base Characters*, *Modular Character Outfits — Fantasy (Male Ranger)*, *Universal Animation Library* and *Ultimate Animated Animals*. The supplied composed ranger was distributed in the [SceneView asset release](https://github.com/sceneview/sceneview) and built from those three Quaternius CC0 packs. The horse was obtained from Quaternius' [Poly Pizza page](https://poly.pizza/m/qvTrSG9pZF). We removed the hood and pauldron, baked the riding and aiming pose, simplified the mesh, resized textures and recoloured the outfit; CC0 requires no attribution but we credit it gladly.
+- **Cowboy hat** — “Cowboy hat” by **Poly by Google** via [Poly Pizza](https://poly.pizza/m/aWzUlZtGLC0), CC BY 3.0. Rescaled, refitted, attached to the rider rig and recoloured.
+- **Western saddle** — “Saddle” by **Poly by Google** via [Poly Pizza](https://poly.pizza/m/dSMm_V4sKNr), CC BY 3.0. Rescaled, refitted and recoloured; the texture was resized.
+- CC BY 3.0 licence: https://creativecommons.org/licenses/by/3.0/ · CC0 1.0 licence: https://creativecommons.org/publicdomain/zero/1.0/
