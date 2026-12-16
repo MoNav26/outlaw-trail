@@ -8,7 +8,7 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 
 ## Highlights
 - **High-Res Pixel-Art 3D Frontier with 2D Fallback:** Mounted gunfighting rendered through a virtual pixel-art grid with a limited palette and depth-edge outlines, while keeping the 3D tilt-shift camera, gallop animations, cast shadows, campfire glow, terrain elevation and remembered 3D/2D switch.
-- **Professionally Authored Mounted Models:** A fully rigged Quaternius ranger (CC0) on the Quaternius animated horse (CC0), with a Poly by Google cowboy hat and western saddle (CC BY 3.0), a baked riding/aiming pose, three speed-driven horse gaits, recolourable outfits and live Outfitter previews. The rider's head may be bare or wear a scaled slouch, wide or bowler hat; boss and commander riders carry command banners. The old procedural models remain as an automatic fallback.
+- **Professionally Authored Mounted Models:** A fully rigged Quaternius ranger (CC0) on the Quaternius animated horse (CC0), with short brown scalp hair under the hats, a Poly by Google cowboy hat and western saddle (CC BY 3.0), a baked riding/aiming pose, three speed-driven horse gaits, recolourable outfits and live Outfitter previews. The rider's head may be bare or wear a scaled slouch, wide or bowler hat; boss and commander riders carry command banners. The old procedural models remain as an automatic fallback.
 - **Deeper Riding Physics:** Surface-aware traction, speed-sensitive steering, a new acceleration/braking model, boulder collisions and acceleration-driven body pitch make the ride feel weightier.
 - **10 Territories & 10 Kingpins:** Progress across frontier territories from *The Big Grass* to *The Last Company*, each capped by a kingpin with a distinct combat trick.
 - **5 Job Types & 4 Endless Modes:** Raid, Wagon Run, Bounty, Hold the Station and Burn Them Out campaign jobs, plus Range War, The Wagon Train, Bounty Hunt and Hold the Homestead.
@@ -25,13 +25,15 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 The 3D scene now goes through a high-resolution pixel-art render while keeping the rigged 3D models, independent aiming, gait animation and the full Outfitter underneath:
 
 - **Render:** a virtual art grid at 960×600 on a 16:10 screen (600 lines high, width follows the display aspect), nearest-grid sampling, a 16-step colour palette, and depth-derived outlines around silhouettes. MSAA and the animated film grain are off for crisp sprite-like edges; the tilt-shift/bloom settings remain available.
-- **Models:** the same Quaternius rider and horse, Poly by Google saddle and hat, and custom gear from Build 36. Nothing needs a separate sprite sheet, so outfit colours, horse coats, bandana, hat variants, command banners, ghosting, death/runaway states and individual aiming keep working.
+- **Models:** the same Quaternius rider and horse, Poly by Google saddle and hat, and custom gear from Build 36. The rider now has short brown hair built from the head scalp: it shows under every hat and fully on the bare-headed style used by some enemies. Nothing needs a separate sprite sheet, so outfit colours, horse coats, bandana, hat variants, command banners, ghosting, death/runaway states and individual aiming keep working.
 - **Outfitter:** the live preview is rendered at 320×224 with 16-step colour quantization and nearest-neighbour display, matching the new look.
 - **Boot:** the old “Saddling up the imported horse and rider models…” cover is gone; the splash waits for the model preload with no loading message.
 
 This is the pixel-art-render route: it is still the live 3D rigs under the render, not separate hand-drawn 2D billboard sprites. The 2D fallback artwork and the crisp HUD are unchanged.
 
 ![Build 37 pixel-art mounted ranger detail](screenshots/build37-ranger-detail.png)
+
+![Build 37 rider hair detail with slouch hat](screenshots/build37-hair-detail.png)
 
 ## Build 36 — Character Model Redo
 The procedural horse and rider were replaced with embedded, professionally authored open-source models from **Quaternius** (CC0) and **Poly by Google** (CC BY 3.0).

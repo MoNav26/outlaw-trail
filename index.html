@@ -5759,7 +5759,7 @@ for(const k in tracerPool)tracerPool[k].forEach(t=>{scene.remove(t);});}
 /* =====================================================================
    BUILD 36 — imported Quaternius rider / horse and Poly by Google tack
    ===================================================================== */
-const MODELS={ready:false,rider:null,horse:null,saddle:null,hat:null,horseClips:[],riderPelvis:null,gunMountLocal:null,clone:null};
+const MODELS={ready:false,rider:null,horse:null,saddle:null,hat:null,horseClips:[],riderPelvis:null,gunMountLocal:null,hairGeo:null,clone:null};
 const _saddlePadGeo=(function(){
   const xs=17,zs=15,positions=[],indices=[];
   const halfW=0.30,halfL=0.32,flatW=0.25,flatL=0.27;
@@ -5924,9 +5924,44 @@ async function _loadModels(){
   MODELS.rider=parts[0];MODELS.horse=parts[1];MODELS.saddle=parts[2];MODELS.hat=parts[3];
   MODELS.horseClips=MODELS.horse.animations;
   for(const g of parts)_prepareModelScene(g.scene);
+  MODELS.hairGeo=_buildRiderHairGeo();
   _precomputeRiderFrame();
   MODELS.ready=true;
   return true;
+}
+function _buildRiderHairGeo(){
+  const scene=MODELS.rider&&MODELS.rider.scene;
+  if(!scene)return null;
+  let skin=null;
+  scene.traverse(o=>{if(!skin&&o.isSkinnedMesh&&o.material&&o.material.name==='MI_Superhero_Male')skin=o;});
+  if(!skin||!skin.skeleton)return null;
+  const head=skin.skeleton.bones.find(b=>b.name==='Head');
+  if(!head)return null;
+  scene.updateMatrixWorld(true);skin.updateMatrixWorld(true);skin.skeleton.update();
+  const ig=skin.geometry.index,idx=ig&&ig.array;
+  if(!idx)return null;
+  const n=skin.geometry.attributes.position.count;
+  const inv=head.matrixWorld.clone().invert(),pos=new T.Vector3(),V=new Array(n);
+  for(let i=0;i<n;i++){
+    skin.getVertexPosition(i,pos);
+    if(!isFinite(pos.x)||!isFinite(pos.y)||!isFinite(pos.z)){V[i]=null;continue;}
+    pos.applyMatrix4(skin.matrixWorld);pos.applyMatrix4(inv);V[i]=[pos.x,pos.y,pos.z];
+  }
+  const cx=0,cy=0.084,cz=0.010,grow=1.045;
+  const isHair=p=>p&&(p[1]>0.145||(p[2]<-0.015&&p[1]>0.005)||(Math.abs(p[0])>0.065&&p[2]<0.085&&p[1]>0.025));
+  const grown=p=>[cx+(p[0]-cx)*grow,cy+(p[1]-cy)*grow,cz+(p[2]-cz)*grow];
+  const out=[];
+  for(let k=0;k<idx.length;k+=3){
+    const a=idx[k],b=idx[k+1],c=idx[k+2];
+    if(isHair(V[a])&&isHair(V[b])&&isHair(V[c])){
+      for(const i of [a,b,c]){const p=grown(V[i]);out.push(p[0],p[1],p[2]);}
+    }
+  }
+  if(!out.length)return null;
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(out,3));
+  g.computeVertexNormals();g.computeBoundingSphere();
+  modelGeoSet.add(g);return g;
 }
 function _hatGroup(L){
   const g=new T.Group(); g.position.set(0,0.25,0); g.scale.setScalar(0.00115);
@@ -5955,6 +5990,12 @@ function _newRider(L,opts){
   const head=scene.getObjectByName('Head');
   const hat=_hatGroup(L);
   if(head)head.add(hat.g);
+  if(head&&MODELS.hairGeo){
+    const hairMat=new T.MeshStandardMaterial({color:0x4f3827,roughness:0.84,metalness:0,side:T.DoubleSide});
+    const hair=new T.Mesh(MODELS.hairGeo,hairMat);
+    hair.name='RiderHair';hair.castShadow=true;hair.receiveShadow=false;hair.frustumCulled=false;
+    head.add(hair);mats.push(hairMat);
+  }
   let bannerMat=null;
   if(L.boss||L.cmdr){
     const flag=L.boss?'#a3221a':'#d4a017';
