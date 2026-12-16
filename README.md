@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 33
+# The Outlaw Trail — Build 34
 
 A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
@@ -8,6 +8,8 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 
 ## Highlights
 - **3D Tilt-Shift Frontier with 2D Fallback:** Mounted gunfighting with lean-into-gallop animations, cast shadows, campfire glow, terrain elevation, and a remembered 3D/2D view switch.
+- **Rebuilt Horse & Rider Models:** Detailed horse anatomy, articulated legs, layered Western tack, shaped riders with boots and spurs, and reshaped period guns; the Outfitter preview shows the same model.
+- **Deeper Riding Physics:** Surface-aware traction, speed-sensitive steering, a new acceleration/braking model, boulder collisions and acceleration-driven body pitch make the ride feel weightier.
 - **10 Territories & 10 Kingpins:** Progress across frontier territories from *The Big Grass* to *The Last Company*, each capped by a kingpin with a distinct combat trick.
 - **5 Job Types & 4 Endless Modes:** Raid, Wagon Run, Bounty, Hold the Station and Burn Them Out campaign jobs, plus Range War, The Wagon Train, Bounty Hunt and Hold the Homestead.
 - **4 Period Guns & Upgrades:** Lever-Action Carbine, Colt Revolver, Coach Gun and Sharps Buffalo Rifle, with eight upgrade lines, one-job provisions and five-tier posse training.
@@ -19,8 +21,8 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Aim Lock:** An optional general lock (on by default) snaps the sights to a nearby rider and leads a moving target; switch it off in Settings → Controls for precise manual aim.
 - **Actual-Model Outfitter Preview:** The Trading Post preview renders the real 3D horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
 
-## Build 33
-A controls and settings pass on Build 32. The **Canvas Theme** control has moved out of Settings to a **day/night sun/moon button** on the top-right of both main pages; the icon shows the current mode and the preference still saves on this browser. The old touch-only Aim Help is replaced by a general **Aim Lock** setting (on by default) that snaps to a rider near your aim, leads moving targets, and keeps the lock while your aim stays near the target; turn it off for precise manual aim. Settings are now split into **Audio, Display, Controls** and **Touch** tabs (Touch appears on touch devices), with controls and feedback grouped and the long all-at-once list removed. Build 32's three-colour icon set (now 74 icons, including the new sun/moon glyphs), actual-model Outfitter preview and light/dark canvas all remain. Saved riders and settings carry over; the save format is unchanged. See the parent archive's changelog for full notes.
+## Build 34
+A major model and handling pass on Build 33. **Horse and rider models** are rebuilt from far richer geometry: shaped body masses, a segmented neck and detailed head, ears/eyes/nostrils, bridle and forelock, a mane and multi-segment tail, two-joint articulated legs with knees/fetlocks/hooves, a draped saddle blanket, girth, seat, horn, cantle, fenders, stirrups, bedroll, saddlebags and team trim; the rider gains a shaped torso, coat tails, belt, shirt/lapels, jointed sleeves and hands, face, bandana, boots, spurs, knee guards and layered hats. **Weapons** are reshaped with stocks, receivers, barrels, chambers, scopes, lever loops and trigger guards. The same model is used by the player, enemies, posse, wild horses and the Outfitter preview. **Riding physics** gains surface-aware traction, speed-sensitive steering, a new acceleration/braking/coast model, boulder collisions with reflection and shake, acceleration-driven body pitch and rider counter-lean. Top speed and the save format are unchanged. Build 33's day/night Canvas Theme, Aim Lock, tabbed Settings and three-colour icons remain. Saved riders carry over. See the parent archive's changelog for full notes.
 
 ## Controls
 
