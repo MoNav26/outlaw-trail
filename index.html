@@ -662,10 +662,6 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 </style>
 </head>
 <body>
-<div id="bootLoad" style="position:fixed;inset:0;z-index:99999;background:#17110b;color:#f0e4c8;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;font:600 16px Georgia,serif;letter-spacing:.04em">
-<div style="font:700 30px Georgia,serif;color:#e8b644;letter-spacing:.02em">The Outlaw Trail</div>
-<div>Saddling up the imported horse and rider models…</div>
-</div>
 <svg id="icoDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <linearGradient id="icoGradDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d37f"/><stop offset=".55" stop-color="#cf8a3e"/><stop offset="1" stop-color="#a44727"/></linearGradient>
 <linearGradient id="icoGradLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2817"/><stop offset=".55" stop-color="#9c5d1b"/><stop offset="1" stop-color="#8b2f1b"/></linearGradient>
@@ -7533,7 +7529,6 @@ function loop(ts){requestAnimationFrame(loop);pollGamepad();const raw=Math.min(3
  try{
    if(window.__G3&&window.__G3.modelsReady)await window.__G3.modelsReady;
  }catch(e){console.warn('Imported 3D models unavailable; using procedural fallback.',e);}
- const bl=document.getElementById('bootLoad');if(bl)bl.remove();
  resize();readSafe();
  SlotMgr.migrate();
  const bootSlots=SlotMgr.all();
