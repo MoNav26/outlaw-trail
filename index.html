@@ -1202,6 +1202,7 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 .ux-tile b{font-family:'Rye',Georgia,serif;font-size:12px;display:flex;align-items:center;gap:5px;line-height:1.1;}
 .ux-tile span{font-size:9.5px;color:var(--bone-dim);line-height:1.25;}
 .ux-tile .ico{width:15px;height:15px;}
+.ux-beltfixed{font-size:8.2px;line-height:1.25;color:var(--bone-dim);margin:-1px 0 5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.ux-beltfixed b{color:var(--gold);font-size:8.2px}.ux-beltfixed span{font-size:8.2px;}
 .ux-belt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:5px;}
 .ux-belt .bslot{border:1px solid var(--line);border-radius:8px;background:var(--btn-bg);padding:4px 6px;text-align:left;cursor:pointer;color:var(--bone);font-family:inherit;display:flex;flex-direction:column;gap:1px;min-width:0;}
 .ux-belt .bslot:hover{border-color:var(--gold-dim);}
@@ -3235,7 +3236,7 @@ shootArrow(type,charge){
 if(this.cooldown>0)return;
 charge=clamp(charge||0.7,0.4,1.0);
 let useType=type;
-if(this.isPlayer){if(useType===2){if(this.fireCharges>0)this.fireCharges--;else useType=0;}playerTendency.track(useType);}
+if(this.isPlayer){if(useType===2){if(this.fireCharges>0){this.fireCharges--;if(this.fireCharges<=0&&input.ammo===2){input.ammo=gunPrimaryType(Save.gun);smartHold=-1;}}else useType=gunPrimaryType(Save.gun);}playerTendency.track(useType);}
 const jitter=this.isPlayer?(Math.random()-0.5)*0.115*(1-charge)*(useType===1?0.4:1):(Math.random()-0.5)*0.14;
 const shotAng=this.aimAngle+jitter;
 const aimDir=new Vec2(Math.cos(shotAng),Math.sin(shotAng));
@@ -3793,8 +3794,8 @@ sub:()=>'The longer you settle, the harder and truer the shot. Put three rounds 
 done:()=>tutShots>=3},
 {k:'load',
 say:()=>tutTouch()?'Tap LOAD to change what you are carrying.':(padIsLast()?'Press RB to change your load.':'Press C to change your load.'),
-sub:()=>'Rifle rounds punch through. Buckshot scatters a group. Dynamite burns buildings.',
-done:()=>input.ammo!==0},
+sub:()=>'Your '+curGun().nm+' loads '+gunAmmoName(Save.gun)+'. Press C to swap to Dynamite — sticks burn camps and buildings.',
+done:()=>input.ammo===2},
 {k:'cover',
 say:()=>tutTouch()?'Tap COVER to drop behind your horse.':(padIsLast()?'Pull LT to take cover behind your horse.':'Press F to take cover behind your horse.'),
 sub:()=>'Far less damage taken, far less speed. Use it when the lead comes in.',
@@ -4118,9 +4119,9 @@ useTouchUI(false);Snd.init();setDevice('kbm');
 if(gameState===STATE.PLAYING){
 if(c==='Space'||c==='Tab'||c.startsWith('Arrow'))e.preventDefault();
 if(MOVE_CODES.has(c))kbAxes();
-if(c==='KeyC'&&!e.repeat){const nx=(input.ammo+1)%3;input.ammo=(nx===2&&!ammoUsable(2))?0:nx;}
-if(c==='Digit1')input.ammo=0;if(c==='Digit2')input.ammo=1;if(c==='Digit3'&&ammoUsable(2))input.ammo=2;
-if(c==='Tab'&&!e.repeat)cycleCarriedGun();if(c==='KeyZ'&&!e.repeat)selectCarriedGun(0);if(c==='KeyX'&&!e.repeat)selectCarriedGun(1);if(c==='KeyV'&&!e.repeat)selectCarriedGun(2);
+if(c==='KeyC'&&!e.repeat)toggleDynamite();
+if(c==='Digit1'&&!e.repeat)selectCarriedGun(0);if(c==='Digit2'&&!e.repeat)selectCarriedGun(1);if(c==='Digit3'&&!e.repeat)selectCarriedGun(2);if(c==='Digit4'&&!e.repeat)selectDynamite();
+if(c==='Tab'&&!e.repeat)cycleWeapon();if(c==='KeyZ'&&!e.repeat)selectCarriedGun(0);if(c==='KeyX'&&!e.repeat)selectCarriedGun(1);if(c==='KeyV'&&!e.repeat)selectCarriedGun(2);
 if(c==='KeyF'&&!e.repeat)activateBrace();
 if(c==='KeyG'&&!e.repeat)activateVolley();
 if(c==='Space'&&!e.repeat)startCharge();
@@ -4220,8 +4221,7 @@ if(!input.fire.active)padFiring=false;
 /* cover: left trigger or B · fan fire: LB · load: RB cycles, D-pad picks */
 const lt=val(6)>0.4;if((lt&&!padLT)||edge(1))activateBrace();padLT=lt;
 if(edge(4))activateVolley();
-if(edge(5))input.ammo=(input.ammo+1)%3;
-if(edge(14))input.ammo=0;if(edge(12))input.ammo=1;if(edge(15))input.ammo=2;
+if(edge(5))toggleDynamite(); if(edge(14))selectCarriedGun(0); if(edge(12))selectCarriedGun(1); if(edge(15))selectDynamite();
 if(edge(2)||edge(10))input.sprint=!input.sprint;
 input.lookBack=now[3];
 if(edge(9)||edge(8)){padFireLatch=true;showPause();}}
@@ -4302,10 +4302,9 @@ let touchMode=false;
 let loadRadial={on:false,x:0,y:0,pid:null,choice:-1,moved:false};
 let lastSpecial=1;          /* the special you last chose — tap swaps to it */
 let smartHold=-1;           /* what you were carrying before a camp armed dynamite */
-const AMMO_NM=['Rifle Round','Buckshot','Dynamite'];
-function ammoUsable(i){return i!==2||player.fireCharges>0;}
-function setAmmo(i){if(!ammoUsable(i))return false;if(i!==0)lastSpecial=i;input.ammo=i;
-if(touchMode)toast(AMMO_NM[i]);return true;}
+function ammoUsable(i){if(!player)return false;if(i===2)return player.fireCharges>0;return i===gunPrimaryType(Save.gun);}
+function setAmmo(i){if(!ammoUsable(i))return false;if(i!==gunPrimaryType(Save.gun))lastSpecial=i;input.ammo=i;
+if(touchMode)toast(ammoNameFor(i));return true;}
 let touchAimAngle=0,aimLockTarget=null;
 const touchState={
 move:{id:null,cx:0,cy:0,dx:0,dy:0},
@@ -4397,10 +4396,8 @@ if(id==='look'){input.lookBack=true;return;}
 if(id==='fire')return;}
 function releaseTouchButton(id){if(id==='look')input.lookBack=false;
 if(id==='load'){
-if(loadRadial.on&&loadRadial.choice>=0)setAmmo(loadRadial.choice);
-else{/* a plain tap swaps between the rifle and your last special */
-if(input.ammo===0){if(!setAmmo(lastSpecial))setAmmo(lastSpecial===1?2:1);}
-else setAmmo(0);}
+if(loadRadial.on&&loadRadial.choice>=0)applyWeaponChoice(loadRadial.choice);
+else cycleWeapon();
 loadRadial.on=false;loadRadial.choice=-1;}
 if(id==='fire'){
 if(touchState.aim.id===null){
@@ -4435,19 +4432,19 @@ ctx.restore();};
 stick(L.moveC,touchState.move);
 stick(L.aimC,touchState.aim);
 if(loadRadial.on){
-const rr2=L.bs*1.9;
-for(let i=0;i<3;i++){
-const ta=-Math.PI/2+(i-1)*0.72;
+const rr2=L.bs*1.9;const wopts=weaponChoices();
+for(let ci=0;ci<wopts.length;ci++){
+const c=wopts[ci],isDyn=c.kind==='dyn',ta=-Math.PI/2+(wopts.length===1?0:(ci-(wopts.length-1)/2)*0.72);
 const ox=loadRadial.x+Math.cos(ta)*rr2,oy=loadRadial.y+Math.sin(ta)*rr2;
-const sel=loadRadial.choice===i,usable=ammoUsable(i);
+const sel=loadRadial.choice===ci,usable=weaponChoiceUsable(ci);
 ctx.save();ctx.globalAlpha=usable?1:0.3;
-ctx.beginPath();ctx.arc(ox,oy,L.bs*0.92,0,Math.PI*2);
+ctx.beginPath();ctx.arc(ox,oy,L.bs*0.85,0,Math.PI*2);
 ctx.fillStyle=sel?'rgba(232,182,68,0.55)':'rgba(30,21,15,0.82)';ctx.fill();
 ctx.strokeStyle=sel?'rgba(247,232,198,0.95)':'rgba(232,182,68,0.5)';ctx.lineWidth=sel?3:1.8;ctx.stroke();
-if(i===2)drawStickIcon(ox,oy-2,L.bs*0.085,true);else drawCartridge(ox,oy-2,L.bs*0.085,true);
+if(isDyn)drawStickIcon(ox,oy-2,L.bs*0.085,true);else drawCartridge(ox,oy-2,L.bs*0.085,true);
 ctx.fillStyle=sel?'#fff4dc':'rgba(240,228,200,0.75)';
-ctx.font='700 '+Math.round(L.bs*0.30)+'px Georgia,serif';ctx.textAlign='center';
-ctx.fillText(i===2?('DYN x'+player.fireCharges):(i===0?'RIFLE':'BUCK'),ox,oy+L.bs*0.72);
+ctx.font='700 '+Math.round(L.bs*0.26)+'px Georgia,serif';ctx.textAlign='center';
+ctx.fillText(isDyn?('DYN x'+player.fireCharges):gunWheelShort(c.gid),ox,oy+L.bs*0.66);
 ctx.textAlign='left';ctx.restore();}}
 for(const b of L.btns){
 const rr=b.id==='pause'?L.bs*0.85:L.bs;
@@ -4467,7 +4464,7 @@ ctx.font='700 '+Math.round(rr*0.42)+'px Georgia,serif';
 ctx.textAlign='center';ctx.textBaseline='middle';
 ctx.fillText(b.id==='load'?'LOAD':b.label,b.x,b.y+1);
 if(b.id==='load'){ctx.font='700 '+Math.round(rr*0.28)+'px Georgia,serif';
-ctx.fillText(input.ammo===0?'RIFLE':(input.ammo===1?'BUCK':'DYN '+player.fireCharges),b.x,b.y+rr*0.62);}
+ctx.fillText(input.ammo===2?('DYN '+player.fireCharges):gunWheelShort(Save.gun),b.x,b.y+rr*0.62);}
 ctx.textAlign='left';ctx.textBaseline='alphabetic';
 ctx.restore();}}
 function enableTouchMode(){useTouchUI(true);}
@@ -4535,10 +4532,11 @@ const dx=e.clientX-loadRadial.x,dy=e.clientY-loadRadial.y,d=Math.hypot(dx,dy);
 if(d>L.bs*0.85){loadRadial.moved=true;
 const a=Math.atan2(dy,dx);
 let best=-1,bd=9;
-for(let i=0;i<3;i++){const ta=-Math.PI/2+(i-1)*0.72;
+const wopts=weaponChoices();
+for(let ci=0;ci<wopts.length;ci++){const ta=-Math.PI/2+(wopts.length===1?0:(ci-(wopts.length-1)/2)*0.72);
 let diff=Math.abs(((a-ta+Math.PI*3)%(Math.PI*2))-Math.PI);
-if(diff<bd){bd=diff;best=i;}}
-loadRadial.choice=(bd<0.62&&ammoUsable(best))?best:-1;}
+if(diff<bd){bd=diff;best=ci;}}
+loadRadial.choice=(bd<0.62&&weaponChoiceUsable(best))?best:-1;}
 else loadRadial.choice=-1;
 return;}
 else if(e.pointerId===touchState.aim.id){
@@ -5093,7 +5091,7 @@ sec('Riding','<b>WASD</b> or the arrows ride — forward, back, and turning (any
 sec('On a Controller','Left stick rides — by default the horse goes the way you point it (Settings can switch to tank steering). Right stick aims and a ring shows where. <b>RT</b> or <b>A</b> fires: hold to settle. <b>LT</b> or <b>B</b> takes cover, <b>LB</b> fans the hammer, <b>RB</b> or the D-pad picks your load, <b>X</b> or <b>L3</b> spurs, <b>Y</b> shoots over your shoulder, <b>START</b> pauses. Every menu works with the D-pad, <b>A</b> and <b>B</b>.')+
 sec('Shooting','Your aim is separate from where the horse is pointed. <b>Hold &amp; Release</b> settles your sights — the longer you hold, the harder and truer the shot, but you lose shots waiting. <b>Tap to Fire</b> shoots the moment you press and keeps firing while held: faster, wilder, weaker. Which is better depends on the gun, and you can switch in Settings. <b>Aim Lock</b> under Settings → Controls can snap the sights to a rider near your aim; turn it off for precise manual aim.')+
 sec('The Gun Rack','The <b>Revolver</b> fires faster than you can settle it — tap it. The <b>Carbine</b> is an even trade. The <b>Coach Gun</b> is ruinous close up and useless beyond it. The <b>Sharps</b> is slow and reaches forever; always worth the beat. Reach matters more than raw damage: a Sharps still bites where a revolver has nothing left.')+
-sec('Your Load','<b>C</b> cycles it. <b>Rifle rounds</b> punch through two riders. <b>Buckshot</b> scatters a cluster and slows them. <b>Dynamite</b> is thrown, arcs, sets fires — and it is the only real tool against buildings. You carry a limited number of sticks.')+
+sec('Your Load','<b>C</b> swaps between the gun’s round and Dynamite. Each gun has its own round — Carbine: Rifle Round, Revolver: Revolver Round, Coach Gun: Buckshot, Sharps: Buffalo Round. <b>Dynamite</b> is thrown, arcs, sets fires — and it is the only real tool against buildings. You carry a limited number of sticks.')+
 sec('Cover &amp; Fan Fire','<b>F</b> or right-click takes cover behind your horse: much less damage taken, much less speed. <b>G</b> fans the hammer for a spread of close shots. Both are on cooldowns that shorten as you upgrade.')+
 sec('The Posse','Riders you bring hold a ring around whatever matters — you, the wagon, or the station — and take on anything that threatens it. They climb back on about twelve seconds after falling, but only while your camp still stands. A bigger posse means a bigger gang rides out to meet you. Matching trades gives a company bonus; one of every core trade gives another.')+
 sec('The Work','Most levels are a <b>raid</b>: break every rider and burn their camp. Sprinkled through are four others — a <b>wagon run</b> down a generated road, a <b>bounty</b> at night where you can sneak, <b>holding a station</b> through five waves, and <b>burning out</b> three camps at once. Each is explained before you ride it.')+
@@ -5156,7 +5154,7 @@ if(settingsTab==='audio')cards=audioCard;
 else if(settingsTab==='display')cards=display;
 else if(settingsTab==='controls'){cards=controls+feedback;gridClass=' two';}
 else cards=touchCard;
-const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable in Controls) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · Z/X/V switch gun · TAB cycle gun · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
+const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable in Controls) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · Tab cycles weapons · C swaps gun↔Dynamite · Z/X/V belt guns · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
 showScreen('<div class="overline">Settings</div><h1>SOUND &amp; <span>SADDLE</span></h1><div class="rule">'+icn('gear')+'</div>'+
 '<div class="settings-intro">Changes are saved as you make them. Use the tabs to switch groups.</div>'+tabbar+
 '<div class="settings-grid'+gridClass+'">'+cards+'</div>'+help+
@@ -5251,7 +5249,7 @@ isBracing=false;braceTimer=0;braceCooldown=0;volleyCooldown=0;
 boosts={speed:0,damage:0,shield:0};tempEscort=null;tempEscortTimer=0;
 expiredGold=0;salvageGold=0;allyRespawnTimer=0;shrineTimer=600;missingSlots=[];saveClock=0;
 clearTouchInput();
-input.ammo=0;smartHold=-1;lastSpecial=1;
+input.ammo=gunPrimaryType(Save.gun);smartHold=-1;lastSpecial=2;
 padFiring=false;padAimDir=null;padLT=false;padFireLatch=false;
 if(lastDevice==='kbm')kbAxes();
 homeCampLost=false;
@@ -7647,27 +7645,34 @@ ctx.fillText(bl[1]+' '+Math.ceil(boosts[bl[0]]/60)+'s',bx+6,by2+Math.round(12*S)
 bx+=bw2+Math.round(5*S);}}
 const boostRow=bx>px0?Math.round(23*S):0;
 
-/* ---------- THE GUN BOARD ---------- */
+/* ---------- THE GUN BOARD — 3 belt guns + fixed 4th weapon: Dynamite ---------- */
 /* on touch it tucks under the rider plaque; on desktop it sits bottom-left,
    clear of the play area either way */
-const gw=Math.round(196*S),gh=Math.round((tm?40:56)*S);
+const gw=Math.round((tm?196:214)*S),gh=Math.round((tm?40:64)*S);
 const gx=14+SAFE.l,gy=tm?(py0+ph+boostRow+Math.round(6*S)):(H-gh-14);
-gunBoardRect={x:gx,y:gy,w:gw,h:gh,slotX:gx+Math.round(10*S),slotW:Math.round(62*S),slotY:gy+Math.round(38*S),slotH:Math.round((gh-38*S))};
+gunBoardRect={x:gx,y:gy,w:gw,h:gh,slotX:gx+Math.round(10*S),slotW:Math.round(46*S),slotY:gy+Math.round((tm?38:44)*S),slotH:Math.round(gh-(tm?38:44)*S)};
 hudPanel(gx,gy,gw,gh);
+const curWeaponName=input.ammo===2?('Dynamite ×'+player.fireCharges):curGun().nm;
 ctx.fillStyle='#f2e2bd';ctx.font='700 '+Math.round(11*S)+'px Georgia,serif';
-ctx.fillText(curGun().nm+(tm?' ⇄':''),gx+11,gy+Math.round(15*S));
+ctx.fillText(curWeaponName+(tm?' ⇄':''),gx+11,gy+Math.round(15*S));
 const rl=clamp(1-player.cooldown/Math.max(1,playerCooldown()),0,1);
 hudBar(gx+11,gy+Math.round(20*S),Math.round(96*S),Math.round(5*S),rl,rl>=1?'#8fc27a':'#c8901f',false);
-const ax0=gx+Math.round(120*S),ay0=gy+Math.round(24*S),asp=Math.round(19*S);
-drawCartridge(ax0,ay0,S*1.05,input.ammo===0);
-drawCartridge(ax0+asp,ay0,S*1.05,input.ammo===1);
-drawStickIcon(ax0+asp*2,ay0,S*1.05,input.ammo===2);
-ctx.fillStyle='rgba(232,214,178,0.75)';ctx.font='700 '+Math.round(9*S)+'px Georgia,serif';
-ctx.fillText('x'+player.fireCharges,ax0+asp*2+Math.round(7*S),ay0+Math.round(6*S));
-if(!tm){
- ctx.strokeStyle='rgba(232,182,68,0.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx+11,gy+Math.round(37*S));ctx.lineTo(gx+gw-11,gy+Math.round(37*S));ctx.stroke();
+ctx.font='700 '+Math.round(8*S)+'px Georgia,serif';ctx.fillStyle='rgba(232,214,178,0.65)';
+ctx.fillText(input.ammo===2?'FIXED 4TH WEAPON':('AMMO · '+gunAmmoName(Save.gun).toUpperCase()),gx+11,gy+Math.round((tm?36:37)*S));
+if(tm){
+ // touch: LOAD button cycles weapons; hold-drag opens the 4-weapon wheel
+}else{
+ if(input.ammo===2)drawStickIcon(gx+Math.round(181*S),gy+Math.round(26*S),S*1.05,true);else drawCartridge(gx+Math.round(181*S),gy+Math.round(26*S),S*1.05,true);
+ ctx.strokeStyle='rgba(232,182,68,0.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx+11,gy+Math.round(42*S));ctx.lineTo(gx+gw-11,gy+Math.round(42*S));ctx.stroke();
  const hb=Array.isArray(Save.carried)?Save.carried:[];
- for(let bi=0;bi<3;bi++){const bg=hb[bi],on=bg&&bg===Save.gun;ctx.font='700 '+Math.round(8*S)+'px Georgia,serif';ctx.fillStyle=on?'#f2c76f':(bg?'rgba(232,214,178,0.58)':'rgba(232,214,178,0.24)');ctx.fillText(bg?(['Z','X','V'][bi]+' '+gunShort(bg)):(['Z','X','V'][bi]+' —'),gx+Math.round((10+bi*62)*S),gy+Math.round(51*S));}
+ ctx.font='700 '+Math.round(8*S)+'px Georgia,serif';
+ for(let bi=0;bi<4;bi++){
+  let label,on,empty=false;
+  if(bi<3){const bg=hb[bi];empty=!bg;on=!!bg&&input.ammo!==2&&bg===Save.gun;label=bg?((bi+1)+' '+(bg==='revolver'?'REV':gunShort(bg))):((bi+1)+' —');}
+  else{on=input.ammo===2;label='4 DYN×'+player.fireCharges;}
+  ctx.fillStyle=on?'#f2c76f':(empty?'rgba(232,214,178,0.24)':'rgba(232,214,178,0.58)');
+  ctx.fillText(label,gx+Math.round((10+bi*46)*S),gy+Math.round(57*S));
+ }
 }
 
 /* ---------- THE POSSE ---------- */
@@ -7677,7 +7682,7 @@ const total=allies.length*(iw+gap)-gap;
 const rx=Math.max(6,W-14-total);
 let ry=tm?(20+Math.round(148*S)):(H-ih-14);
 if(!tm){/* keep clear of the gun board on narrow screens */
-const gwid=Math.round(196*S),ghgt=Math.round(56*S);
+const gwid=Math.round(214*S),ghgt=Math.round(64*S);
 if(rx<14+gwid+8)ry=H-ghgt-14-ih-8;}
 else{/* and clear of the pause button wherever it had to move to */
 const L2=touchLayout(),pb=L2.btns.find(z=>z.id==='pause');
@@ -7969,9 +7974,24 @@ let gunBoardRect=null;
 function gunHudClick(x,y){
  if(!gunBoardRect||gameState!==STATE.PLAYING)return false;
  const r=gunBoardRect;if(x<r.x||x>r.x+r.w||y<r.y||y>r.y+r.h)return false;
- if(!touchMode&&y>=r.slotY){const idx=Math.floor((x-r.slotX)/r.slotW);if(idx>=0&&idx<3){const belt=Array.isArray(Save.carried)?Save.carried:[];if(belt[idx])selectCarriedGun(idx);else cycleCarriedGun();}else cycleCarriedGun();return true;}
- cycleCarriedGun();return true;
+ if(!touchMode&&y>=r.slotY){const idx=Math.floor((x-r.slotX)/r.slotW);if(idx>=0&&idx<3){const belt=Array.isArray(Save.carried)?Save.carried:[];if(belt[idx])selectCarriedGun(idx);}else if(idx===3){selectDynamite();}return true;}
+ cycleWeapon();return true;
 }
+/* ===================== PER-GUN AMMO TYPES ===================== */
+/* Each gun draws its own native round; Dynamite is the shared special every gun can load. */
+const GUN_AMMO={
+ carbine:{type:0,nm:'Rifle Round',short:'RIFLE'},
+ revolver:{type:0,nm:'Revolver Round',short:'REVOLVER'},
+ coach:{type:1,nm:'Buckshot',short:'BUCK'},
+ sharps:{type:0,nm:'Buffalo Round',short:'BUFFALO'}
+};
+function gunAmmoInfo(gid){return GUN_AMMO[gid||Save.gun]||GUN_AMMO.carbine;}
+function gunPrimaryType(gid){return gunAmmoInfo(gid).type;}
+function gunAmmoName(gid){return gunAmmoInfo(gid).nm;}
+function gunAmmoShort(gid){return gunAmmoInfo(gid).short;}
+function ammoNameFor(i){return i===2?'Dynamite':gunAmmoName(Save.gun);}
+function ammoShortFor(i){return i===2?'DYN':gunAmmoShort(Save.gun);}
+function cycleAmmo(){const p=gunPrimaryType(Save.gun);setAmmo(input.ammo===p?2:p);}
 /* ===================== 3-GUN GUN BELT (carry up to 3; switch in a fight) ===================== */
 function gunOwned(gid){return !!(GUNS[gid]&&(GUNS[gid].cost===0||Save.owned['gun_'+gid]));}
 function gunShort(gid){return ({carbine:'CARBINE',revolver:'REVOLVER',coach:'COACH',sharps:'SHARPS'})[gid]||String(gid||'').toUpperCase();}
@@ -7987,24 +8007,36 @@ function recalcPlayerGun(){
 function swapPlayer3DGun(){
  try{if(player&&window.__outlawSwapGun)window.__outlawSwapGun(player);}catch(e){}
 }
-function gunBeltState(){return {gun:Save.gun,carried:Save.carried,rect:gunBoardRect,g3d:window.__outlawGun3D?window.__outlawGun3D():null};}
+function gunBeltState(){return {gun:Save.gun,carried:Save.carried,ammo:input.ammo,weapons:weaponChoices(),wi:currentWeaponIndex(),rect:gunBoardRect,g3d:window.__outlawGun3D?window.__outlawGun3D():null};}
+function gunWheelShort(gid){return ({carbine:'CARB',revolver:'REV',coach:'COACH',sharps:'SHARPS'})[gid]||gunShort(gid);}
 function selectCarriedGun(v){
  const belt=Array.isArray(Save.carried)?Save.carried:[];
  const gid=(typeof v==='number')?belt[v]:v;
  if(!gid||!GUNS[gid]||!belt.includes(gid))return false;
- if(Save.gun===gid){if(gameState===STATE.SHOP)showShop(true);return true;}
- Save.gun=gid;Save.save();recalcPlayerGun();
- if(gameState===STATE.PLAYING)toast(GUNS[gid].nm+' in hand');
- else if(gameState===STATE.SHOP){toast(GUNS[gid].nm+' in hand');showShop(true);}
- else if(gameState===STATE.PAUSED){toast(GUNS[gid].nm+' in hand');showPause();}
+ const same=Save.gun===gid&&(gameState!==STATE.PLAYING||input.ammo!==2);
+ if(!same){
+  if(Save.gun!==gid){Save.gun=gid;Save.save();recalcPlayerGun();}
+  if(gameState===STATE.PLAYING){input.ammo=gunPrimaryType(gid);smartHold=-1;lastSpecial=2;}
+ }
+ if(gameState===STATE.PLAYING){if(!same)toast(GUNS[gid].nm+' · '+gunAmmoName(gid)+' in hand');}
+ else if(gameState===STATE.SHOP){if(!same)toast(GUNS[gid].nm+' · '+gunAmmoName(gid)+' in hand');showShop(true);}
+ else if(gameState===STATE.PAUSED&&!same){toast(GUNS[gid].nm+' · '+gunAmmoName(gid)+' in hand');showPause();}
  return true;
 }
-function cycleCarriedGun(){
- const belt=Array.isArray(Save.carried)?Save.carried:[];
- if(belt.length<2){toast('Only one gun on your belt — carry up to 3 from the Trading Post');return;}
- const i=belt.indexOf(Save.gun);
- selectCarriedGun((i+1)%belt.length);
+function weaponChoices(){const out=[];const belt=Array.isArray(Save.carried)?Save.carried:[];for(const gid of belt){if(GUNS[gid])out.push({kind:'gun',gid});}out.push({kind:'dyn'});return out;}
+function weaponChoiceUsable(ci){const c=weaponChoices()[ci];if(!c)return false;if(c.kind==='dyn')return !!(player&&player.fireCharges>0);return true;}
+function currentWeaponIndex(){const opts=weaponChoices();if(input.ammo===2)return opts.length-1;const belt=Array.isArray(Save.carried)?Save.carried:[];const i=belt.indexOf(Save.gun);return i<0?0:i;}
+function selectDynamite(){
+ if(gameState===STATE.PLAYING&&(!player||player.fireCharges<=0)){toast('No dynamite sticks — pack a Crate of Dynamite or buy one in town');return false;}
+ if(input.ammo===2)return true;
+ input.ammo=2;smartHold=-1;lastSpecial=2;
+ if(gameState===STATE.PLAYING)toast('Dynamite ×'+player.fireCharges+' in hand — 4th weapon');
+ return true;
 }
+function toggleDynamite(){if(input.ammo===2)return selectCarriedGun(Save.gun);return selectDynamite();}
+function applyWeaponChoice(ci){const opts=weaponChoices(),c=opts[ci];if(!c)return false;if(c.kind==='dyn')return selectDynamite();return selectCarriedGun(c.gid);}
+function cycleWeapon(){const opts=weaponChoices();if(opts.length<2)return;applyWeaponChoice((currentWeaponIndex()+1)%opts.length);}
+function cycleCarriedGun(){cycleWeapon();}
 function carryGun(gid){
  if(!gunOwned(gid))return false;
  if(!Array.isArray(Save.carried))Save.carried=Save.gun?[Save.gun]:['carbine'];
@@ -8162,7 +8194,7 @@ showShop=function(keepScroll){
   else if(car)btn='<button type="button" class="ux-buy sm" onclick="dropGun(\''+gid+'\')" title="Drop from gun belt">DROP</button>';
   else if(beltArr.length<3)btn='<button type="button" class="ux-buy sm" onclick="carryGun(\''+gid+'\')" title="Add to gun belt">CARRY</button>';
   else btn='<button type="button" class="ux-buy sm" disabled title="3-gun belt is full — drop one">FULL</button>';
-  guns+='<div class="ux-item'+(eq?' inhand':'')+'" title="'+G.ds+'"><div class="ux-ii"><b>'+icn(G.ic)+' '+G.nm+'</b><span>'+(eq?'● IN HAND · ':car?'● ON BELT · ':'')+'DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s</span></div>'+btn+'</div>';}
+  guns+='<div class="ux-item'+(eq?' inhand':'')+'" title="'+G.ds+' · Loads '+gunAmmoName(gid)+' + Dynamite"><div class="ux-ii"><b>'+icn(G.ic)+' '+G.nm+'</b><span>'+(eq?'● IN HAND · ':car?'● ON BELT · ':'')+'DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s · '+gunAmmoName(gid)+'</span></div>'+btn+'</div>';}
  let upgrades='';for(const def of UPG_DEF){const lv=Save.upgLv(def.id),cost=Save.upgCost(def),mx=def.max&&lv>=def.max;
   const btn=mx?'<button type="button" class="ux-buy" disabled>MAX</button>':'<button type="button" class="ux-buy" onclick="buyUpg(\''+def.id+'\')" '+((Save.gold<cost)?'disabled':'')+'>'+icn('coin')+' '+cost+'</button>';
   upgrades+='<div class="ux-item" title="'+def.ds+'"><div class="ux-ii"><b>'+icn(def.ic)+' '+def.nm+'</b><span>Lv '+lv+(def.max?'/'+def.max:'')+' · '+def.ds+'</span></div>'+btn+'</div>';}
@@ -8176,7 +8208,7 @@ showShop=function(keepScroll){
   '<div class="ux-title-row"><div><div class="ux-kicker">MAIN STREET · EVERYTHING UNDER ONE ROOF</div><div class="ux-h1">THE TRADING <em>POST</em></div></div><div class="ux-note" style="max-width:300px;text-align:right">Gunsmith, outfitter, saddlebags and posse<br>all on one board — buy in place, no tabs.</div></div>'+
   '<div class="ux-main ux-shop">'+
    '<div class="ux-col"><div class="ux-card ux-outfit"><div class="ux-card-head"><span class="ux-kicker">'+icn('hat')+' RIDER &amp; OUTFITTER</span><span class="ux-note">tap a swatch to preview</span></div>'+outfitPreviewHTML()+'<div class="outfit-cats">'+outfitCatsHTML()+'</div></div></div>'+
-   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">3-gun belt · click a slot to equip</span></div><div class="ux-belt">'+belt+'</div><div class="ux-grid ux-g2">'+guns+'</div><div class="ux-note" style="margin-top:4px">In a fight: <b>Z/X/V</b> pick a belt slot · <b>Tab</b> cycles · <b>C</b> or <b>1-2-3</b> change the round.</div></div>'+
+   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">3-gun belt · click a slot to equip</span></div><div class="ux-belt">'+belt+'</div><div class="ux-beltfixed">'+icn('dynamite')+' <b>Fixed 4th weapon: Dynamite</b><span>— always available, not counted in the 3-gun limit; sticks are limited.</span></div><div class="ux-grid ux-g2">'+guns+'</div><div class="ux-note" style="margin-top:4px">In a fight: <b>1–3</b> belt guns · <b>4</b> Dynamite (fixed) · <b>Tab</b> cycles all 4 · <b>C</b> swaps gun↔Dynamite · <b>Z/X/V</b> also pick belt guns.</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('wrench')+' GUNSMITH</span><span class="ux-note">permanent upgrades</span></div><div class="ux-grid ux-g2">'+upgrades+'</div></div></div>'+
    '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('bottle')+' SADDLEBAGS</span><span class="ux-note">pack at the muster</span></div><div class="ux-grid">'+supplies+'</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('group')+' POSSE</span><span class="ux-note">size &amp; training</span></div><div class="ux-grid">'+slotRow+'</div><div class="ux-grid ux-g2">'+training+'</div></div></div>'+
@@ -8216,7 +8248,7 @@ showSettings=function(keepScroll){
   '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="settingsReturnTo=\'settings\';showAlmanac()"><b>'+icn('book')+' DEEDS &amp; GUIDE</b></button>'+
   '<button type="button" class="ux-btn" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT</b></button>'+
   '<button type="button" class="ux-btn" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT</b></button></div>'+
-  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click settle/fire · F Cover · G Fan Fire · Z/X/V switch gun · TAB cycle gun · C or 1-2-3 load · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB/D-pad load, START pause.</div></div>';
+  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click settle/fire · F Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · TAB cycles weapons · C swaps gun↔Dynamite · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB/D-pad load, START pause.</div></div>';
  let touchCard='';
  if(touch){touchCard='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('sliders')+' TOUCH</span></div>'+
   uxSetBtn('Smart Load','Automatically arm dynamite when you line up on a camp.','setSmartLoad('+(touchCfg().smart?'false':'true')+')','SMART LOAD: '+(touchCfg().smart?'ON':'OFF'))+
@@ -8240,7 +8272,7 @@ function showAlmanac(){
  const guide=[
   ['Riding','<em>WASD / arrows</em> ride; hold <em>SHIFT</em> to spur (or tap-to-toggle). Hills change speed and shot strength. Stamina burns when sprinting — and gives you away at night.'],
   ['Shooting','Aim is separate from steering. <em>Hold &amp; release</em> to settle a truer shot; tap-fire is faster and wilder. <em>Aim Lock</em> snaps to a nearby rider. Watch your reload and reach.'],
-  ['Loads &amp; Guns','<em>C</em> or <em>1-2-3</em> picks Rifle Round, Buckshot or Dynamite. <em>Z / X / V</em> or <em>Tab</em> switches between the three guns on your belt (or click a HUD slot); the gun board shows the belt. Buy up to 3 guns in the Trading Post, then CARRY / DROP them there. Dynamite burns camps and buildings; every new battle starts on the gun in hand.'],
+  ['Loads &amp; Guns','Each gun fires its own fixed round: <em>Carbine → Rifle Round</em> · <em>Revolver → Revolver Round</em> · <em>Coach Gun → Buckshot</em> · <em>Sharps → Buffalo Round</em>. <em>Dynamite is the fixed 4th weapon</em> — always available, not counted in the 3-gun belt. Switch weapons with <em>1–4</em> (1–3 belt guns, 4 = Dynamite), <em>Tab</em> cycles all four, <em>C</em> swaps gun ↔ Dynamite, or click the HUD weapons row; <em>Z / X / V</em> also pick belt guns. Dynamite sticks are limited and burn camps and buildings.'],
   ['Posse &amp; Saddlebags','Train posse classes at the Trading Post. Same class = Company bonus; mixed = Mixed Outfit. Pack Saddlebags before a job — dynamite, tonic, scout report and a hired gun last one ride.'],
   ['Wagon Run &amp; Jobs','Wagon Run: keep the wagon rolling — only a Sawbones can patch its hull. Bounty Hunt: three camps at night, silence first. Hold the Homestead: eight waves. Range War: endless survival; the medicine wagon heals.'],
   ['Frontier &amp; Controls','<em>F</em> Cover · <em>G</em> Fan Fire · <em>Q</em> over-shoulder · wheel/−= zoom · <em>ESC</em> pause. Controller: sticks ride/aim, RT/A fires, LT/B covers, LB Fan Fire, RB/D-pad load, START pauses. Menus: D-pad, A, B.']

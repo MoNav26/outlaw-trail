@@ -21,19 +21,24 @@ A single-file mounted Western gunfighting browser game built with embedded Three
 - **Camp simplified**: Continue/Trail hero, 4 endless rides, two town tiles (Trading Post · Almanac), topbar Riders + Settings, and a Trail So Far strip. Roster, Levels, Muster and Pause follow the same grid; job/boss/name/delete dialogs inherit the contained frame.
 - **Classic Vector 2D restored** (this pass) and then merged into the single combined 2D view — vector models on the cel landscape. The UI board is the historical phase-1 record: `Previews/UI_UX_Pass/README.md`, `Previews/UI_UX_Pass/ui-pass-board.png`.
 
-### 3-gun gun belt (18 Dec 2026)
-- **Carry up to 3 guns.** `Save.carried` (1–3 owned ids) + active `Save.gun`; old saves migrate to their current gun, fresh saves start `['carbine']`. Starting a battle uses the gun in hand; ammo still resets to Rifle Round.
-- **Trading Post Armory:** three belt slots above the gun rows (click = in hand), **CARRY / DROP** on owned guns, **FULL** once three are carried. Buying a fourth gun stores it as owned until a slot frees. Last gun is protected; dropping the active gun falls back to the first carried.
-- **Switch in a fight:** **Z / X / V** pick belt slots 1–3, **Tab** cycles, or click the HUD gun board (tap it on touch). The gun board now lists the belt (`Z CARBINE · X REVOLVER · V SHARPS`); current gun is gold.
-- **Live stats:** switching recalculates player damage for the new gun, clamps cooldown and swaps the 3D gun mesh (rifle/revolver/coach/longrifle). Verified level-1 damage: Sharps 41.6 · Coach 32 · Carbine 16 · Revolver 9.92. HUD name/reload bar follow.
-- **Help updated:** Settings, Almanac guide and old help text list the new keys; Ammo loads remain **C / 1-2-3**. See `Previews/Build_39_Combined_2D_and_Gunbelt/README.md`.
+### 3-gun belt + per-gun ammo + fixed 4th weapon: Dynamite (18 Dec 2026)
+- **Carry up to 3 guns.** `Save.carried` (1–3 owned ids) + active `Save.gun`; old saves migrate to their current gun, fresh saves start `['carbine']`.
+- **Per-gun ammo types (fixed):** each gun fires its own round and there is no ammo switching — **Carbine → Rifle Round**, **Revolver → Revolver Round**, **Coach Gun → Buckshot**, **Sharps → Buffalo Round**. Switching guns brings that gun's native round; a battle opens on the gun in hand with its native round.
+- **Dynamite is the fixed 4th weapon option:** always available, not a belt slot and not counted in the 3-gun limit; its sticks are limited (upgrade + provision + pickups). Selecting it arms a throw; when the last stick is spent it automatically returns to the gun's round. Switching guns while Dynamite is armed returns to the gun's round.
+- **Switch:** **1–3** = belt guns, **4** = Dynamite (fixed); **Tab** cycles all four options; **C** swaps gun ↔ Dynamite; **Z / X / V** also pick belt guns; or click the HUD weapons row (tap it on touch). Touch LOAD opens a 4-option weapon wheel / tap cycles.
+- **HUD:** gun board shows the current weapon + its `AMMO · <round>` line, and a four-column row — `1 CARBINE · 2 REV · 3 COACH · 4 DYN×N` — with the active option gold. The 3D gun mesh swaps (rifle/revolver/coach/longrifle), damage and cooldown update immediately.
+- **Trading Post Armory:** 3 belt slots above the gun rows (click = in hand), **CARRY / DROP** on owned guns, **FULL** at 3; buying a fourth stores it until a slot frees. A **Fixed 4th weapon: Dynamite** line sits under the belt; each gun row names its native round. Last gun protected; dropping the active gun falls back to the first carried.
+- **Verified:** 1–3 gun picks, 4 Dynamite, Tab all four, C swap, HUD 4th-slot click; last-stick auto-return and no-stick guard; Coach fires Buckshot (type 1), others native (type 0); damage values Sharps 41.6 · Coach 32 · Carbine 16 · Revolver 9.92; 3D mesh swap; touch LOAD cycle 0→1→2 and tap board→3 (Dynamite). Shop fit 1.00 at 1280×800; 0.828 at 1024×640; no scroll. No page errors or warnings in tests. See `Previews/Build_39_Weapon_Options/README.md`.
 
+## Highlights
+- **Per-gun ammo + fixed Dynamite 4th weapon (18 Dec 2026):** every gun has its own fixed round (Rifle / Revolver / Buckshot / Buffalo); Dynamite is the always-available, fixed 4th weapon — not an ammo type and not counted in the 3-gun belt. Switch with 1–3 (guns), 4 (Dynamite), Tab, C (swap), HUD click/tap or touch wheel. `Previews/Build_39_Weapon_Options/weapon-options-board.png`.
+- **Combined 2D + 3-gun belt (18 Dec 2026):** 2D is one view — original vector riders/horses/enemies/wagons/camps/wildlife/shrine/props/pickups, scaled to fit, over the cel landscape (textured grass, road, trees, rocks, bushes, cover). View = **3D / 2D only**. Carry up to **3 guns**. Full notes: `Previews/Build_39_Combined_2D_and_Gunbelt/README.md` (2D/landscape; weapon details now in the newer preview above).
 ## Highlights
 - **Combined 2D + 3-gun belt (18 Dec 2026):** 2D is one view — original vector riders/horses/enemies/wagons/camps/wildlife/shrine/props/pickups, scaled to fit, over the cel landscape (textured grass, road, trees, rocks, bushes, cover). View = **3D / 2D only**. Carry up to **3 guns**; switch with Z/X/V, Tab or the HUD gun board. Full notes: `Previews/Build_39_Combined_2D_and_Gunbelt/README.md`.
 - **Original 3D riders restored (18 Dec 2026):** the 3D view and Trading Post `LIVE PREVIEW` use the original Build 33 3D models — low-poly riders, gaits, hats, guns, wagons and oxen. The camera-locked stacked-cel rider layer (200-frame atlas, region recolour, `Rider Style` setting, `?stacks=0`) and the stacked-cel Outfitter preview were removed; no stacked-rider atlas is shipped.
-- **New/next battle starts on the main gun:** each `startBattle` resets the load to Rifle Round (`input.ammo=0`, special-load memory reset), so a new level or Next Level never inherits Buckshot/Dynamite from the last fight.
+- **New/next battle starts on the gun in hand** (gun belt, 18 Dec): each `startBattle` sets the load to that gun's native round; Dynamite is a separate fixed 4th weapon and never carries over armed.
 - **Textures are world-sticky:** the 2D ground tile is anchored to world coordinates (`screen = z·world + offset`; tile edges at `ox + k·tile`), and the Wagon Run road strip is anchored to world distance along the road — the camera moving no longer slides the ground texture under the player.
-- **Clean file:** 2,066,137 bytes (~2.06 MB), four inline scripts (Three.js r169; 2D art base assets; 2D cel assets; game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips, no stacked-rider atlas.
+- **Clean file:** 2,070,052 bytes (~2.06 MB), four inline scripts (Three.js r169; 2D art base assets; 2D cel assets; game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips, no stacked-rider atlas.
 - **Kept — Build 34 physics:** surface-aware traction, acceleration/braking, boulder collisions and acceleration body lean/pitch.
 - **Kept — Build 37 pixel-art render:** virtual pixel grid, limited palette and depth-edge outlines.
 - **Kept — Build 38/39 UI:** Frontier field-sheet interface, landscape-only menus, full-width landing/roster with no silhouette column, themes, icons, Aim Lock and tabbed Settings.
@@ -53,7 +58,7 @@ Final Build 39 uses the requested Build 33 procedural model set. The 3D view and
 - Models: cel/stack riders, full wagon 90 px, defence rig 123 px, camp wagons 54 px (0.60× full), wild horses 52, wolves 38, foxes 28, shrine 150 px, boulders, trees, bushes, tall-grass cover, all six prop types, gold coins and powerup crates. See `Previews/2D_View_Refinement/final-board.png`.
 - **Main gun default:** every new/next battle resets the ammunition load to Rifle Round; **textures stick to the world** while the camera moves.
 
-**Verified:** 3D campaign + original 3D Outfitter preview; settings without Rider Style; 2D campaign/cel + stack, Wagon Run cel + stack; legacy 2D; no-WebGL boot; main-gun reset across `startBattle` calls; sticky ground/road anchor invariants across camera moves — no page errors or console warnings; all four inline scripts pass `node --check`. Local file: 2,066,137 bytes.
+**Verified:** 3D campaign + original 3D Outfitter preview; settings without Rider Style; 2D campaign/cel + stack, Wagon Run cel + stack; legacy 2D; no-WebGL boot; main-gun reset across `startBattle` calls; sticky ground/road anchor invariants across camera moves — no page errors or console warnings; all four inline scripts pass `node --check`. Local file: 2,070,052 bytes.
 
 ![Original Build 33 3D riders — campaign battle](screenshots/build39-gameplay.jpg)
 
@@ -77,11 +82,15 @@ Final Build 39 uses the requested Build 33 procedural model set. The 3D view and
 
 ![Combined 2D — Wagon Run (vector wagon + ox team on the cel road)](screenshots/build39-2d-combined-wagon-run.jpg)
 
-![Gun belt — three slots in the Trading Post armory](screenshots/build39-gunbelt-trading-post.jpg)
+![Gun belt + fixed 4th Dynamite weapon — Trading Post armory](screenshots/build39-gunbelt-trading-post.jpg)
 
-![Combined 2D HUD — three-gun belt and current gun](screenshots/build39-2d-gunbelt-hud.jpg)
+![2D HUD — per-gun round, three belt guns + fixed 4th Dynamite](screenshots/build39-2d-gunbelt-hud.jpg)
 
 ![View is now 3D or 2D combined](screenshots/build39-view-3d-or-2d.jpg)
+
+![2D HUD — Coach Gun with its native Buckshot](screenshots/build39-2d-coach-hud.jpg)
+
+![3D HUD — Dynamite armed as the fixed 4th weapon](screenshots/build39-3d-dynamite-hud.jpg)
 
 > The Build 36–38 sections below document superseded imported-model builds. Those model payloads were removed from the shipped Build 39; the historical archives are retained for reference.
 
@@ -93,7 +102,7 @@ The flat 2D Canvas view was rebuilt as a cel top-down frontier while the 3D view
 - **Models from Build 33:** cel top-down players/allies/enemies with heading and health bars; full wagon 90 px; defence rig 123 px (wagon + yoke + two real `oxGeo` oxen, 32-slice stack option); camp wagons 54 px (0.60× full, matching `makeCamp3`); wild horses, wolves, foxes, medicine-wagon shrine, boulders, broadleaf/pine, bushes and tall-grass cover; lone-tree/shrub props and redrawn firepit/wheel/bones/ovoo; cel gold coins and powerup crates.
 - **Scale & congruence:** 1 HL = horse+rider top-view length = 58 px @ camZoom 1; every item has a documented px size in the `ART2D` table and is multiplied by `camZoom` (0.82 in battle). Uniform 1.55× vehicle readability factor over raw 3D lengths; oxen keep the rig's model scale; camp wagons 0.60× full; rider heading offset exact; cel and stack use the same boxes. Full table: `Previews/2D_View_Refinement/SCALE_AUDIT.md`.
 - **Switches:** View is 3D or 2D combined (Settings/Pause). `?flat` flags and `outlaw_2d_style` no longer select a style. 3D uses the restored original Build 33 3D models.
-- **Files:** 2D assets are embedded inline; local build 2,066,137 bytes / four inline scripts. `node --check` passes all scripts; campaign, Wagon Run, showcase, legacy 2D, 3D and no-WebGL boot produce no page errors or console warnings.
+- **Files:** 2D assets are embedded inline; local build 2,070,052 bytes / four inline scripts. `node --check` passes all scripts; campaign, Wagon Run, showcase, legacy 2D, 3D and no-WebGL boot produce no page errors or console warnings.
 - **Known limits:** eagle remains a soft shadow silhouette; projectiles/arrows/HUD unchanged; 2D view stacks are static top-down poses (no multi-frame gait); the 2D map's special pickups/powerups use redrawn cel icons, not 3D models. The 3D view's own limits above still apply.
 
 ## Build 38 — Frontier UI Redesign & Model Silhouette Backdrop
