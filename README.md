@@ -1,12 +1,13 @@
-# The Outlaw Trail — Build 38
+# The Outlaw Trail — Build 39
 
-A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback), professionally authored open-source rider and horse models, a high-resolution pixel-art render, and a redesigned frontier interface. The title splash is a clean sunset landscape; the menus after it use the actual mounted models as live 3D silhouettes. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
+A single-file mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback), professionally authored open-source rider and horse models, and a high-resolution pixel-art world. In Build 39 every mounted rider in battle is an animated **sprite-stack** character instead of a 3D rig: the stack is still the real rider and horse, baked into rotatable pixel-art slices with separate gait and aiming layers. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
 **▶ Play in your browser:** https://monav26.github.io/outlaw-trail/
 
-![The Outlaw Trail frontier landing screen](screenshots/build38-frontier.jpg)
+![The Outlaw Trail frontier landing screen](screenshots/build39-frontier.jpg)
 
 ## Highlights
+- **Sprite-Stack Gameplay Riders:** Every live rider is an animated two-part slice stack — a gait stack for horse, saddle and rider legs, and a separate upper-body/gun/hat stack that orbits the spine to aim independently. 8 frames each of Idle, Walk and Gallop, four hat silhouettes, live Outfitter colour palettes, pinto/marking patterns, boss scaling and team colours. See the Build 39 section below.
 - **Frontier Redesign:** A calmer left-docked "field sheet" interface with larger type, generous spacing, fewer borders and one clear primary action per screen. The splash, landing page, riders roster, level select, Trading Post, Settings, Ledger, Trail Guide and muster screen were all reworked.
 - **Live Model Silhouettes:** The menu background (not the title splash) is a transparent WebGL layer rendered live from the imported Quaternius rider and horse rigs — one huge standing armed rider and two distant galloping riders — over a simplified sunset and mesa backdrop. The title splash itself is just the landscape. The old hand-drawn character silhouettes remain only as a no-WebGL fallback on the menus.
 - **High-Res Pixel-Art 3D Frontier with 2D Fallback:** Mounted gunfighting rendered through a virtual pixel-art grid with a limited palette and depth-edge outlines, while keeping the 3D tilt-shift camera, gallop animations, cast shadows, campfire glow, terrain elevation and remembered 3D/2D switch.
@@ -22,6 +23,30 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 - **Day/Night Canvas Theme & Tri-Colour Icons:** Flip the menus between the dark leather house style and a parchment Light Canvas from the sun/moon button on the main page; the 74 hand-drawn SVG icons use a restrained gold, rust and teal palette.
 - **Aim Lock:** An optional general lock (on by default) snaps the sights to a nearby rider and leads a moving target; switch it off in Settings → Controls for precise manual aim.
 - **Actual-Model Outfitter Preview:** The Trading Post preview renders the real pixel-art horse and rider with the current colours and weapon, with an in-game 2D fallback when WebGL is unavailable.
+
+## Build 39 — Sprite-Stack Gameplay Rebuild
+Mounted riders in battle are no longer drawn from the 3D rigs. Each live rider is now an animated **sprite stack** built from the same authored model, drawn on the HUD layer over the pixel-art 3D world.
+
+- **Two-part articulated stack:** The lower stack contains the horse, saddle, blanket and rider legs and carries the gait. The upper stack (torso, arms, gun, head and hat) is pivoted around the rider's spine so it can turn to `aimAngle` while the horse keeps its movement heading. Slouch, wide, bowler and bare-headed upper stacks each exist separately.
+- **Gait and timing:** 8-frame Idle, Walk and Gallop loops are baked from the live horse clips and selected by the same speed thresholds and time scales as `_horseGait`. The horse sprite stays grounded on its lowest hoof, including airborne Gallop frames.
+- **Outfitter colours live on the stacks:** The slices are baked as material-ID strips plus matching normal maps, and the runtime generates a per-look palette from `riderLook()`. Coat, pinto/light markings, cloth armour, blanket, bandana, hat and skin colours come from the current rider look; the Outfitter changes the in-game sprite immediately. Enemy reds, varied coats, boss scaling and commander/boss banners are preserved.
+- **Readable scale and HUD:** The sprites are rendered at 1.5× the original rig scale so the stack detail reads at default zoom; overhead health bars and class badges are raised to match. Soft projected shadows, team glow and low-alpha ghosts for hidden enemies are drawn with the layer. Boss/commander pole flags are drawn behind the unit.
+- **Death and runaway:** Killed riders vanish in the existing dust burst, and the bolting horse is now a riderless 2D Gallop stack that fades out instead of revealing a 3D horse. The old tumbling 3D corpse body is intentionally not drawn.
+- **Deliberately still 3D:** The world, camp, props and weather; the title/landing/menu silhouettes and Outfitter preview; wild horse herds and the shrine horse; torches; and the existing 2D Canvas fallback. The authored 3D rigs remain the source for the baked frames and are the automatic fallback if the sprite layer cannot initialise.
+- **Preserved:** Riding physics, movement, aiming, collision, projectile/combat rules, AI, saves, Outfitter purchase logic, menus, audio, weather, trail events and touch controls are unchanged. Only the rider visuals and the overhead anchor offset were changed.
+- **Sprite-stack runtime:** The slice rasteriser is the MIT-licensed runtime from [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking), inlined into the single HTML. All frames were generated from the game's own licensed rider, horse, hat and saddle models. Full notes are in the parent archive's `Notes\BUILD_39_SPRITE_STACK_GAMEPLAY_AUDIT.md`.
+
+Sprite details are baked with material IDs and normals; the in-game palette draws the current coat, pinto marking, armour, banner and hat colours through the stack renderer's cel lighting.
+
+![Build 39 frontier landing screen](screenshots/build39-frontier.jpg)
+
+![Build 39 sprite-stack riders in a campaign battle](screenshots/build39-gameplay.jpg)
+
+![Build 39 Outfitter colours live on the sprite stacks](screenshots/build39-outfits.jpg)
+
+![Build 39 commander with a pole banner in a level 10 fight](screenshots/build39-commander.jpg)
+
+![Build 39 sprite-stack rider detail](screenshots/build39-sprite-detail.png)
 
 ## Build 38 — Frontier UI Redesign & Model Silhouette Backdrop
 The menus were rebuilt around a single, calmer visual system while keeping every system underneath intact.
@@ -90,10 +115,12 @@ A realism and simplification pass on Build 34's models, with the Build 34 **phys
 
 ## Play Locally
 
-Open [index.html](index.html) in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, the base64-packed rider/horse/hat/saddle models and animation poses, textures, Web Audio synthesis and all game logic live inside that single HTML file (about 3.6 MB). No model files are fetched at runtime. Saves are stored locally in your browser with JSON export/import support.
+Open [index.html](index.html) in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, the base64-packed rider/horse/hat/saddle models and animation poses, the sprite-stack runtime and baked sprite frames, textures, Web Audio synthesis and all game logic live inside that single HTML file (about 5.4 MB). No assets are fetched at runtime apart from the optional Google Fonts. Saves are stored locally in your browser with JSON export/import support.
 
 ## Credits
 - **Three.js r169** — embedded for offline 3D rendering (MIT).
+- **Sprite-stack runtime** — the slice rasteriser and normal-shaded cel renderer are from [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking) (MIT), inlined into Build 39; the licence text is preserved at `../Prototypes/Sprite_Stack/LICENSE-sprite-stacking.txt`.
+- **Build 39 sprite frames** — all lower/upper slice stacks, material-ID maps and normal maps were generated from the game's own rider, horse, hat, saddle and custom hair/gear models below; no external sprite sheets were used.
 - **Typography** — Rye, Bitter and Barlow Condensed, served through Google Fonts under the SIL Open Font License 1.1. Barlow Condensed was added for the Build 38 labels and controls.
 - **Horse Saddle** icon adapted from [Hugeicons](https://hugeicons.com) (MIT).
 - **Rider, horse and animation poses** — [Quaternius](https://quaternius.com) CC0 1.0: *Universal Base Characters*, *Modular Character Outfits — Fantasy (Male Ranger)*, *Universal Animation Library* and *Ultimate Animated Animals*. The supplied composed ranger was distributed in the [SceneView asset release](https://github.com/sceneview/sceneview) and built from those three Quaternius CC0 packs. The horse was obtained from Quaternius' [Poly Pizza page](https://poly.pizza/m/qvTrSG9pZF). We removed the hood and pauldron, baked the riding and aiming pose, simplified the mesh, resized textures and recoloured the outfit; CC0 requires no attribution but we credit it gladly.
