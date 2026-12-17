@@ -1,21 +1,26 @@
 ﻿# The Outlaw Trail — Build 39
 
-A single-file mounted Western gunfighting browser game built with embedded Three.js r169 and a complete 2D Canvas fallback. The final Build 39 keeps the **Build 33 flat-shaded low-poly rider/horse models as the source and silhouette**, and renders live riders and the Outfitter preview as **camera-locked stacked-cel sprites**: crisp cel shading, warm ink contour, rim light, baked contact shadows and **live outfit recolouring** through region masks. The original 3D riders remain available from Settings → Rider Style (`3D`) or `?stacks=0`. The world, camp, wagons, wildlife and 2D fallback are unchanged.
+A single-file mounted Western gunfighting browser game built with embedded Three.js r169 and a complete 2D Canvas fallback. The final Build 39 keeps the **Build 33 flat-shaded low-poly models as the source and silhouette**: the 3D view renders live riders and the Outfitter preview as **camera-locked stacked-cel sprites** (crisp cel shading, warm ink contour, rim light, baked contact shadows, **live outfit recolouring** through region masks), and the **2D view now renders a refined cel-shaded top-down frontier** using the same Build 33 wagons, oxen, riders, wildlife, shrine and props — with the top-down sprite-stack mode kept as an option. The 3D view, its stacked riders and Settings → Rider Style (`STACK` / `3D`, `?stacks=0`) are unchanged.
 
 **▶ Play in your browser:** https://monav26.github.io/outlaw-trail/
 
 ![The Outlaw Trail frontier landing screen](screenshots/build39-frontier.jpg)
+
+### 2D view is now a first-class art mode
+- **Cel top-down 2D (default):** the 2D view draws cel-shaded top-down sprites baked from the Build 33 models — players/allies/enemies, full wagons, the 123 px Wagon Run wagon+oxen rig, camp ring, wild horses, wolves, foxes, trees, boulders, bushes, tall grass, the medicine-wagon shrine, and ink-drawn props/pickups — over a biome-tinted textured grass tile and a new tileable dirt road.
+- **Both:** `?flat=stack` uses top-down slice stacks of the same models and the same boxes (wagon 28, rig 32, riders 32, horse 20, wolf 14, fox 10, shrine 32, trees 24/20, rocks 14/12, bush 10, grass 10); `?flat=old` restores the legacy 2D renderer. Default is cel; sizes are identical in both modes.
+- **Scale & congruence:** 1 HL = horse+rider top-view length = 58 px @ camZoom 1; every 2D item is in the `ART2D` table and ×camZoom (0.82 in battle). Vehicles use a uniform 1.55× readability factor; oxen are the real Build 33 `oxGeo` pair + yoke at the 3D rig's own scale. Full audit: `Previews/2D_View_Refinement/SCALE_AUDIT.md`. 3D view untouched.
 
 ## Highlights
 - **Stacked-Cel Rider Layer:** Live battle riders (player, allies, enemies, bosses/commanders) are baked from the Build 33 procedural rigs as camera-locked cel sprites — **8 headings, idle + 8 gallop frames, 4 hat styles**, separate lower (horse/tack) and upper (rider/gun) stacks, and independent aim by rotating the upper stack around its spine pivot.
 - **Live Outfit Recolour:** Battle sprites use region masks for horse coat, blanket, rider coat/armour, skin, bandana and hat. Changing coats, saddle/bandana, coat or complexion changes the rider in battle (and in the Outfitter preview) via palette luminance mapping, not fixed team recolours. Hats follow each rider's actual `hatStyle`.
 - **Outfitter Stacked-Cel Preview:** The Trading Post `LIVE PREVIEW` is a live on-demand bake from the current Build 33 model — cel palette, ink/rim, 24-band stack composition, 640×448 — with a `STACK`/`3D` toggle and `?preview=3d` override. 2D preview remains the no-WebGL fallback.
 - **Settings → Rider Style:** `RIDERS: STACK` (default) or `RIDERS: 3D`; `?stacks=0` also forces the original Build 33 3D riders. The 3D path is automatic if the stack atlas has not loaded.
-- **Clean file:** 2,256,345 bytes (~2.26 MB), three inline scripts (Three.js r169, 0.92 MB gameplay stack atlas, game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips. The 200-frame atlas consists of 200 colour frames + 200 region masks (200×200 bake cells, cropped).
+- **Clean file:** 2,983,042 bytes (~2.98 MB), five inline scripts (Three.js r169; 0.92 MB gameplay stack atlas; 2D art base assets ~0.48 MB; 2D cel assets ~0.22 MB; game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips. The 200-frame atlas consists of 200 colour frames + 200 region masks (200×200 bake cells, cropped).
 - **Kept — Build 34 physics:** surface-aware traction, acceleration/braking, boulder collisions and acceleration body lean/pitch.
 - **Kept — Build 37 pixel-art render:** virtual pixel grid, limited palette and depth-edge outlines.
 - **Kept — Build 38/39 UI:** Frontier field-sheet interface, landscape-only menus, full-width landing/roster with no silhouette column, themes, icons, Aim Lock and tabbed Settings.
-- **Scope:** Wild herds, the shrine horse, corpse tumble and bolting runaway horses are still the Build 33 3D models. Torches at night are 3D only. Boss/commander banners and the four hat silhouettes are baked into the upper stack.
+- **Scope:** In the 3D view, wild herds, the shrine horse, corpse tumble and bolting runaway horses are still the Build 33 3D models. Torches at night are 3D only. Boss/commander banners and the four hat silhouettes are baked into the upper stack. In the 2D view those animals/shrine now use cel top-down (or stack) art from the same models; the eagle stays a shadow silhouette, projectiles and HUD unchanged.
 
 ## Build 39 — Build 33 model set + stacked-cel gameplay layer
 
@@ -42,7 +47,24 @@ Final Build 39 keeps the requested Build 33 procedural model set and adds the ap
 
 ![Build 39 Outfitter stacked-cel preview](screenshots/build39-outfitter.jpg)
 
+![2D view — cel top-down campaign](screenshots/build39-2d-view.jpg)
+
+![2D view — Wagon Run with cel wagon+oxen rig and new road](screenshots/build39-2d-wagon-run.jpg)
+
+![2D view — staged showcase of wildlife, shrine, pickups and props](screenshots/build39-2d-showcase.jpg)
+
 > The Build 36–38 sections below document superseded imported-model builds. Those model payloads were removed from the shipped Build 39; the historical archives are retained for reference.
+
+## 2D view art pass (Build 39 addendum)
+
+The flat 2D Canvas view was rebuilt as a cel top-down frontier while the 3D view stays exactly as delivered.
+
+- **Terrain:** 512² biome-tinted grass tile (periodic mottling, blade clusters, flowers) tiled in world space; tileable cel dirt road strip for Wagon Run (112 px wide, 28 px wheel-gauge ruts, pebbles, grass verge, anchored under the wagon); stamped camp clearing, ruts/hoofprints, campfire, flag.
+- **Models from Build 33:** cel top-down players/allies/enemies with heading and health bars; full wagon 90 px; defence rig 123 px (wagon + yoke + two real `oxGeo` oxen, 32-slice stack option); camp wagons 54 px (0.60× full, matching `makeCamp3`); wild horses, wolves, foxes, medicine-wagon shrine, boulders, broadleaf/pine, bushes and tall-grass cover; lone-tree/shrub props and redrawn firepit/wheel/bones/ovoo; cel gold coins and powerup crates.
+- **Scale & congruence:** 1 HL = horse+rider top-view length = 58 px @ camZoom 1; every item has a documented px size in the `ART2D` table and is multiplied by `camZoom` (0.82 in battle). Uniform 1.55× vehicle readability factor over raw 3D lengths; oxen keep the rig's model scale; camp wagons 0.60× full; rider heading offset exact; cel and stack use the same boxes. Full table: `Previews/2D_View_Refinement/SCALE_AUDIT.md`.
+- **Switches:** default 2D view = cel top-down; `?flat=stack` = top-down stacks; `?flat=old` = legacy 2D. 3D view and its stacked riders unchanged (verified `flatArtOn()=false`, stacks active).
+- **Files:** 2D assets are embedded inline; local build 2,983,042 bytes / five inline scripts. `node --check` passes all scripts; campaign, Wagon Run, showcase, legacy 2D, 3D and no-WebGL boot produce no page errors or console warnings.
+- **Known limits:** eagle remains a soft shadow silhouette; projectiles/arrows/HUD unchanged; 2D view stacks are static top-down poses (no multi-frame gait); the 2D map's special pickups/powerups use redrawn cel icons, not 3D models. The 3D view's own limits above still apply.
 
 ## Build 38 — Frontier UI Redesign & Model Silhouette Backdrop
 The menus were rebuilt around a single, calmer visual system while keeping every system underneath intact.
