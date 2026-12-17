@@ -53,7 +53,7 @@ Final Build 39 uses the requested Build 33 procedural model set. The 3D view and
 - Models: cel/stack riders, full wagon 90 px, defence rig 123 px, camp wagons 54 px (0.60× full), wild horses 52, wolves 38, foxes 28, shrine 150 px, boulders, trees, bushes, tall-grass cover, all six prop types, gold coins and powerup crates. See `Previews/2D_View_Refinement/final-board.png`.
 - **Main gun default:** every new/next battle resets the ammunition load to Rifle Round; **textures stick to the world** while the camera moves.
 
-**Verified:** 3D campaign + original 3D Outfitter preview; settings without Rider Style; 2D campaign/cel + stack, Wagon Run cel + stack; legacy 2D; no-WebGL boot; main-gun reset across `startBattle` calls; sticky ground/road anchor invariants across camera moves — no page errors or console warnings; all four inline scripts pass `node --check`. Local file: 2,059,668 bytes.
+**Verified:** 3D campaign + original 3D Outfitter preview; settings without Rider Style; 2D campaign/cel + stack, Wagon Run cel + stack; legacy 2D; no-WebGL boot; main-gun reset across `startBattle` calls; sticky ground/road anchor invariants across camera moves — no page errors or console warnings; all four inline scripts pass `node --check`. Local file: 2,066,137 bytes.
 
 ![Original Build 33 3D riders — campaign battle](screenshots/build39-gameplay.jpg)
 
