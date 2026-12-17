@@ -265,6 +265,7 @@ color:rgba(224,199,155,.45);animation:splashSettle 900ms 640ms both;}
 .upg button{min-height:44px;}
 .settings-row input[type=range]{height:30px;}}
 @media (min-width:1700px) and (min-height:950px){.log{zoom:1.28;max-height:calc(94vh / 1.28);}}
+@media (min-width:1700px) and (min-height:950px){#overlay .log.landing{zoom:1;width:100%;max-width:none;max-height:92vh;}}
 
 /* ================= BUILD 29 — UI / UX PASS ================= */
 #overlay .log{overflow-x:hidden;}
@@ -703,7 +704,7 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
   background:var(--panel-grad);border:1px solid var(--line);box-shadow:var(--panel-shadow);
   animation:none;backdrop-filter:blur(9px);
 }
-#overlay .log.landing{width:min(820px,calc(100vw - 2*clamp(18px,5vw,86px)));}
+#overlay .log.landing{width:100%;max-width:none;} /* Build 39 follow-up: landing/roster use the full draw area; menus are landscape-only */
 #overlay .log.splash{width:min(900px,calc(100vw - 2*clamp(18px,5vw,86px)));max-height:none;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;overflow:visible;}
 #overlay .log.win,#overlay .log.lose,#overlay .log.boss{border-color:var(--line-strong);animation:none;}
 #overlay .log::before,#overlay .log::after{display:none;}
@@ -1088,7 +1089,7 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 
 @media (max-width:1100px){
   #overlay .log{width:min(1000px,calc(100vw - 2*clamp(18px,4vw,52px)));}
-  #overlay .log.landing{width:min(820px,calc(100vw - 2*clamp(18px,4vw,52px)));}
+  #overlay .log.landing{width:100%;max-width:none;}
   #overlay .log.splash{width:min(900px,calc(100vw - 2*clamp(18px,4vw,52px)));}
 }
 @media (max-width:900px){
@@ -6056,7 +6057,7 @@ frontierTopbar(topMeta)+
 '<button class="btn tool" onclick="settingsReturnTo=\'menu\';showGuide()"><b>'+icn('map')+' TRAIL GUIDE</b></button>'+
 '<button class="btn tool" onclick="settingsReturnTo=\'menu\';showSettings()"><b>'+icn('gear')+' SETTINGS</b></button>'+
 '<button class="btn tool" onclick="showMain()"><b>'+icn('house')+' RIDERS</b></button>'+
-'</div>',false,'landing');}function nextCampaignLevel(){for(let L=1;L<=TOTAL_LEVELS;L++){if(unlockedFor(L)&&!starsFor(L))return L;}return TOTAL_LEVELS;}
+'</div>',false,'landing town-landing');}function nextCampaignLevel(){for(let L=1;L<=TOTAL_LEVELS;L++){if(unlockedFor(L)&&!starsFor(L))return L;}return TOTAL_LEVELS;}
 function openLevels(){if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;const nl=nextCampaignLevel();lvlExpand=Math.min(9,biomeOf(nl));lvlChunk=Math.floor(((nl-1)%LEVELS_PER_BIOME)/10);showLevels();}
 function setLvlBiome(i){lvlExpand=i;const nl=nextCampaignLevel();lvlChunk=biomeOf(nl)===i?Math.floor(((nl-1)%LEVELS_PER_BIOME)/10):0;showLevels(true);}
 function setLvlChunk(c){lvlChunk=clamp(c,0,4);showLevels(true);}
@@ -6283,7 +6284,7 @@ if(pend)h+=outfitApplyHTML(true);}return h;}
 function outfitPreviewHTML(){let pills='';for(const cat of OUTFIT_CATS){const shown=cosFind(cat.key,cosShownId(cat.key)),pend=cosPreview&&cosPreview.kind===cat.key;
 pills+='<span class="outfit-pill'+(pend?' pending':'')+'"><i style="background:'+cosShownColor(cat.key)+'"></i><b>'+cat.short+'</b><span>'+(shown?shown.nm:'')+'</span></span>';}
 return '<div class="outfit-card"><div class="outfit-kicker">'+icn('eye')+' LIVE PREVIEW</div><h3>YOUR RIDER</h3>'+
-'<div class="outfit-stage"><img id="outfitPreviewImg" class="outfit-canvas" alt="In-game horse and rider preview with the selected horse coat, saddle, rider coat and complexion colours" draggable="false"></div>'+
+'<div class="outfit-stage"><img id="outfitPreviewImg" class="outfit-canvas" alt="Sprite-stack horse and rider preview with the selected horse coat, saddle, rider coat and complexion colours" draggable="false"></div>'+
 '<div class="outfit-pills">'+pills+'</div>'+outfitApplyHTML(false)+'</div>';}
 function outfitLayoutHTML(){return '<div class="outfit-layout"><div class="outfit-preview">'+outfitPreviewHTML()+'</div><div class="outfit-cats">'+outfitCatsHTML()+'</div></div>';}
 
@@ -6313,7 +6314,7 @@ function drawOutfitPreview(){
 const img=document.getElementById('outfitPreviewImg');if(!img)return;
 const spec={coat:cosShownColor('coat'),banner:cosShownColor('banner'),armor:cosShownColor('armor'),skin:cosShownColor('skin')};
 let url=null;
-if(window.__G3&&window.__G3.ok){try{url=window.__G3.outfitPreview(spec);}catch(e){}}
+if(window.OutlawSpriteLayer&&window.OutlawSpriteLayer.preview){try{url=window.OutlawSpriteLayer.preview(spec);}catch(e){}}
 if(!url){try{url=outfitPreview2D(spec);}catch(e){}}
 if(url)img.src=url;
 }
@@ -8200,8 +8201,20 @@ function _makeHorse3New(coat){
   scene.add(root);
   return {root,tilt,horse:hs,horseAnim:hanim,horseMats:hmats,legs:[],knees:[],body:hs,kind:'horse',isNew:true,meshes:[hs],L};
 }
-function makeRider3(r){return MODELS.ready?_makeRider3New(r):makeRider3Procedural(r);}
-function makeHorse3(coat){return MODELS.ready?_makeHorse3New(coat):makeHorse3Procedural(coat);}
+function makeRider3(r){
+  const layerOn=!!(window.OutlawSpriteLayer&&window.OutlawSpriteLayer.enabled);
+  if(MODELS.ready&&layerOn)return _makeRider3New(r); /* authored rig kept only as hidden pose data while the sprite layer is active */
+  const m=makeRider3Procedural(r);
+  if(layerOn&&m&&m.root)m.root.visible=false;
+  return m; /* no authored rider model is ever shown as fallback */
+}
+function makeHorse3(coat){
+  const layerOn=!!(window.OutlawSpriteLayer&&window.OutlawSpriteLayer.enabled);
+  if(MODELS.ready&&layerOn){const hm=_makeHorse3New(coat); if(hm&&hm.root)hm.root.visible=false; return hm;} /* hidden; the layer draws the horse/shrine sprites */
+  const hm=makeHorse3Procedural(coat);
+  if(layerOn&&hm&&hm.root)hm.root.visible=false;
+  return hm; /* no authored horse model is ever shown as fallback */
+}
 function outfitPreviewModelNew(L){const m=_buildMounted(L,{includeTorch:false});return m.root;}
 function outfitPreviewModel(L){return MODELS.ready?outfitPreviewModelNew(L):outfitPreviewModelProcedural(L);}
 
@@ -9691,17 +9704,17 @@ ctx.fillStyle=vignetteGrad;ctx.fillRect(0,0,W,H);}function draw(ts){
  if(v3){G3.show(true);ctx.clearRect(0,0,W,H);G3.frame(time);if(window.OutlawSpriteLayer)window.OutlawSpriteLayer.draw(ctx,time);G3.overlay(ctx,time);}
  else{if(G3.ok)G3.show(false);drawWorld();drawEntities(time);drawEvents2D();}
  if(!inFight)drawHUD(time);}
- else{const splash=gameState===STATE.MAIN&&!!overlay.querySelector('.log.splash');
+ else{
  if(G3.ok)G3.show(false);
- if(G3.ok&&G3.menuShow){if(splash)G3.menuShow(false);else{G3.menuShow(true);G3.menuFrame(time);}}
- drawMenuAmbient(ts,splash);}
+ if(G3.ok&&G3.menuShow)G3.menuShow(false);
+ drawMenuAmbient(ts,true);}
 if(gameState===STATE.TOUCHLAYOUT)drawLayoutEditor();}
 function loop(ts){requestAnimationFrame(loop);pollGamepad();const raw=Math.min(32,ts-lastTime);lastTime=ts;feelTick(raw);perfTick(raw);const dt=raw/16*timeScale;if(!wantsLandscape())update(dt);draw(ts);}
 
 /* ===== BUILD 39 — sprite-stack gameplay riders (ID-palette + normal-shaded) ===== */
 const OutlawSpriteLayer=(()=>{
   const R=window.SpriteRuntime, A=window.OUTLAW_SPRITE_ASSETS;
-  const st={enabled:false, stage:null, gstage:null, scratch:null, sctx:null, gscratch:null, gsctx:null, img:null, gimg:null, W:0,H:0, light:null, last:0, lower:{}, upper:{}, horseOnly:{}, meta:null, draws:0, items:0, looks:new Map(), tinted:new WeakMap()};
+  const st={enabled:false, stage:null, gstage:null, scratch:null, sctx:null, gscratch:null, gsctx:null, img:null, gimg:null, W:0,H:0, light:null, last:0, lower:{}, upper:{}, horseOnly:{}, wild:{}, meta:null, draws:0, items:0, wildCount:0, looks:new Map(), tinted:new WeakMap()};
   const DUR={Idle:3.3333332538604736,Walk:1.1666666269302368,Gallop:0.5833333134651184};
   const ART_UP=1.5;
   const GROUPS=['coat','coatLight','details','saddle','pad','armor','skin','hair','eyes','hat','band','bandana','gun','misc'];
@@ -9710,6 +9723,7 @@ const OutlawSpriteLayer=(()=>{
   const FIXMUL={details:1.45,saddle:1.6,hair:1.35,eyes:1.0,gun:1.45,misc:1.0};
   const DYN_GAIN=1.22;
   const RIDER_GROUPS=new Set([5,6,7,8,9,10,11,12]); // armor, skin, hair, eyes, hat, band, bandana, gun
+  const WILD_GROUPS=new Set([3,4,5,6,7,8,9,10,11,12]); // saddle, pad + all rider groups (wild/shrine horses carry no tack or rider)
   function clampNum(v,a,b){return v<a?a:(v>b?b:v);}
   function hexRGB(h){h=String(h||'#808080').replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return [parseInt(h.slice(0,2),16)||0,parseInt(h.slice(2,4),16)||0,parseInt(h.slice(4,6),16)||0];}
   function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('sprite image load failed'));im.src=src;});}
@@ -9736,11 +9750,11 @@ const OutlawSpriteLayer=(()=>{
     vol.__groupMap=buildGroupMap(vol);
     return vol;
   }
-  async function loadHorseVol(idSrc,normSrc,d,name){
+  async function loadHorseVol(idSrc,normSrc,d,name,groups){
     const id=await readImg(idSrc), nm=await readImg(normSrc);
-    const px=new Uint8ClampedArray(id.data);
+    const px=new Uint8ClampedArray(id.data), cut=groups||RIDER_GROUPS;
     for(let i=0;i<px.length;i+=4){
-      if(px[i+3]>127&&RIDER_GROUPS.has(nearestGroup(px[i],px[i+1],px[i+2])))px[i+3]=0;
+      if(px[i+3]>127&&cut.has(nearestGroup(px[i],px[i+1],px[i+2])))px[i+3]=0;
     }
     const fid=new ImageData(px,id.width,id.height);
     const vol=R.decodeStripVolume(fid,{w:d.W,l:d.L,h:d.slices,name},{normals:nm});
@@ -9754,6 +9768,7 @@ const OutlawSpriteLayer=(()=>{
     for(const key of Object.keys(A.meta.lower))st.lower[key]=await loadVol(A.images.id.lower[key],A.images.norm.lower[key],A.meta.lower[key],'lower_'+key);
     for(const key of Object.keys(A.meta.upper))st.upper[key]=await loadVol(A.images.id.upper[key],A.images.norm.upper[key],A.meta.upper[key],'upper_'+key);
     for(const key of Object.keys(A.meta.lower))if(key.startsWith('Gallop_'))st.horseOnly[key]=await loadHorseVol(A.images.id.lower[key],A.images.norm.lower[key],A.meta.lower[key],'horse_'+key);
+    for(const key of Object.keys(A.meta.lower))st.wild[key]=await loadHorseVol(A.images.id.lower[key],A.images.norm.lower[key],A.meta.lower[key],'wild_'+key,WILD_GROUPS);
     st.enabled=true;
   }
   function ensureSize(){
@@ -9893,6 +9908,85 @@ const OutlawSpriteLayer=(()=>{
     const fade=t>2.2?Math.max(0,1-(t-2.2)/1.2):1;
     return {L,lk,fi,thetaL:angle-Math.PI/2,pcl,Sl,squash,lift,ppmX,p0,fade,isFade:fade<1};
   }
+  function horseLook(coat){
+    return {horse:coat||'#6b4a2a',pinto:false,armor:'#5c4326',blanket:'#2b5c3b',neck:'#2b5c3b',hat:'#2a1a12',skin:'#c98d5f'};
+  }
+  function computeQuad(x,y,angle,sp,holder,dt,scale,coat){
+    const gait=sp<0.18?'Idle':(sp<1.7?'Walk':'Gallop');
+    const dur=DUR[gait];
+    let ts=1; if(gait==='Walk')ts=clampNum(0.65+sp*0.36,0.65,1.6); else if(gait==='Gallop')ts=clampNum(0.82+sp*0.075,0.82,1.35);
+    let phase=holder.__sprPhase; if(typeof phase!=='number')phase=(holder.phase||0)/6.283185307179586;
+    if(dt>0)phase+=dt*ts/dur; holder.__sprPhase=phase;
+    const fi=((Math.floor((((phase%1)+1)%1)*8))%8+8)%8;
+    const lk=st.meta.lower[gait+'_'+fi];
+    const sc=scale*ART_UP;
+    const P=G3.proj;
+    const p0=P(x,y,0), pX=P(x+WORLD_PX,y,0), pY=P(x,y+WORLD_PX,0), pH=P(x,y,1);
+    if(st.W && (p0.x < -220 || p0.x > st.W + 220 || p0.y < -240 || p0.y > st.H + 300))return null; /* offscreen ambient horses cost nothing */
+    const ppmX=Math.hypot(pX.x-p0.x,pX.y-p0.y), ppmY=(pY.y-p0.y), ppmV=Math.abs(pH.y-p0.y);
+    if(!(ppmX>0.01))return null;
+    const squash=ppmY/ppmX, lift=ppmV/ppmX;
+    const pl=rotPlan(angle,lk.pivotX*sc,lk.pivotZ*sc);
+    const pcl=P(x+pl[0]*WORLD_PX,y+pl[1]*WORLD_PX,lk.baseY*sc);
+    const Sl=ppmX*sc/(lk.k*(st.meta.source.cell/st.meta.source.span));
+    return {L:horseLook(coat),gait,fi,lk,pcl,Sl,squash,lift,ppmX,p0,thetaL:angle-Math.PI/2};
+  }
+  function wildItems(dt){
+    const out=[];
+    try{
+      if(typeof ambientHerds!=='undefined'&&ambientHerds)for(const herd of ambientHerds)for(const h of herd.horses){
+        const it=computeQuad(h.x,h.y,h.angle||0,h.sp||0,h,dt,0.92,h.coat); if(it)out.push(it);
+      }
+      if(typeof shrines!=='undefined'&&shrines)for(const s of shrines){
+        if(!s||!s.pos)continue;
+        const ang=s.angle||0, off=5.76*WORLD_PX;
+        const it=computeQuad(s.pos.x+Math.cos(ang)*off,s.pos.y+Math.sin(ang)*off,ang,s.speed||0,s,dt,0.92,'#8f8b86'); if(it)out.push(it);
+      }
+    }catch(err){if(!st.err)st.err=String(err);}
+    return out;
+  }
+  function drawWild(it,stage,shade){
+    const look=lookPalette(it.L);
+    const vol=tintVol(st.wild[it.gait+'_'+it.fi],look);
+    if(vol)drawPart(stage,vol,it.thetaL,it.Sl,it.squash,it.lift,it.pcl,it.lk.W,it.lk.L,3,shade);
+  }
+  const previews=new Map();
+  function preview(spec){
+    if(!st.enabled)return null;
+    const key=[spec&&spec.coat,spec&&spec.banner,spec&&spec.armor,spec&&spec.skin].join('|');
+    if(previews.has(key))return previews.get(key);
+    try{
+      const PW=640,PH=448;
+      const stg=R.createStage(PW,PH);
+      const lk=st.meta.lower['Idle_0'], uk=st.meta.upper.slouch;
+      const S=2.8, squash=0.68, lift=1, CX=PW*0.5, CY=PH*0.82;
+      const facing=Math.PI; /* side-on, horse facing left like the former Outfitter preview */
+      const thetaL=facing-Math.PI/2, thetaU=thetaL;
+      const Al=lk.k*(st.meta.source.cell/st.meta.source.span), Au=uk.k*(st.meta.source.cell/st.meta.source.span);
+      const plan=(theta,vx,vy)=>{const c=Math.cos(theta),s=Math.sin(theta);return [S*(c*vx-s*vy), S*squash*(s*vx+c*vy)];};
+      const fl=plan(thetaL,lk.pivotX*Al,lk.pivotZ*Al);
+      const pcl={x:CX+fl[0],y:CY+fl[1]-S*lk.baseY*Al};
+      const sp=st.meta.anchors.upperPose.spine01;
+      const fa=plan(thetaL,sp[0]*Au,sp[2]*Au);
+      const anchor={x:CX+fa[0],y:CY+fa[1]-S*uk.baseY*Au};
+      const off=plan(thetaU,(uk.pivotX-sp[0])*Au,(uk.pivotZ-sp[2])*Au);
+      const pcu={x:anchor.x+off[0],y:anchor.y+off[1]};
+      const armor=spec.armor||'#4e3a24';
+      const L={horse:spec.coat||'#6b4226',pinto:false,armor:armor,blanket:spec.banner||'#3c5a44',neck:spec.banner||'#3c5a44',hat:shade(armor,-24),skin:spec.skin||'#c08a5e'};
+      const look=lookPalette(L);
+      drawPart(stg,tintVol(st.lower['Idle_0'],look),thetaL,S,squash,lift,pcl,lk.W,lk.L,1,null);
+      drawPart(stg,tintVol(st.upper.slouch,look),thetaU,S,squash,lift,pcu,uk.W,uk.L,2,null);
+      R.applyOutlines(stg,{outlineCol:0xff201a16});
+      const raw=document.createElement('canvas');raw.width=PW;raw.height=PH;raw.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(stg.buf32.buffer.slice(0)),PW,PH),0,0);
+      const out=document.createElement('canvas');out.width=PW;out.height=PH;const g=out.getContext('2d');
+      const sh=g.createRadialGradient(CX,CY+18,8,CX,CY+18,300);sh.addColorStop(0,'rgba(10,7,4,.58)');sh.addColorStop(.55,'rgba(10,7,4,.30)');sh.addColorStop(1,'rgba(10,7,4,0)');
+      g.fillStyle=sh;g.beginPath();g.ellipse(CX,CY+18,300,82,0,0,Math.PI*2);g.fill();
+      g.imageSmoothingEnabled=false;g.drawImage(raw,0,0);
+      const url=out.toDataURL('image/png');
+      previews.set(key,url); if(previews.size>32)previews.delete(previews.keys().next().value);
+      return url;
+    }catch(err){if(!st.err)st.err=String(err);return null;}
+  }
   function draw(ctx,time){
     if(!st.enabled)return;
     ensureSize();
@@ -9901,7 +9995,8 @@ const OutlawSpriteLayer=(()=>{
     const list=[]; if(player&&player.health>0)list.push(player); for(const a of allies)if(a.health>0)list.push(a); for(const e of enemies)if(e.health>0)list.push(e);
     const items=[]; for(const r of list){let it=null; try{it=compute(r,dt);}catch(err){ if(!st.err){st.err=String(err); console.warn('sprite unit compute failed',err);} } if(it)items.push(it); }
     let runaway=[]; try{runaway=(G3.runaways||[]).map(darkenedHorseItem).filter(Boolean);}catch(err){ if(!st.err)st.err=String(err); }
-    if(!items.length&&!runaway.length)return;
+    const wild=wildItems(dt);
+    if(!items.length&&!runaway.length&&!wild.length)return;
     ctx.save();
     for(const it of items){
       if(it.isGhost)continue;
@@ -9914,6 +10009,10 @@ const OutlawSpriteLayer=(()=>{
       if(run.isFade)continue;
       const q=run.p0, rx=Math.max(14,run.ppmX*2.6), ry=Math.max(5,run.ppmX*0.8);
       const g=ctx.createRadialGradient(q.x,q.y+ry*0.2,1,q.x,q.y+ry*0.2,rx);g.addColorStop(0,'rgba(10,8,5,.42)');g.addColorStop(.6,'rgba(10,8,5,.24)');g.addColorStop(1,'rgba(10,8,5,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(q.x,q.y+ry*0.2,rx,ry,0,0,Math.PI*2);ctx.fill();
+    }
+    for(const wi of wild){
+      const q=wi.p0, rx=Math.max(12,wi.ppmX*2.4), ry=Math.max(4,wi.ppmX*0.76);
+      const g=ctx.createRadialGradient(q.x,q.y+ry*0.2,1,q.x,q.y+ry*0.2,rx);g.addColorStop(0,'rgba(10,8,5,.38)');g.addColorStop(.6,'rgba(10,8,5,.2)');g.addColorStop(1,'rgba(10,8,5,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(q.x,q.y+ry*0.2,rx,ry,0,0,Math.PI*2);ctx.fill();
     }
     // boss/commander banner, drawn behind the sprite (the authored 3D banner mesh is hidden with the rider rig)
     for(const it of items){
@@ -9934,8 +10033,9 @@ const OutlawSpriteLayer=(()=>{
     ctx.restore();
     const normals=items.filter(it=>!it.isGhost), ghosts=items.filter(it=>it.isGhost);
     const solidRun=runaway.filter(x=>!x.isFade), fadeRun=runaway.filter(x=>x.isFade);
-    if(normals.length||solidRun.length){
+    if(wild.length||normals.length||solidRun.length){
       st.stage.clear(0);
+      for(const wi of wild)drawWild(wi,st.stage,null);
       for(const run of solidRun)drawRunaway(run,st.stage,null);
       for(const it of normals)drawItem(it,st.stage,false);
       R.applyOutlines(st.stage,{outlineCol:0xff201a16});
@@ -9949,7 +10049,7 @@ const OutlawSpriteLayer=(()=>{
       st.gsctx.putImageData(st.gimg,0,0);
       ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(st.gscratch,0,0);ctx.restore();
     }
-    st.draws++; st.items=items.length; st.runaways=runaway.length;
+    st.draws++; st.items=items.length; st.runaways=runaway.length; st.wildCount=wild.length;
     function drawItem(it,stage,shade){
       const look=lookPalette(it.L);
       const lv=tintVol(st.lower[it.gait+'_'+it.fi],look);
@@ -9964,9 +10064,12 @@ const OutlawSpriteLayer=(()=>{
     }
   }
   function onRiderGone(m){ if(st.enabled&&m&&m.root)m.root.visible=true; }
-  return {init,draw,onRiderGone,get enabled(){return st.enabled;},get debug(){return st;}};
+  return {init,draw,preview,onRiderGone,get enabled(){return st.enabled;},get debug(){return st;}};
 })();
 window.OutlawSpriteLayer=OutlawSpriteLayer;
+
+
+
 
 /* ============ BOOT ============ */
 (async function bootGame(){
