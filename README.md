@@ -1,6 +1,6 @@
 # The Outlaw Trail — Build 38
 
-A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback), professionally authored open-source rider and horse models, a high-resolution pixel-art render, and a redesigned frontier interface. The title and menu backdrop now use the actual mounted models as live 3D silhouettes over a cleaner sunset. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
+A single-file 3D mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback), professionally authored open-source rider and horse models, a high-resolution pixel-art render, and a redesigned frontier interface. The title splash is a clean sunset landscape; the menus after it use the actual mounted models as live 3D silhouettes. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
 
 **▶ Play in your browser:** https://monav26.github.io/outlaw-trail/
 
@@ -8,7 +8,7 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 
 ## Highlights
 - **Frontier Redesign:** A calmer left-docked "field sheet" interface with larger type, generous spacing, fewer borders and one clear primary action per screen. The splash, landing page, riders roster, level select, Trading Post, Settings, Ledger, Trail Guide and muster screen were all reworked.
-- **Live Model Silhouettes:** The title and menu background are a transparent WebGL layer rendered live from the imported Quaternius rider and horse rigs — one huge standing armed rider and two distant galloping riders — over a simplified sunset and mesa backdrop. The old hand-drawn character silhouettes remain only as a no-WebGL fallback.
+- **Live Model Silhouettes:** The menu background (not the title splash) is a transparent WebGL layer rendered live from the imported Quaternius rider and horse rigs — one huge standing armed rider and two distant galloping riders — over a simplified sunset and mesa backdrop. The title splash itself is just the landscape. The old hand-drawn character silhouettes remain only as a no-WebGL fallback on the menus.
 - **High-Res Pixel-Art 3D Frontier with 2D Fallback:** Mounted gunfighting rendered through a virtual pixel-art grid with a limited palette and depth-edge outlines, while keeping the 3D tilt-shift camera, gallop animations, cast shadows, campfire glow, terrain elevation and remembered 3D/2D switch.
 - **Professionally Authored Mounted Models:** A fully rigged Quaternius ranger (CC0) on the Quaternius animated horse (CC0), with short brown scalp hair under the hats, a Poly by Google cowboy hat and western saddle (CC BY 3.0), a baked riding/aiming pose, three speed-driven horse gaits, recolourable outfits and live Outfitter previews. The rider's head may be bare or wear a scaled slouch, wide or bowler hat; boss and commander riders carry command banners. The old procedural models remain as an automatic fallback.
 - **Deeper Riding Physics:** Surface-aware traction, speed-sensitive steering, a new acceleration/braking model, boulder collisions and acceleration-driven body pitch make the ride feel weightier.
@@ -26,13 +26,14 @@ A single-file 3D mounted Western gunfighting browser game built with embedded Th
 ## Build 38 — Frontier UI Redesign & Model Silhouette Backdrop
 The menus were rebuilt around a single, calmer visual system while keeping every system underneath intact.
 
-- **Splash & landing:** the oversized revolver emblem is gone. The title screen now sits over the live sunset and model silhouettes. The landing page is a compact top bar, one large current-ride card, a four-tile endless row and five short town links. Duplicate descriptions, headings, dots and corner ornaments were removed.
+- **Splash & landing:** the oversized revolver emblem is gone. The title screen now sits over a clean sunset/mesa landscape with no rider silhouettes. The landing page is a compact top bar, one large current-ride card, a four-tile endless row and five short town links. Duplicate descriptions, headings, dots and corner ornaments were removed.
 - **Riders:** a simple roster list with one primary `NEW RIDER` action and a small "More" row for Trail Guide, Import, Export and Settings.
 - **Level select:** choose a territory from a ten-card rail, then a five-chapter range (1–10, 11–20 …) and ten levels at a time. The previous fifty-tile wall and long note blocks are gone.
 - **Trading Post:** a two-pane layout with the item list on the left and a sticky live detail panel on the right. Rows show name, level and price; selecting an item reveals its description and stats in the detail panel. Outfitter keeps its live preview with a cleaner swatch grid.
 - **Settings, guide, ledger, muster:** restyled into rounded cards and simpler controls; verbose introductions and notes were removed. The guide remains a chapter accordion.
 - **Gameplay HUD:** panels were simplified to translucent rounded shapes without the dashed double outlines and stud corners. Layout, controls, information and gameplay logic are unchanged.
-- **Backdrop:** the menu background is a new transparent WebGL silhouette layer on top of a simpler 2D sunset. Three silhouettes are built from the real rider/horse rigs: one large `Idle` hero and two distant `Gallop` riders, placed with an orthographic camera and drifting dust. When WebGL is unavailable, the classic drawn silhouettes are used.
+- **Backdrop:** the menu screens after the splash use a transparent WebGL silhouette layer on top of a simpler 2D sunset. Three silhouettes are built from the real rider/horse rigs: one large `Idle` hero and two distant `Gallop` riders, placed with an orthographic camera and drifting dust. The title splash intentionally shows only the landscape. When WebGL is unavailable, the classic drawn silhouettes are used on the menus.
+- **Saddle fit:** the saddle and rider now attach to the horse's mid-back `Torso` bone instead of the tail/croup `Back` bone, moving the whole seat forward to the middle of the horse while keeping its previous height. They follow the mid-back through the gait.
 - **Preserved:** all physics, movement, aiming, collision, save format, Outfitter logic, audio, weather, train/stampede events, achievements, 2D fallback and touch controls.
 
 No new model assets were added. The interface loads **Barlow Condensed** from Google Fonts (SIL Open Font License) for labels, with the existing Bitter/Georgia fallbacks.
@@ -44,6 +45,8 @@ No new model assets were added. The interface loads **Barlow Condensed** from Go
 ![Build 38 level select](screenshots/build38-levels.jpg)
 
 ![Build 38 gameplay HUD](screenshots/gameplay.jpg)
+
+![Build 38 saddle fit on the mid-back](screenshots/build38-saddle.jpg)
 
 ## Build 37 — High-Res Pixel-Art Render
 The 3D scene now goes through a high-resolution pixel-art render while keeping the rigged 3D models, independent aiming, gait animation and the full Outfitter underneath:
