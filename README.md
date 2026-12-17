@@ -1,59 +1,48 @@
 # The Outlaw Trail — Build 39
 
-A single-file mounted Western gunfighting browser game built with embedded Three.js r169 (with automatic 2D Canvas fallback). **Build 39's final state restores the Build 33 flat-shaded low-poly rider and horse model set**, while keeping the gameplay, physics, interface and rendering enhancements added after Build 33. The imported open-source character models, the Build 39 sprite/vector art experiments and all model payloads added after Build 33 have been stripped from the shipped game. Ride across **10 frontier territories** against **10 named kingpins**, wield **4 period guns**, recruit an **8-trade posse**, and survive random trail events and dynamic weather.
+A single-file mounted Western gunfighting browser game built with embedded Three.js r169 and a complete 2D Canvas fallback. The final Build 39 keeps the **Build 33 flat-shaded low-poly rider/horse models as the source and silhouette**, and renders live riders and the Outfitter preview as **camera-locked stacked-cel sprites**: crisp cel shading, warm ink contour, rim light, baked contact shadows and **live outfit recolouring** through region masks. The original 3D riders remain available from Settings → Rider Style (`3D`) or `?stacks=0`. The world, camp, wagons, wildlife and 2D fallback are unchanged.
 
 **▶ Play in your browser:** https://monav26.github.io/outlaw-trail/
 
 ![The Outlaw Trail frontier landing screen](screenshots/build39-frontier.jpg)
 
 ## Highlights
-- **Build 33 Model Set Restored:** Every mounted rider, wild herd horse, shrine horse and runaway uses the original Build 33 procedural low-poly horse, rider, tack, hat and gun models. The Build 34/35 model geometry, Build 36 Quaternius/Poly imports, Build 37 hair and Build 39 sprite/vector experiments are gone from the shipped file. No GLTF, GLB, texture-strip or imported-model payload remains in the game.
-- **Real-Model Outfitter Preview:** The Trading Post's `LIVE PREVIEW` is back to the actual Build 33 3D model render (640×448), so horse coat, pinto patches, saddle/blanket, rider coat, hat and complexion update live from the selected outfit. It is not an illustration or an enlarged gameplay sprite. A procedural 2D preview remains the no-WebGL fallback.
-- **Kept — Deeper Riding Physics:** The Build 34 surface-aware traction, speed-sensitive steering, acceleration/braking model, boulder collisions and acceleration-driven body lean/pitch are retained (`surfaceTraction`, `accelTarget` and the lean terms in the rider sync are still present).
-- **Kept — High-Res Pixel-Art Render:** The Build 37 virtual pixel-art grid, limited palette and depth-edge outlines remain, as does the boot-cover removal. The Build 33 models are rendered through this current pipeline.
-- **Kept — Frontier UI & Landscape Menus:** The Build 38 field-sheet interface, Build 39 landscape-only splash/menus and full-width landing/roster remain. There are no menu silhouettes (`#menuCanvas` is absent).
-- **10 Territories & 10 Kingpins:** Progress across frontier territories from *The Big Grass* to *The Last Company*, each capped by a kingpin with a distinct combat trick.
-- **5 Job Types & 4 Endless Modes:** Raid, Wagon Run, Bounty, Hold the Station and Burn Them Out campaign jobs, plus Range War, The Wagon Train, Bounty Hunt and Hold the Homestead.
-- **4 Period Guns & Upgrades:** Lever-Action Carbine, Colt Revolver, Coach Gun and Sharps Buffalo Rifle, with eight upgrade lines, one-job provisions and five-tier posse training.
-- **8 Posse Trades:** Rifleman, Shotgun Messenger, Dynamiter, Wolf Rider, Trick Rider, Sawbones, The Enforcer and Sharpshooter.
-- **Dynamic Trail Events & Weather:** Railroads with passing trains, longhorn/buffalo stampedes, rival gangs, bounty hunters, thunderstorms, dust storms, fog and blizzards.
-- **Procedural Soundtrack & Directional Audio:** Layered Web Audio frontier score that intensifies with combat, gun-specific reports, surface-aware hoofbeats and ambient wildlife.
-- **Full Input Support:** Keyboard, mouse, gamepad and customizable touch controls, with an adaptive live layout.
-- **Day/Night Canvas Theme & Tri-Colour Icons:** Flip the menus between dark leather and parchment Light Canvas themes from the main-page sun/moon button; 74 hand-drawn SVG icons use a restrained gold, rust and teal palette.
-- **Aim Lock:** An optional general lock (on by default) snaps the sights to a nearby rider and leads a moving target; switch it off in Settings → Controls for precise manual aim.
-- **2D Canvas Fallback:** If WebGL is unavailable, the game still boots into its complete 2D renderer. The 3D/2D view choice is remembered.
+- **Stacked-Cel Rider Layer:** Live battle riders (player, allies, enemies, bosses/commanders) are baked from the Build 33 procedural rigs as camera-locked cel sprites — **8 headings, idle + 8 gallop frames, 4 hat styles**, separate lower (horse/tack) and upper (rider/gun) stacks, and independent aim by rotating the upper stack around its spine pivot.
+- **Live Outfit Recolour:** Battle sprites use region masks for horse coat, blanket, rider coat/armour, skin, bandana and hat. Changing coats, saddle/bandana, coat or complexion changes the rider in battle (and in the Outfitter preview) via palette luminance mapping, not fixed team recolours. Hats follow each rider's actual `hatStyle`.
+- **Outfitter Stacked-Cel Preview:** The Trading Post `LIVE PREVIEW` is a live on-demand bake from the current Build 33 model — cel palette, ink/rim, 24-band stack composition, 640×448 — with a `STACK`/`3D` toggle and `?preview=3d` override. 2D preview remains the no-WebGL fallback.
+- **Settings → Rider Style:** `RIDERS: STACK` (default) or `RIDERS: 3D`; `?stacks=0` also forces the original Build 33 3D riders. The 3D path is automatic if the stack atlas has not loaded.
+- **Clean file:** 2,256,346 bytes (~2.26 MB), three inline scripts (Three.js r169, 0.92 MB gameplay stack atlas, game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips. The 200-frame atlas consists of 200 colour frames + 200 region masks (200×200 bake cells, cropped).
+- **Kept — Build 34 physics:** surface-aware traction, acceleration/braking, boulder collisions and acceleration body lean/pitch.
+- **Kept — Build 37 pixel-art render:** virtual pixel grid, limited palette and depth-edge outlines.
+- **Kept — Build 38/39 UI:** Frontier field-sheet interface, landscape-only menus, full-width landing/roster with no silhouette column, themes, icons, Aim Lock and tabbed Settings.
+- **Scope:** Wild herds, the shrine horse, corpse tumble and bolting runaway horses are still the Build 33 3D models. Torches at night are 3D only. Boss/commander banners and the four hat silhouettes are baked into the upper stack.
 
-## Build 39 — Build 33 Model Restoration (Final)
+## Build 39 — Build 33 model set + stacked-cel gameplay layer
 
-The Build 39 line went through three rejected art directions: an auto-carved sprite-hull stack, then RiderRig vector riders with a Rider Card preview. All of them are removed from the shipped game. The final Build 39 is a surgical model rollback: **the model set is Build 33's, and non-model work added since Build 33 is kept.**
+Final Build 39 keeps the requested Build 33 procedural model set and adds the approved sprite-stack look:
 
-**Restored from Build 33 (exact procedural model code and animation):**
-- `horseParts`, `hatParts`, `gunGeo`, `weaponKind`, `riderLook`, `riderBodyGeo`, `riderLowerGeo`, `riderUpperGeo`, `makeRider3`, `makeTorch`, `makeHorse3` — low-poly barrel/neck/head/legs, tack, hats, weapons, rider torso/arms/hat/face, pinto/sock colours, boss/heavy scale, ghost materials and torches.
-- Build 33 single-pivot leg gait and gallop timing in `syncRider`, `syncHerdHorse`, `animDead` and the shrine horse; the Build 34 lean/acceleration terms in `syncRider` were kept.
-- Build 33 `riderGone` / `animDead` / `setGhost`, so killed riders again pitch from the saddle and leave a tumbling corpse plus a bolting riderless horse.
-- `makeShrine3` / `syncShrine` and `syncHerdHorse` for the medicine-wagon horse and wild herds.
-- `outfitPreviewLook` / `outfitPreviewModel` / `ensureOutfitPV` / `outfitPreview3D` and `riderTop` (2.75× overhead anchor).
+**Restored from Build 33:** `horseParts`, `hatParts`, `gunGeo`, `weaponKind`, `riderLook`, `riderBodyGeo`, `riderLowerGeo`, `riderUpperGeo`, `makeRider3`, `makeTorch`, `makeHorse3`, `legGeo`; Build 33 single-pivot leg gait/timing; Build 33 `setGhost`, `riderGone`, `animDead`; `makeShrine3`/`syncShrine`, `syncHerdHorse`; Build 33 `outfitPreviewLook`/`outfitPreviewModel`/`ensureOutfitPV`/`outfitPreview3D` and `riderTop`.
 
-**Stripped from the shipped HTML:**
-- The four Build 36 model payloads (Quaternius ranger/horse, Poly by Google hat/saddle), the 2.3 MB base64 GLTF block and the 54 KB GLTFLoader/SkeletonUtils bundle.
-- All Build 36/37 imported-model code: skeleton handling, `_horseGait`, `_precomputeRiderFrame`, `_buildRiderHairGeo`, imported material tinting, `_newRider`, `_newSaddle`, `_mountRiderOnHorse`, `_buildMounted`, `_makeRider3New` / `_makeHorse3New`, `syncRiderNew` and the ghost/death `isNew` branches.
-- Build 34/35 model geometry and two-joint knee legs (replaced with the Build 33 model set; Build 34 physics was not touched).
-- Build 37 short hair (derived from the imported head; impossible without the imported model), Build 38 saddle mid-back transplant and live menu silhouettes.
-- Build 39 sprite-hull runtime/assets, RiderRig, Rider Card, Outfitter card preview and the 2.2× sprite health-bar anchor. Prototypes remain under `Prototypes/` for history only.
+**Stacked-cel layer (final):**
+- Baked from the Build 33 rig at PITCH 55°, orthographic, 8 headings; lower stack has idle + 8 gallop frames; upper stack has 4 hats × 8 headings. Geometry sets: player, ally, enemy, boss/commander. `outfitPreviewModel`/`riderBodyGeo` etc. remain the single source — no hand-redrawn anatomy, no imported assets.
+- **Live recolour:** each colour frame ships a region-ID mask (horse, blanket, armour, skin, bandana, hat). Runtime maps base luminance to the rider's actual `riderLook()` colours; region masks are applied on demand and cached per look. Allies/enemies now show their real randomized coat/armour/skin/bandana/hat colours; the player's selected Outfitter colours update in battle.
+- **Aim:** upper stack rotates in 2D around the baked spine pivot by `aimAngle − angle`; lower stack follows heading/gait. Boss/commander look carries the baked banner and 1.35× scale; heavy riders 1.12×; ghost alpha and 2D contact shadows.
+- **Outfitter:** live stacked-cel bake from the current selected look, 640×448, `STACK`/`3D` toggle; live colour updates; 2D fallback.
+- **Safety:** 3D fallback via Settings or `?stacks=0`; images load asynchronously and 3D stays visible until the atlas is ready; death path keeps 3D tumble + runaway; no-WebGL boot remains clean.
 
-**Kept after Build 33:**
-- Build 34 riding physics, surface traction, collision and body lean/accel pitch.
-- Build 37 high-resolution pixel-art renderer and boot-cover removal.
-- Build 38 Frontier UI redesign, tabs, icon system and landscape-only layout.
-- Build 39 full-width landing/roster, silhouette-free menus, settings/Aim Lock, 2D fallback, saves and all gameplay/combat/posse/weather/event systems.
+**Known limits (deliberate Phase 1B):**
+- Wild herds, shrine horse, corpse tumble and bolted runaway horses remain 3D; torches/team glow are not drawn on stack riders.
+- Weapon geometry is the baked set per geometry class (player rifle, ally rifle, enemy pistol, boss longrifle); a player carrying another gun keeps the rifle silhouette. Pinto/sock markings are not masked yet — coats are solid recoloured.
+- Aim is a 2D upper-stack rotation, not baked aim sectors; extreme angles are approximate.
+- The Outfitter runtime bake is slow under headless SwiftShader (~8–13 s); real-GPU timing wasn't measured. Gameplay draws two images per rider plus cached recolours.
 
-**Result:** `outlaw-trail/index.html` is **1,272,805 bytes (about 1.27 MB)** — down from 3.73 MB — with only two inline scripts (Three.js r169 + game). No GLTF strings, no `GLTFLoader`, no `__OUTLAW_MODELS`, no `RiderRig` and no `OutlawSpriteLayer` remain. The Build 33 model set is rendered through the current Build 37 pixel-art pipeline; if an exact Build 33 renderer (without the pixel pass) is wanted, that is a separate rollback.
+![Stacked-cel gameplay — campaign battle](screenshots/build39-gameplay.jpg)
 
-![Build 39 Build 33-model Outfitter 3D preview](screenshots/build39-outfitter.jpg)
+![Stacked-cel gameplay — commander fight](screenshots/build39-commander.jpg)
 
-![Build 39 Build 33-model riders in a campaign battle](screenshots/build39-gameplay.jpg)
+![Build 39 Outfitter stacked-cel preview](screenshots/build39-outfitter.jpg)
 
-> The Build 36–38 sections below document superseded imported-model builds. Those model payloads are no longer part of the shipped Build 39; the historical archives are retained for reference.
+> The Build 36–38 sections below document superseded imported-model builds. Those model payloads were removed from the shipped Build 39; the historical archives are retained for reference.
 
 ## Build 38 — Frontier UI Redesign & Model Silhouette Backdrop
 The menus were rebuilt around a single, calmer visual system while keeping every system underneath intact.
@@ -121,13 +110,12 @@ A realism and simplification pass on Build 34's models, with the Build 34 **phys
 **Aim Lock** is on by default for mouse, touch and gamepad; turn it off in Settings → Controls for precise manual aim.
 
 ## Play Locally
-Open `index.html` in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, all procedural models, textures, Web Audio synthesis and game logic live inside the single HTML file (about 1.27 MB). No model or texture assets are fetched at runtime; only the optional Google Fonts are loaded externally when online. Saves are stored locally in your browser with JSON export/import support. The no-WebGL 2D fallback is built in.
+Open `index.html` in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, the 0.92 MB stacked-cel atlas, all textures, Web Audio synthesis and game logic live inside the single HTML file (about 2.26 MB). No model or texture assets are fetched at runtime; only optional Google Fonts load externally. Saves use local browser storage with JSON export/import. The no-WebGL 2D fallback is built in.
 
 ## Credits
 - **Three.js r169** — embedded for offline 3D rendering (MIT).
-- **Build 33 procedural models** — the rider, horse, tack, hats, weapons, wildlife and props are original flat-shaded low-poly code built for The Outlaw Trail and restored from the Build 33 model set. No imported character, horse, hat or saddle data is present in this build.
-- **Typography** — Rye, Bitter and Barlow Condensed, served through Google Fonts under the SIL Open Font License 1.1.
+- **Build 33 procedural models + derived stacked-cel frames** — original flat-shaded low-poly horse/rider/tack/hat/gun code created for The Outlaw Trail; all stacked-cel frames and region masks are derived from those models. No external sprite sheet or character model is used.
+- **Typography** — Rye, Bitter and Barlow Condensed via Google Fonts (SIL Open Font License 1.1).
 - **Horse Saddle** icon adapted from [Hugeicons](https://hugeicons.com) (MIT).
-- **Historical Builds 36–38 only** — those archived builds imported a ranger and animated horse from [Quaternius](https://quaternius.com) (CC0 1.0: *Universal Base Characters*, *Modular Character Outfits — Fantasy (Male Ranger)*, *Universal Animation Library*, *Ultimate Animated Animals*) and a "Cowboy hat" and "Saddle" by **Poly by Google** via [Poly Pizza](https://poly.pizza) (CC BY 3.0: https://creativecommons.org/licenses/by/3.0/). Those packs, their payloads, the GLTF loader and the derived hair were all removed from the shipped Build 39; the credits apply only to the retained historical archives and prototype images.
-- **Superseded prototype art** — the sprite-stacking runtime experiment used the MIT-licensed runtime from [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking); RiderRig and Rider Card were original vector art authored for the interim Build 39. Neither is part of the shipped game; sources remain under `../Prototypes/` for history.
-- **Archived Builds 36–38** still contain the respective imported-model data and their original licence notices for reference; they are not part of the live Build 39.
+- **Historical Builds 36–38 only** — those archived builds imported a ranger/horse from [Quaternius](https://quaternius.com) (CC0 1.0) and a "Cowboy hat"/"Saddle" by **Poly by Google** via [Poly Pizza](https://poly.pizza) (CC BY 3.0). Those packs, their payloads, GLTF loader and derived hair were removed from shipped Build 39; the credits apply only to the retained historical archives.
+- **Superseded prototype art** — the sprite-stacking runtime experiment used the MIT-licensed runtime from [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking); RiderRig and Rider Card were original vector art authored for the interim Build 39. Neither is part of the shipped game; sources remain under `../Prototypes/` and `../Previews/` for history.
