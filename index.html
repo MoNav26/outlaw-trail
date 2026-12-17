@@ -1149,6 +1149,9 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 </style>
 
 <style id="ux-pass">
+/* no empty dialog box before the splash is rendered (initial markup is an empty .log panel while scripts load) */
+#overlay:has(> .log:empty){display:none!important;}
+#overlay .log:empty{display:none!important;}
 /* ================= BUILD 39 UI/UX PASS — gridded, contained, no-scroll menus ================= */
 #overlay{overflow:hidden!important;padding:clamp(6px,1.5vmin,18px)!important;}
 #overlay .log:not(.splash){max-width:calc(100vw - 12px)!important;max-height:calc(100dvh - 12px)!important;overflow:hidden!important;transform-origin:center center;}
