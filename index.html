@@ -1147,6 +1147,272 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 #overlay .log 
 #overlay .log 
 </style>
+
+<style id="ux-pass">
+/* ================= BUILD 39 UI/UX PASS — gridded, contained, no-scroll menus ================= */
+#overlay{overflow:hidden!important;padding:clamp(6px,1.5vmin,18px)!important;}
+#overlay .log:not(.splash){max-width:calc(100vw - 12px)!important;max-height:calc(100dvh - 12px)!important;overflow:hidden!important;transform-origin:center center;}
+#overlay .log.ux-shell{width:min(1420px,calc(100vw - 20px))!important;height:min(880px,calc(100dvh - 20px))!important;max-width:none!important;max-height:none!important;padding:clamp(11px,1.7vmin,19px) clamp(13px,1.9vw,24px)!important;display:flex!important;flex-direction:column;gap:clamp(7px,1.1vh,11px);overflow:hidden!important;border-radius:16px;animation:none!important;}
+.ux-shell *{box-sizing:border-box;}
+.ux-top{display:flex;align-items:center;gap:8px;flex:0 0 auto;border-bottom:1px solid var(--line);padding-bottom:7px;min-height:34px;min-width:0;}
+.ux-brand{font-family:'Rye',Georgia,serif;font-size:clamp(14px,1.55vw,20px);letter-spacing:.04em;color:var(--bone);line-height:1;white-space:nowrap;}
+.ux-brand small{display:block;font-family:'Bitter',Georgia,serif;font-size:8.5px;letter-spacing:.16em;font-weight:700;color:var(--bone-faint);margin-top:4px;}
+.ux-sp{flex:1;}
+.ux-meta{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;}
+.ux-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:4px 8px;border:1px solid var(--line);border-radius:99px;background:var(--btn-bg);color:var(--bone);white-space:nowrap;line-height:1.1;}
+.ux-pill.gold{color:var(--gold-hi);border-color:var(--gold-dim);}
+.ux-back{appearance:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:'Bitter',Georgia,serif;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--bone-dim);background:var(--btn-bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;line-height:1;white-space:nowrap;}
+.ux-back:hover{color:var(--bone);border-color:var(--gold-dim);background:var(--btn-hover);}
+.ux-back .ico{width:12px;height:12px;}
+.ux-main{flex:1 1 auto;min-height:0;min-width:0;display:grid;gap:clamp(6px,1vh,10px);}
+.ux-col{display:flex;flex-direction:column;gap:clamp(6px,1vh,10px);min-height:0;min-width:0;}
+.ux-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(8px,1.15vh,12px) clamp(9px,1.1vw,13px);min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px;overflow:hidden;position:relative;}
+.ux-card.hero{background:linear-gradient(120deg,var(--surface-2),var(--surface));}
+.ux-card.flat{background:transparent;border:0;padding:0;border-radius:0;}
+.ux-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;min-height:16px;}
+.ux-kicker{font-family:'Bitter',Georgia,serif;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-hi);line-height:1.2;}
+.ux-note{font-size:9px;line-height:1.3;color:var(--bone-dim);}
+.ux-h1{font-family:'Rye',Georgia,serif;font-weight:900;font-size:clamp(24px,3.1vw,40px);line-height:.98;color:var(--bone);letter-spacing:.01em;}
+.ux-h1 em{font-style:normal;color:var(--gold-hi);}
+.ux-h2{font-family:'Rye',Georgia,serif;font-weight:700;font-size:clamp(13px,1.45vw,18px);line-height:1.05;color:var(--bone);}
+.ux-h3{font-family:'Rye',Georgia,serif;font-weight:700;font-size:12px;line-height:1.1;color:var(--bone);}
+.ux-sub{font-size:11px;line-height:1.4;color:var(--bone-dim);}
+.ux-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex:0 0 auto;}
+.ux-grid{display:grid;gap:5px;min-height:0;}
+.ux-g2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.ux-g3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.ux-g4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.ux-btn{appearance:none;cursor:pointer;font-family:inherit;color:var(--bone);background:var(--btn-bg);border:1px solid var(--line);border-radius:9px;padding:7px 9px;display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0;line-height:1.15;transition:background .15s,border-color .15s,transform .15s;}
+.ux-btn:hover{background:var(--btn-hover);border-color:var(--gold-dim);}
+.ux-btn b{font-family:'Rye',Georgia,serif;font-weight:700;font-size:11.5px;letter-spacing:.02em;display:flex;align-items:center;gap:4px;min-width:0;}
+.ux-btn small,.ux-btn span{font-size:9.5px;color:var(--bone-dim);line-height:1.25;}
+.ux-btn .ico{width:14px;height:14px;flex:0 0 auto;}
+.ux-btn.primary{background:linear-gradient(150deg,var(--gold-hi),var(--gold));color:#29180a;border-color:transparent;box-shadow:0 5px 14px rgba(0,0,0,.22);}
+.ux-btn.primary small,.ux-btn.primary span{color:#3b2915;}
+.ux-btn.big{padding:9px 11px;}
+.ux-btn.big b{font-size:13px;}
+.ux-btn.slim{padding:5px 9px;flex-direction:row;align-items:center;justify-content:center;}
+.ux-btn.slim b{font-size:10px;display:inline-flex;}
+.ux-btn[disabled]{opacity:.42;cursor:default;pointer-events:none;}
+.ux-tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:47px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--btn-bg);cursor:pointer;color:var(--bone);text-align:left;font-family:inherit;}
+.ux-tile:hover{background:var(--btn-hover);border-color:var(--gold-dim);}
+.ux-tile b{font-family:'Rye',Georgia,serif;font-size:12px;display:flex;align-items:center;gap:5px;line-height:1.1;}
+.ux-tile span{font-size:9.5px;color:var(--bone-dim);line-height:1.25;}
+.ux-tile .ico{width:15px;height:15px;}
+.ux-item{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:rgba(0,0,0,.13);}
+.ux-item .ux-ii{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.ux-item .ux-ii b{font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:4px;white-space:normal;line-height:1.2;}
+.ux-item .ux-ii span{font-size:8.7px;color:var(--bone-dim);line-height:1.22;}
+.ux-item .ux-ii .ico{width:12px;height:12px;}
+.ux-buy{flex:0 0 auto;appearance:none;cursor:pointer;font-family:'Bitter',Georgia,serif;font-size:9px;font-weight:800;letter-spacing:.03em;background:var(--gold);color:#29180a;border:0;border-radius:5px;padding:4px 7px;line-height:1.15;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;}
+.ux-buy .ico{width:10px;height:10px;}
+.ux-buy.ghost{background:var(--btn-bg);color:var(--bone);border:1px solid var(--line);}
+.ux-buy[disabled]{opacity:.45;cursor:default;background:var(--btn-bg);color:var(--bone-dim);}
+.ux-buy.sm{padding:3px 5px;font-size:8px;}
+.ux-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;min-width:0;}
+.ux-seg button{appearance:none;cursor:pointer;font-family:'Bitter',Georgia,serif;font-size:8.5px;font-weight:800;letter-spacing:.05em;color:var(--bone-dim);background:var(--btn-bg);border:1px solid var(--line);border-radius:5px;padding:4px 5px;line-height:1.15;white-space:nowrap;}
+.ux-seg button.sel{background:var(--gold);color:#29180a;border-color:transparent;}
+.ux-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+.ux-stat{border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:var(--btn-bg);}
+.ux-stat b{display:block;font-family:'Rye',Georgia,serif;font-size:14px;color:var(--gold-hi);line-height:1.1;}
+.ux-stat span{font-size:8px;color:var(--bone-dim);}
+.ux-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:8.5px;color:var(--bone-dim);align-items:center;}
+.ux-legend span{display:inline-flex;align-items:center;gap:3px;}
+.ux-legend .ico{width:11px;height:11px;}
+.ux-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);}
+.ux-card .ico{vertical-align:-.16em;}
+.ux-val{font-size:9px;color:var(--bone-dim);width:28px;text-align:right;flex:0 0 auto;}
+
+/* Camp */
+.ux-camp{grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto auto;align-content:center;}
+.ux-camp .hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:clamp(11px,1.6vh,16px) clamp(12px,1.6vw,18px);}
+.ux-hero-copy{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.ux-hero-actions{display:flex;gap:6px;align-items:stretch;}
+.ux-hero-actions .ux-btn{min-width:128px;justify-content:center;}
+.ux-relics{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;}
+.ux-relic{font-size:8.5px;border:1px solid var(--gold-dim);color:var(--gold-hi);border-radius:99px;padding:2px 6px;white-space:nowrap;}
+.ux-camp .ux-tiles{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.ux-camp .ux-tiles .ux-tile{min-height:50px;}
+.ux-camp .town .ux-tiles{grid-template-columns:1fr 1fr;}
+.ux-camp .town .ux-tile{padding:9px 10px;min-height:62px;}
+
+/* Levels */
+.ux-levels{grid-template-columns:minmax(230px,.82fr) 1.55fr;grid-template-rows:1fr;}
+.ux-levels .ux-topline{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ux-diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+.ux-dchip{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--btn-bg);border-radius:8px;color:var(--bone-dim);padding:5px 7px;font-family:'Bitter',Georgia,serif;text-align:left;display:flex;flex-direction:column;gap:1px;font-size:9px;line-height:1.15;}
+.ux-dchip b{font-family:'Rye',Georgia,serif;font-size:10px;color:var(--bone);display:flex;align-items:center;gap:4px;}
+.ux-dchip.sel{background:var(--gold);color:#3a2712;border-color:transparent;}
+.ux-dchip.sel b{color:#29180a;}
+.ux-biomes{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.ux-biome{appearance:none;cursor:pointer;text-align:left;border:1px solid var(--line);border-radius:8px;padding:5px 7px;color:var(--bone);font-family:inherit;background:linear-gradient(120deg,var(--surface-2),var(--surface));display:flex;flex-direction:column;gap:1px;min-width:0;}
+.ux-biome b{font-family:'Rye',Georgia,serif;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;}
+.ux-biome span{font-size:8px;color:var(--bone-dim);line-height:1.15;}
+.ux-biome.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-dim);}
+.ux-biome.locked{opacity:.5;}
+.ux-biome .bmeta{display:flex;justify-content:space-between;gap:4px;}
+.ux-territory{display:flex;flex-direction:column;gap:6px;}
+.ux-territory-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;}
+.ux-chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}
+.ux-chapter{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--btn-bg);color:var(--bone-dim);border-radius:7px;padding:4px 5px;font-family:'Bitter',Georgia,serif;font-size:8.5px;font-weight:700;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:1px;}
+.ux-chapter b{font-family:'Rye',Georgia,serif;font-size:9.5px;color:var(--bone);}
+.ux-chapter.sel{background:var(--gold);color:#3a2712;border-color:transparent;}
+.ux-chapter.sel b{color:#29180a;}
+.ux-lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+.ux-lvl{appearance:none;cursor:pointer;position:relative;border:1px solid var(--line);background:var(--btn-bg);border-radius:8px;color:var(--bone);padding:5px 4px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:'Rye',Georgia,serif;}
+.ux-lvl b{font-size:16px;line-height:1;}
+.ux-lvl .st{font-size:8px;letter-spacing:.05em;color:var(--gold-hi);font-family:'Bitter',Georgia,serif;line-height:1;}
+.ux-lvl .mk{position:absolute;top:3px;left:4px;opacity:.8;}
+.ux-lvl .mk .ico{width:11px;height:11px;}
+.ux-lvl.taken{border-color:var(--gold-dim);}
+.ux-lvl.next{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-dim);}
+.ux-lvl[disabled]{opacity:.32;cursor:default;}
+.ux-lvl.boss{border-color:rgba(190,70,48,.55);}
+.ux-levels-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+
+/* Muster */
+.ux-muster{grid-template-columns:1fr 1fr 1.08fr;}
+.ux-slotgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.ux-slot{appearance:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--btn-bg);color:var(--bone);padding:5px 6px;text-align:left;font-family:inherit;display:flex;align-items:center;gap:5px;min-width:0;}
+.ux-slot b{font-family:'Rye',Georgia,serif;font-size:9.5px;display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-slot span{font-size:8px;color:var(--bone-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-slot .ic{width:17px;height:17px;flex:0 0 auto;}
+.ux-slot .ic .ico{width:17px;height:17px;}
+.ux-slot.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-dim);}
+.ux-slot small{display:block;font-size:7.5px;color:var(--bone-faint);letter-spacing:.06em;}
+.ux-classgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.ux-class{appearance:none;cursor:pointer;text-align:left;border:1px solid var(--line);border-radius:7px;background:var(--btn-bg);color:var(--bone);padding:4px 6px;font-family:inherit;display:flex;flex-direction:column;gap:1px;min-width:0;}
+.ux-class b{font-family:'Rye',Georgia,serif;font-size:9px;display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-class span{font-size:7.8px;color:var(--bone-dim);line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-class .ico{width:12px;height:12px;}
+.ux-class.sel{border-color:var(--gold);background:var(--gold);color:#29180a;}
+.ux-class.sel span{color:#3a2712;}
+.ux-brief{font-size:9.5px;line-height:1.35;color:var(--bone-dim);}
+.ux-brief .bh{font-family:'Rye',Georgia,serif;font-size:12px;color:var(--gold-hi);margin-bottom:1px;}
+.ux-brief .bl{margin:2px 0;}
+.ux-brief .bl.warn{color:var(--bone);}
+.ux-packrow{display:flex;flex-wrap:wrap;gap:4px;}
+.ux-packchip{appearance:none;cursor:pointer;font-family:'Bitter',Georgia,serif;font-size:8.5px;border:1px solid var(--line);border-radius:999px;background:var(--btn-bg);color:var(--bone-dim);padding:3px 6px;display:inline-flex;align-items:center;gap:3px;}
+.ux-packchip.sel{color:var(--gold-hi);border-color:var(--gold-dim);}
+.ux-syn{font-size:9.5px;line-height:1.35;color:var(--bone-dim);border-left:2px solid var(--gold);padding-left:7px;}
+
+.ux-muster .ux-launch .ux-btn{flex:1;}
+
+/* Trading Post */
+.ux-shop{grid-template-columns:1.06fr 1.06fr 1fr;}
+.ux-shop .ux-card{overflow:hidden;}
+.ux-outfit{display:flex;flex-direction:column;gap:2px;}
+.ux-outfit .outfit-card{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important;display:flex;flex-direction:column;gap:3px;min-height:0;}
+.ux-outfit .outfit-kicker{font-size:8px!important;color:var(--gold-hi);letter-spacing:.1em;display:flex;align-items:center;gap:4px;}
+.ux-outfit .outfit-card h3{font-family:'Rye',Georgia,serif!important;font-size:14px!important;margin:0!important;line-height:1!important;color:var(--bone);}
+.ux-outfit .outfit-stage{height:clamp(110px,16vh,160px)!important;margin:3px 0 2px!important;border-radius:7px!important;background:#3a2a1d;}
+.ux-outfit .outfit-canvas{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;}
+.ux-outfit .outfit-pills{display:flex!important;flex-wrap:wrap;gap:2px 5px!important;margin:1px 0 2px!important;}
+.ux-outfit .outfit-pill{font-size:8px!important;gap:3px!important;padding:0!important;}
+.ux-outfit .outfit-pill i{width:8px;height:8px;}
+.ux-outfit .outfit-pill b{font-size:7px;letter-spacing:.05em;}
+.ux-outfit .outfit-cats{display:flex;flex-direction:column;gap:1px;min-height:0;}
+.ux-outfit .outfit-cats h2{font-family:'Bitter',Georgia,serif!important;font-size:8.5px!important;font-weight:800!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--gold-hi);margin:4px 0 1px!important;display:flex;align-items:center;gap:4px;line-height:1.1!important;}
+.ux-outfit .outfit-cats h2 .ico{width:11px;height:11px;}
+.ux-outfit .outfit-cats h2 .coscur{font-weight:600;letter-spacing:0;text-transform:none;color:var(--bone-dim);font-size:8.5px;}
+.ux-outfit .cosrow{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:3px!important;margin:1px 0 2px!important;}
+.ux-outfit .cos,.ux-outfit .cosb{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1.55/1!important;border-radius:4px!important;border:2px solid rgba(0,0,0,.45)!important;padding:0!important;font-size:0!important;line-height:0!important;box-shadow:none!important;transform:none!important;overflow:hidden!important;position:relative;outline-offset:1px!important;}
+.ux-outfit .cos:hover,.ux-outfit .cosb:hover{transform:none!important;}
+.ux-outfit .cos.sel,.ux-outfit .cosb.sel{outline:2px solid var(--gold-hi);outline-offset:1px;animation:none!important;}
+.ux-outfit .cos.pend,.ux-outfit .cosb.pend{outline:2px dashed var(--bone);outline-offset:1px;}
+.ux-outfit .cosb{padding:2px!important;color:transparent!important;}
+.ux-outfit .cosb .sw{display:block!important;width:100%!important;height:100%!important;min-height:14px;border-radius:2px!important;}
+.ux-outfit .cosb .costmark{position:absolute;right:1px;bottom:1px;font-size:0!important;}
+.ux-outfit .cosb .costmark .ico{width:8px;height:8px;}
+.ux-outfit .cos .costmark{position:absolute;right:0;bottom:0;font-size:0!important;}
+.ux-outfit .cos .costmark .ico{width:7px;height:7px;}
+.ux-outfit .outfit-apply{margin-top:2px!important;padding-top:3px!important;gap:4px!important;}
+.ux-outfit .outfit-apply .oa-info{font-size:8.5px!important;min-width:80px!important;line-height:1.25!important;}
+.ux-outfit .outfit-apply .oa-info b{font-size:10px!important;}
+.ux-outfit .outfit-apply .setting-btn{font-size:8px!important;padding:4px 6px!important;}
+.ux-shop .ux-col{min-height:0;}
+.ux-shop .ux-card.grow{flex:1 1 auto;}
+
+/* Settings */
+.ux-settings{grid-template-columns:1.1fr 1fr 1fr;grid-auto-rows:minmax(0,auto);}
+.ux-settings .span2{grid-column:span 2;}
+.ux-set{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);min-width:0;}
+.ux-set:last-child{border-bottom:0;padding-bottom:0;}
+.ux-set:first-of-type{padding-top:0;}
+.ux-set-info{min-width:0;flex:1;}
+.ux-set-name{font-size:10px;font-weight:700;line-height:1.25;color:var(--bone);}
+.ux-set-desc{font-size:8.4px;line-height:1.25;color:var(--bone-dim);margin-top:1px;}
+.ux-set-ctl{flex:0 0 auto;display:flex;align-items:center;gap:4px;justify-content:flex-end;min-width:0;}
+.ux-toggle{appearance:none;cursor:pointer;font-family:'Bitter',Georgia,serif;font-size:8.5px;font-weight:800;letter-spacing:.04em;background:var(--btn-bg);border:1px solid var(--line-strong);border-radius:6px;color:var(--bone);padding:4px 7px;line-height:1.1;white-space:nowrap;}
+.ux-toggle:hover{border-color:var(--gold-dim);}
+.ux-range{width:92px;height:14px;accent-color:var(--gold);}
+.ux-viewgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 4px;}
+.ux-viewopt{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--btn-bg);border-radius:7px;padding:5px 6px;color:var(--bone);font-family:'Bitter',Georgia,serif;font-size:8.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15;}
+.ux-viewopt .ico{width:17px;height:17px;}
+.ux-viewopt.sel{background:var(--gold);color:#29180a;border-color:transparent;}
+.ux-viewopt small{font-size:7.2px;font-weight:600;opacity:.78;}
+.ux-data-row{display:flex;flex-wrap:wrap;gap:4px;}
+.ux-data-row .ux-btn{flex:1 1 auto;min-width:80px;}
+
+/* Almanac */
+.ux-almanac{grid-template-columns:1.5fr 1fr;grid-template-rows:auto 1fr;}
+.ux-summary{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr .85fr;gap:5px;}
+.ux-sumcard{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--btn-bg);min-width:0;display:flex;flex-direction:column;gap:2px;}
+.ux-sumcard b{font-size:10.5px;}
+.ux-sumcard span{font-size:8.5px;color:var(--bone-dim);line-height:1.25;}
+.ux-terr-mini{display:flex;flex-wrap:wrap;gap:3px;}
+.ux-terr-mini span{font-size:7.8px;border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:var(--bone-dim);display:inline-flex;align-items:center;gap:2px;}
+.ux-terr-mini span.done{color:var(--gold-hi);border-color:var(--gold-dim);}
+.ux-deeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start;}
+.ux-deed{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:6px;padding:3px 5px;min-width:0;background:rgba(0,0,0,.12);}
+.ux-deed .ic{flex:0 0 auto;width:16px;height:16px;display:flex;align-items:center;justify-content:center;color:var(--bone-dim);}
+.ux-deed .ic .ico{width:14px;height:14px;}
+.ux-deed .tx{flex:1;min-width:0;}
+.ux-deed .nm{font-size:8.8px;font-weight:700;line-height:1.2;color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-deed .ds{font-size:7.8px;line-height:1.2;color:var(--bone-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-deed .rw{font-size:8px;font-weight:800;color:var(--gold-hi);flex:0 0 auto;}
+.ux-deed.done{border-color:var(--gold-dim);background:var(--accent-soft);}
+.ux-deed.done .ic{color:var(--gold-hi);}
+.ux-guide{display:flex;flex-direction:column;gap:4px;min-height:0;}
+.ux-guidecard{border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:rgba(0,0,0,.10);}
+.ux-guidecard b{font-family:'Rye',Georgia,serif;font-size:9px;color:var(--gold-hi);letter-spacing:.02em;display:block;line-height:1.2;}
+.ux-guidecard span{font-size:8.1px;line-height:1.32;color:var(--bone-dim);display:block;}
+.ux-guidecard em{font-style:normal;color:var(--bone);}
+
+/* Pause */
+.ux-pause{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center;}
+.ux-pause .ux-pausehero{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;}
+.ux-pause .ux-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+.ux-pause .ux-stat{border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:var(--btn-bg);}
+.ux-pause .ux-stat b{display:block;font-family:'Rye',Georgia,serif;font-size:14px;color:var(--gold-hi);}
+.ux-pause .ux-stat span{font-size:8px;color:var(--bone-dim);}
+.ux-pause .ux-resume{min-height:64px;justify-content:center;}
+
+/* Roster */
+.ux-roster .ux-main{grid-template-rows:auto auto;align-content:center;}
+.ux-roster .ux-main{flex:1;}
+.ux-roster .ux-main.ux-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;}
+.ux-rider{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--btn-bg);display:flex;flex-direction:column;gap:4px;min-width:0;}
+.ux-rider .nm{font-family:'Rye',Georgia,serif;font-size:15px;color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ux-rider .st{font-size:8.8px;color:var(--bone-dim);display:flex;flex-wrap:wrap;gap:4px 10px;}
+.ux-rider .acts{display:flex;gap:4px;align-items:center;}
+.ux-rider .acts .ux-btn{flex:1;justify-content:center;}
+.ux-newrider{border:1px dashed var(--gold-dim);border-radius:10px;min-height:92px;justify-content:center;background:var(--btn-bg);}
+.ux-empty{grid-column:2/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--bone-dim);}
+.ux-ridergrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;}
+.ux-roster .ux-main{grid-template-rows:auto auto;align-content:center;}
+@media (max-width:900px){.ux-ridergrid{grid-template-columns:1fr 1fr;}}
+.ux-empty b{font-family:'Rye',Georgia,serif;font-size:15px;color:var(--bone);}
+
+@media (max-width:860px){
+ .ux-name{font-size:9.5px}
+ .ux-shop{grid-template-columns:1fr 1fr;}
+ .ux-shop>.ux-col:first-child{grid-column:1/-1;}
+ .ux-settings{grid-template-columns:1fr 1fr;}
+ .ux-settings .span2{grid-column:1/-1;}
+ .ux-roster .ux-main.ux-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
 </head>
 <body>
 <svg id="icoDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -7677,6 +7943,263 @@ function loop(ts){requestAnimationFrame(loop);pollGamepad();const raw=Math.min(3
   showSplash();
  requestAnimationFrame(loop);
 })();
+
+/* ===================== BUILD 39 UI/UX PASS — gridded, contained, no-scroll ===================== */
+let twoDStyle='vector';try{const q=localStorage.getItem('outlaw_2d_style');if(q==='cel'||q==='stack'||q==='vector')twoDStyle=q;}catch(e){}
+function ux2DStyle(){return twoDStyle==='cel'||twoDStyle==='stack'?twoDStyle:'vector';}
+flatArtStyle=function(){try{const q=new URLSearchParams(location.search).get('flat');if(q==='old'||q==='vector')return 'vector';if(q==='cel'||q==='stack')return q;return ux2DStyle();}catch(e){return ux2DStyle();}};
+flatArtOn=function(){try{const st=flatArtStyle();if(!view2d||st==='vector'||!window.Outlaw2DArt||!window.Outlaw2DArt.ready)return false;if(st==='cel'&&(!window.Outlaw2DCel||!window.Outlaw2DCel.ready))return false;return true;}catch(e){return false;}};
+function setViewMode(mode){
+ const m=['3d','vector','cel','stack'].indexOf(mode)>=0?mode:'3d';
+ view2d=m!=='3d';
+ if(m!=='3d'){twoDStyle=m;try{localStorage.setItem('outlaw_2d_style',m);}catch(e){}}
+ try{localStorage.setItem('outlaw_view',view2d?'2d':'3d');}catch(e){}
+ const mid=(gameState===STATE.PAUSED||settingsReturnTo==='pause');
+ const nm=m==='3d'?'3D diorama':(m==='vector'?'2D classic vector':(m==='cel'?'2D cel top-down':'2D top-down stack'));
+ toast(nm+' view'+(mid?' — from the next battle':''));
+ if(gameState===STATE.PAUSED)showPause();else if(gameState===STATE.SETTINGS)showSettings(true);
+}
+setView=function(){setViewMode(view2d?'3d':'vector');};
+function fitUX(){
+ const log=overlay.querySelector('.log');if(!log||log.classList.contains('splash'))return;
+ log.style.transform='';
+ let k=1;const vw=window.innerWidth,vh=window.innerHeight;
+ k=Math.min(k,(vw-4)/Math.max(1,log.offsetWidth),(vh-4)/Math.max(1,log.offsetHeight));
+ const els=[log,...log.querySelectorAll('*')];
+ for(const el of els){if(el!==log&&el.offsetParent===null)continue;if(el.classList&&(el.classList.contains('cos')||el.classList.contains('cosb')))continue;const cs=getComputedStyle(el),ch=el.clientHeight,cw=el.clientWidth;if(cs.overflowY!=='visible'&&ch>2&&el.scrollHeight>ch+6)k=Math.min(k,ch/el.scrollHeight);if(cs.overflowX!=='visible'&&cw>2&&el.scrollWidth>cw+6&&cs.textOverflow!=='ellipsis'&&cs.whiteSpace!=='nowrap')k=Math.min(k,cw/el.scrollWidth);}
+ if(k<0.994){log.style.transform='scale('+Math.max(0.22,k).toFixed(4)+')';}
+}
+const __uxShowScreen=showScreen;
+showScreen=function(html,keepScroll,extra){
+ __uxShowScreen(html,keepScroll,extra);
+ const log=overlay.querySelector('.log');if(!log)return;
+ if(log.querySelector('.ux-top')){const n=log.querySelector('.lognav');if(n)n.remove();}
+ fitUX();requestAnimationFrame(fitUX);setTimeout(fitUX,80);
+};
+window.addEventListener('resize',function(){clearTimeout(window.__uxFitT);window.__uxFitT=setTimeout(fitUX,60);});
+function uxMoney(){return '<span class="ux-pill gold">'+icn('coin')+' $'+Save.gold+'</span>';}
+function uxStars(){return '<span class="ux-pill">'+icn('star')+' '+totalStars()+'</span>';}
+function uxRiderChip(){return '<button type="button" class="ux-pill" onclick="showMain()" title="Switch rider">'+icn('hat')+' '+esc(Save.name)+'</button>';}
+function uxGear(ret){return '<button type="button" class="iconbtn" onclick="settingsReturnTo=\''+ret+'\';showSettings()" title="Settings" aria-label="Settings">'+icn('gear')+'</button>';}
+function uxTopbar(backLabel,backFn,meta,brand){
+ return '<div class="ux-top">'+(backLabel?'<button type="button" class="ux-back" onclick="'+backFn+'">'+icn('arrowLeft')+' '+backLabel+'</button>':'')+
+  (brand?'<div class="ux-brand">THE OUTLAW <span style="color:var(--gold-hi)">TRAIL</span></div>':'')+
+  '<div class="ux-sp"></div><div class="ux-meta">'+(meta||'')+'</div></div>';
+}
+function almanacBack(){if(settingsReturnTo==='pause')showPause();else if(settingsReturnTo==='main')showMain();else if(settingsReturnTo==='settings')showSettings();else showMenu();}
+
+/* ---------- Roster ---------- */
+showMain=function(){
+ gameState=STATE.MAIN;Snd.setSection('main');SlotMgr.migrate();
+ const slots=SlotMgr.list();let cards='';
+ for(const sl of slots){const nm=esc(sl.name),stars=Math.max(0,Number(sl.stars)||0),gold=Math.max(0,Number(sl.gold)||0);
+  cards+='<div class="ux-rider"><div class="nm">'+nm+'</div><div class="st"><span>'+icn('star')+' '+stars+' stars</span><span>'+icn('coin')+' $'+gold+'</span><span>'+rankName(stars)+'</span></div><div class="acts">'+
+   '<button type="button" class="ux-btn primary slim" onclick="loadSlot('+sl.slot+')"><b>'+icn('horse')+' RIDE</b></button>'+
+   '<button type="button" class="iconbtn" onclick="renameSlot('+sl.slot+')" title="Rename rider" aria-label="Rename '+nm+'">'+icn('pencil')+'</button>'+
+   '<button type="button" class="iconbtn danger" onclick="delSlot('+sl.slot+')" title="Delete rider" aria-label="Delete '+nm+'">'+icn('flame')+'</button></div></div>';}
+ if(!slots.length)cards+='<div class="ux-empty"><b>No riders yet</b><span>Every legend starts as a name in the dust.</span></div>';
+ cards+='<button type="button" class="ux-btn ux-newrider" onclick="showName()"><b>'+icn('horse')+' NEW RIDER</b><span>Start a new legend — your old riders stay safe</span></button>';
+ showScreen(uxTopbar('','','<span class="buildtag">Build '+BUILD_NO+'</span>'+themeButtonHTML()+uxGear('main'),true)+
+  '<div class="ux-main"><div class="ux-title-row"><div><div class="ux-kicker">THE RIDERS · SAVED ON THIS DEVICE</div><div class="ux-h1">YOUR <em>LEGENDS</em></div></div>'+
+  '<div class="ux-meta"><button type="button" class="ux-btn slim" onclick="settingsReturnTo=\'main\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b></button></div></div>'+
+  '<div class="ux-ridergrid">'+cards+'</div></div>',false,'ux-shell ux-roster');
+};
+
+/* ---------- Camp / main menu ---------- */
+showMenu=function(){
+ Save.flush();gameState=STATE.MENU;Snd.setSection('camp');
+ if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;
+ const ts=totalStars();const nextL=nextCampaignLevel(),nextBi=biomeOf(nextL),NB=BIOMES[CAMPAIGN_BIOMES[nextBi]],NJ=jobOf(nextL);
+ const nextBoss=isBossLevel(nextL),nextElite=isEliteLevel(nextL),nextCmdr=isCommanderLevel(nextL),nextStars=starsFor(nextL),finale=nextL===TOTAL_LEVELS&&nextStars>0;
+ const nextLabel=nextBoss?('Kingpin · '+BIOME_BOSSES[nextBi].nm):(nextElite?'Enforcer fight':(nextCmdr?'Lieutenant fight':NJ.nm));
+ let relics='';if(Save.relics.length){relics='<div class="ux-relics">'+Save.relics.map(r=>{const rl=RELIC_POOL.find(x=>x.id===r);return rl?'<span class="ux-relic">'+icn(rl.ico)+' '+rl.nm+'</span>':'';}).join('')+'</div>';}
+ showScreen(uxTopbar('','',uxRiderChip()+uxMoney()+uxStars()+themeButtonHTML()+uxGear('menu'),true)+
+  '<div class="ux-main ux-camp">'+
+   '<div class="ux-card hero"><div class="ux-hero-copy"><div class="ux-kicker">THE LONG RIDE · LEVEL '+nextL+' OF '+TOTAL_LEVELS+'</div><div class="ux-h1">'+NB.name.toUpperCase()+'</div>'+
+    '<div class="ux-sub"><b style="color:var(--bone)">'+nextLabel+'</b> · '+(DIFF[difficulty]?DIFF[difficulty].name:'')+' difficulty · '+('★'.repeat(nextStars)+'☆'.repeat(3-nextStars))+'</div>'+relics+'</div>'+
+    '<div class="ux-hero-actions"><button type="button" class="ux-btn primary big" onclick="pickLevel('+nextL+')"><b>'+icn(finale?'arrowRight':'play')+(finale?' REPLAY FINALE':' CONTINUE')+'</b><span>'+(finale?'Replay the finale':(nextStars?'Replay for a better ride':'Next ride'))+'</span></button>'+
+    '<button type="button" class="ux-btn big" onclick="openLevels()"><b>'+icn('map')+' TRAIL</b><span>Level select · difficulty</span></button></div></div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('cactus')+' ENDLESS RIDES</span><span class="ux-note">No campaign stars — just survival</span></div>'+
+    '<div class="ux-tiles"><button type="button" class="ux-tile" onclick="startMode(\'hunt\')"><b>'+icn('cactus')+' RANGE WAR</b><span>Endless survival</span></button>'+
+    '<button type="button" class="ux-tile" onclick="startMode(\'escort\')"><b>'+icn('wagon')+' WAGON TRAIN</b><span>Protect the caravan</span></button>'+
+    '<button type="button" class="ux-tile" onclick="startMode(\'assassin\')"><b>'+icn('skull')+' BOUNTY HUNT</b><span>Bring down the marked man</span></button>'+
+    '<button type="button" class="ux-tile" onclick="startMode(\'hill\')"><b>'+icn('homestead')+' HOMESTEAD</b><span>Defend against 8 waves</span></button></div></div>'+
+   '<div class="ux-card town"><div class="ux-card-head"><span class="ux-kicker">'+icn('store')+' TOWN &amp; RECORDS</span><span class="ux-note">All goods · all deeds · one place each</span></div>'+
+    '<div class="ux-tiles"><button type="button" class="ux-tile" onclick="showShop()"><b>'+icn('store')+' TRADING POST</b><span>Guns · gunsmith · saddlebags · posse · outfitter — one till, no tabs</span></button>'+
+    '<button type="button" class="ux-tile" onclick="settingsReturnTo=\'menu\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b><span>Deeds, territories &amp; the field guide</span></button></div></div>'+
+   '<div class="ux-card" style="grid-column:1/-1"><div class="ux-card-head"><span class="ux-kicker">'+icn('star')+' THE TRAIL SO FAR</span><span class="ux-note">Your riders, posse and progress at a glance</span></div><div class="ux-stats"><div class="ux-stat"><b>'+CAMPAIGN_BIOMES.filter(function(_,i){return starsFor((i+1)*LEVELS_PER_BIOME)>0;}).length+' / 10</b><span>territories taken</span></div><div class="ux-stat"><b>'+ts+'</b><span>stars earned</span></div><div class="ux-stat"><b>'+ACH_DEF.filter(function(a){return !!Save.ach[a.id];}).length+' / '+ACH_DEF.length+'</b><span>deeds earned</span></div><div class="ux-stat"><b>'+Save.escortSlots+'</b><span>posse riders</span></div></div></div>'+
+  '</div>',false,'ux-shell');
+};
+
+/* ---------- Level select ---------- */
+showLevels=function(keepScroll){
+ gameState=STATE.LEVELS;Snd.setSection('levels');
+ if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;
+ const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+ lvlExpand=clamp(lvlExpand,0,9);lvlChunk=clamp(lvlChunk,0,4);
+ const nextL=nextCampaignLevel();
+ const diffs=DIFF_META.map(function(d){return '<button type="button" class="ux-dchip'+(difficulty===d.id?' sel':'')+'" onclick="setDiff(\''+d.id+'\')" title="'+d.tip+'"><b>'+icn(d.ico)+' '+d.nm.toUpperCase()+'</b><span>Rewards ×'+DIFF[d.id].reward+'</span></button>';}).join('');
+ let biomes='';
+ CAMPAIGN_BIOMES.forEach(function(bi,idx){const b=BIOMES[bi],firstL=idx*LEVELS_PER_BIOME+1,un=unlockedFor(firstL);let bs=0;for(let n=0;n<LEVELS_PER_BIOME;n++)bs+=starsFor(firstL+n);
+  biomes+='<button type="button" class="ux-biome'+(idx===lvlExpand?' sel':'')+(un?'':' locked')+'" onclick="setLvlBiome('+idx+')"><b>'+b.name+'</b><span class="bmeta"><span>Tier '+ROMAN[idx]+'</span><span>'+bs+'/'+(LEVELS_PER_BIOME*3)+' ★</span></span></button>';});
+ const bi=CAMPAIGN_BIOMES[lvlExpand],b=BIOMES[bi],firstL=lvlExpand*LEVELS_PER_BIOME+1;
+ let biomeStars=0;for(let n=0;n<LEVELS_PER_BIOME;n++)biomeStars+=starsFor(firstL+n);
+ let chapters='';for(let c=0;c<5;c++){let cs=0;for(let n=0;n<10;n++)cs+=starsFor(firstL+c*10+n);const here=nextL>=firstL+c*10&&nextL<firstL+c*10+10;
+  chapters+='<button type="button" class="ux-chapter'+(c===lvlChunk?' sel':'')+(here?' next':'')+'" onclick="setLvlChunk('+c+')"><b>'+(c*10+1)+'–'+(c*10+10)+'</b><span>'+cs+'/30 ★</span></button>';}
+ let tiles='';for(let n=0;n<10;n++){const L=firstL+lvlChunk*10+n,u2=unlockedFor(L),st=starsFor(L),boss=isBossLevel(L),elite=isEliteLevel(L),cmdr=isCommanderLevel(L),jb=levelJob(L);
+  const mark=boss?'skull':(elite?'diamond':(cmdr?'flag':(jb!=='raid'?JOBS[jb].ico:'')));
+  const kind=boss?'Kingpin fight':elite?'Enforcer fight':cmdr?'Lieutenant fight':JOBS[jb].nm;
+  tiles+='<button type="button" class="ux-lvl'+(boss?' boss':(cmdr||elite?' commander':''))+(st?' taken':'')+(L===nextL&&!st?' next':'')+'" '+(u2?'onclick="pickLevel('+L+')"':'disabled')+' title="Level '+L+' · '+kind+' · '+st+'/3 stars"><span class="mk">'+(mark?icn(mark):'')+'</span><b>'+L+'</b><span class="st">'+('★'.repeat(st)+'☆'.repeat(3-st))+'</span></button>';}
+ showScreen(uxTopbar('CAMP','showMenu()',uxMoney()+uxStars(),false)+
+  '<div class="ux-main ux-levels">'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">THE LONG RIDE · '+DIFF[difficulty].name+'</span></div><div class="ux-h1" style="font-size:clamp(22px,2.7vw,34px)">CHOOSE YOUR <em>COUNTRY</em></div>'+
+    '<div class="ux-diffs">'+diffs+'</div><div class="ux-kicker" style="margin-top:2px">TERRITORIES</div><div class="ux-biomes">'+biomes+'</div>'+
+    '<div class="ux-legend"><span>'+icn('flag')+' lieutenant · every 10th</span><span>'+icn('diamond')+' enforcer · every 25th</span><span>'+icn('skull')+' kingpin · every 50th</span></div></div>'+
+   '<div class="ux-card"><div class="ux-territory"><div class="ux-territory-head"><div><div class="ux-kicker">TIER '+ROMAN[lvlExpand]+' · '+TIER_NAMES[lvlExpand]+'</div><div class="ux-h2">'+b.name.toUpperCase()+'</div></div><span class="ux-pill gold">'+biomeStars+' / '+(LEVELS_PER_BIOME*3)+' ★</span></div>'+
+    '<div class="ux-chapters">'+chapters+'</div><div class="ux-lvls">'+tiles+'</div>'+
+    '<div class="ux-levels-foot"><div class="ux-legend"><span>'+icn('wagon')+' Wagon Run</span><span>'+icn('skull')+' Bounty</span><span>'+icn('fort')+' Hold the Station</span><span>'+icn('flame')+' Burn them out</span></div>'+
+    '<button type="button" class="ux-btn slim" onclick="showMenu()"><b>'+icn('house')+' CAMP</b></button></div></div></div></div>',false,'ux-shell');
+};
+
+/* ---------- Trading Post: one roof, no tabs ---------- */
+showShop=function(keepScroll){
+ gameState=STATE.SHOP;Snd.setSection('camp');
+ let guns='';for(const gid in GUNS){const G=GUNS[gid],owned=G.cost===0||Save.owned['gun_'+gid],eq=Save.gun===gid;
+  const btn=eq?'<button type="button" class="ux-buy" disabled>CARRIED</button>':(owned?'<button type="button" class="ux-buy" onclick="buyGun(\''+gid+'\')">CARRY</button>':'<button type="button" class="ux-buy" onclick="buyGun(\''+gid+'\')" '+((Save.gold<G.cost)?'disabled':'')+'>'+icn('coin')+' '+G.cost+'</button>');
+  guns+='<div class="ux-item" title="'+G.ds+'"><div class="ux-ii"><b>'+icn(G.ic)+' '+G.nm+'</b><span>DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s</span></div>'+btn+'</div>';}
+ let upgrades='';for(const def of UPG_DEF){const lv=Save.upgLv(def.id),cost=Save.upgCost(def),mx=def.max&&lv>=def.max;
+  const btn=mx?'<button type="button" class="ux-buy" disabled>MAX</button>':'<button type="button" class="ux-buy" onclick="buyUpg(\''+def.id+'\')" '+((Save.gold<cost)?'disabled':'')+'>'+icn('coin')+' '+cost+'</button>';
+  upgrades+='<div class="ux-item" title="'+def.ds+'"><div class="ux-ii"><b>'+icn(def.ic)+' '+def.nm+'</b><span>Lv '+lv+(def.max?'/'+def.max:'')+' · '+def.ds+'</span></div>'+btn+'</div>';}
+ let supplies='';for(const id in PROVISIONS){const P=PROVISIONS[id],n=provHave(id),cost=provCost(id);
+  supplies+='<div class="ux-item" title="'+P.ds+'"><div class="ux-ii"><b>'+icn(P.ico)+' '+P.nm+(n?' ×'+n:'')+'</b><span>'+P.ds+' · in bags '+n+'/9</span></div><button type="button" class="ux-buy" onclick="buyProv(\''+id+'\')" '+((Save.gold<cost||n>=9)?'disabled':'')+'>'+(n>=9?'FULL':icn('coin')+' '+cost)+'</button></div>';}
+ let training='';for(const cid in ESCORT_CLASSES){const c=ESCORT_CLASSES[cid],lv=classLv(cid),cost=trainCost(cid),mx=lv>=TRAIN_MAX;
+  training+='<div class="ux-item" title="'+c.ds+'"><div class="ux-ii"><b>'+icn(c.ico)+' '+c.nm+'</b><span>Lv '+lv+'/'+TRAIN_MAX+' · HP '+c.hp+' · DMG '+c.dmg+' · SPD '+c.spd+'</span></div><button type="button" class="ux-buy sm" onclick="buyTraining(\''+cid+'\')" '+((mx||Save.gold<cost)?'disabled':'')+'>'+(mx?'MAX':icn('coin')+' '+cost)+'</button></div>';}
+ const nextSlot=Save.escortSlots+1,nextCost=SHOP_SLOT_COSTS[nextSlot]||0;
+ const slotRow=nextSlot<=8?'<div class="ux-item"><div class="ux-ii"><b>'+icn('group')+' Posse size — '+Save.escortSlots+' / 8</b><span>Next: ride with '+nextSlot+' at your back</span></div><button type="button" class="ux-buy" onclick="buySlot('+nextSlot+','+nextCost+')" '+((Save.gold<nextCost)?'disabled':'')+'>'+icn('coin')+' '+nextCost+'</button></div>':'<div class="ux-item"><div class="ux-ii"><b>'+icn('group')+' Full posse — 8 riders</b><span>Every slot unlocked</span></div></div>';
+ showScreen(uxTopbar('CAMP','showMenu()',uxMoney()+themeButtonHTML(),false)+
+  '<div class="ux-title-row"><div><div class="ux-kicker">MAIN STREET · EVERYTHING UNDER ONE ROOF</div><div class="ux-h1">THE TRADING <em>POST</em></div></div><div class="ux-note" style="max-width:300px;text-align:right">Gunsmith, outfitter, saddlebags and posse<br>all on one board — buy in place, no tabs.</div></div>'+
+  '<div class="ux-main ux-shop">'+
+   '<div class="ux-col"><div class="ux-card ux-outfit"><div class="ux-card-head"><span class="ux-kicker">'+icn('hat')+' RIDER &amp; OUTFITTER</span><span class="ux-note">tap a swatch to preview</span></div>'+outfitPreviewHTML()+'<div class="outfit-cats">'+outfitCatsHTML()+'</div></div></div>'+
+   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">carried gun fires every shot</span></div><div class="ux-grid ux-g2">'+guns+'</div></div>'+
+    '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('wrench')+' GUNSMITH</span><span class="ux-note">permanent upgrades</span></div><div class="ux-grid ux-g2">'+upgrades+'</div></div></div>'+
+   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('bottle')+' SADDLEBAGS</span><span class="ux-note">pack at the muster</span></div><div class="ux-grid">'+supplies+'</div></div>'+
+    '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('group')+' POSSE</span><span class="ux-note">size &amp; training</span></div><div class="ux-grid">'+slotRow+'</div><div class="ux-grid ux-g2">'+training+'</div></div></div>'+
+  '</div>',false,'ux-shell');
+ drawOutfitPreview();
+};
+
+/* ---------- Settings: one grid, no tabs ---------- */
+function uxSetBtn(name,desc,fn,val){return '<div class="ux-set"><div class="ux-set-info"><div class="ux-set-name">'+name+'</div><div class="ux-set-desc">'+desc+'</div></div><div class="ux-set-ctl"><button type="button" class="ux-toggle" onclick="'+fn+'">'+val+'</button></div></div>';}
+function uxSetRng(id,name,desc,min,max,val,fn){return '<div class="ux-set"><div class="ux-set-info"><div class="ux-set-name"><label for="'+id+'">'+name+'</label></div><div class="ux-set-desc">'+desc+'</div></div><div class="ux-set-ctl"><input class="ux-range" id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+fn+'"><span class="ux-val">'+val+'%</span></div></div>';}
+showSettings=function(keepScroll){
+ gameState=STATE.SETTINGS;if(settingsReturnTo!=='pause')Snd.setSection('camp');
+ const touch=isTouchDev();const curMode=!view2d?'3d':ux2DStyle();
+ const viewOpts=[['3d','view3d','3D','Original 3D models'],['vector','view2d','VECTOR','Classic 2D art'],['cel','hat','CEL','Top-down cel'],['stack','layers','STACK','Top-down slices']];
+ let vg='';for(const v of viewOpts)vg+='<button type="button" class="ux-viewopt'+(curMode===v[0]?' sel':'')+'" onclick="setViewMode(\''+v[0]+'\')">'+icn(v[1])+'<b>'+v[2]+'</b><small>'+v[3]+'</small></button>';
+ let display='<div class="ux-card span2"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW &amp; DISPLAY</span><span class="ux-note">VIEW takes effect from the next battle · 2D Vector is the original drawn view</span></div><div class="ux-viewgrid">'+vg+'</div>';
+ if(G3.ok){
+  display+=uxSetRng('set-zoom','Field Zoom','See more of the range. Wheel or −/= also zooms in a fight.',55,150,Math.round(savedZoom()*100),'setZoomSlider(this.value,this)');
+  display+=uxSetRng('set-tilt','Tilt-Shift Strength','Soft focus at the top and bottom of the picture.',0,100,G3.getBlur(),'setTiltShift(this.value,this)');
+  display+=uxSetBtn('Graphics','Shadow and scenery detail.','cycleGraphics()','GRAPHICS: '+['LOW','MEDIUM','HIGH'][G3.getQuality()]);
+  display+=uxSetBtn('Smooth Frames','Softens the picture briefly when the frame rate drops.','setFx(\'dyn\')','SMOOTH: '+(perf.on?'AUTO':'OFF'));
+ }
+ display+=uxSetBtn('Frame Counter','Shows frames per second during a fight.','setFx(\'fps\')','FPS: '+(perf.show?'ON':'OFF'))+'</div>';
+ let audio='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('music')+' AUDIO</span></div>'+
+  uxSetRng('set-music','Music','The frontier score.',0,100,Math.round(lsNum('horde_music',0.18)*100),'setVol(\'music\',this.value,this)')+
+  uxSetRng('set-sfx','Effects','Gunfire, hits, wildlife and menus.',0,100,Math.round(lsNum('horde_sfx',0.75)*100),'setVol(\'sfx\',this.value,this)')+'</div>';
+ let controls='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('controller')+' CONTROLS</span></div>'+
+  uxSetBtn('Aim Lock','Point near a rider and the sights snap to him, leading the shot. Turn off for precise manual aim.','setInp(\'assist\')','AIM LOCK: '+(aimLockOn()?'ON':'OFF'))+
+  uxSetBtn('Fire Mode',fireModeIs()==='hold'?'Hold to settle for a truer shot, release to fire.':'Auto-fire while held — faster, wilder, weaker.','setFireMode(\''+(fireModeIs()==='hold'?'tap':'hold')+'\')',fireModeIs()==='hold'?'HOLD &amp; RELEASE':'TAP TO FIRE')+
+  uxSetBtn('Steering','Screen-relative direct steering, or tank steering.','setInp(\'padsteer\')','STEER: '+(padOpts.steer==='direct'?'DIRECT':'TANK'))+
+  uxSetBtn('Spur Key','Hold Shift to spur, or tap to toggle it.','setInp(\'sprint\')','SHIFT: '+(sprintHold?'HOLD TO SPUR':'TAP TO TOGGLE'))+
+  uxSetRng('set-vib','Vibration','Rumble strength on a connected controller.',0,100,Math.round(padOpts.vib*100),'setVib(this.value,this)')+'</div>';
+ let feedback='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('spark')+' FEEDBACK</span></div>'+
+  uxSetBtn('Slow Motion','Time drags on kingpins, the last man and hot streaks.','setFx(\'slow\')','SLOW MOTION: '+(fxOpts.slow?'ON':'OFF'))+
+  uxSetRng('set-shake','Camera Kick','How far shots and hits move the camera.',0,150,Math.round(fxOpts.shake*100),'setShake(this.value,this)')+'</div>';
+ let data='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('book')+' ALMANAC &amp; DATA</span></div>'+
+  '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="settingsReturnTo=\'settings\';showAlmanac()"><b>'+icn('book')+' DEEDS &amp; GUIDE</b></button>'+
+  '<button type="button" class="ux-btn" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT</b></button>'+
+  '<button type="button" class="ux-btn" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT</b></button></div>'+
+  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click settle/fire · F Cover · G Fan Fire · C/1-2-3 load · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB/D-pad load, START pause.</div></div>';
+ let touchCard='';
+ if(touch){touchCard='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('sliders')+' TOUCH</span></div>'+
+  uxSetBtn('Smart Load','Automatically arm dynamite when you line up on a camp.','setSmartLoad('+(touchCfg().smart?'false':'true')+')','SMART LOAD: '+(touchCfg().smart?'ON':'OFF'))+
+  uxSetBtn('Aim Stick','Hold to aim and lift to shoot, or cancel by dragging back.','setStickFire('+(touchCfg().stickFire?'false':'true')+')',touchCfg().stickFire?'AIMS &amp; FIRES':'AIMS ONLY')+
+  uxSetBtn('Auto-Landscape','Prefer landscape during fights on touch screens.','setAutoLandscape('+(touchCfg().auto?'false':'true')+')','AUTO-LANDSCAPE: '+(touchCfg().auto?'ON':'OFF'))+
+  '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="layoutReturnTo=settingsReturnTo;showTouchLayout()"><b>'+icn('controller')+' OPEN TOUCH EDITOR</b></button></div></div>';}
+ showScreen(uxTopbar('BACK','settingsBack()',uxMoney()+themeButtonHTML(),false)+
+  '<div class="ux-title-row"><div><div class="ux-kicker">SETTINGS · ONE BOARD, NO TABS</div><div class="ux-h1">SOUND &amp; <em>SADDLE</em></div></div><div class="ux-note" style="text-align:right;max-width:280px">Everything fits on one grid.<br>Changes save as you make them.</div></div>'+
+  '<div class="ux-main ux-settings">'+display+audio+controls+feedback+data+touchCard+'</div>',false,'ux-shell');
+};
+
+/* ---------- Almanac: Deeds + Territories + Field Guide in one grid ---------- */
+function showAlmanac(){
+ gameState=STATE.ACH;Snd.setSection('camp');
+ const earned=ACH_DEF.filter(a=>Save.ach[a.id]).length;const R=mountRecord();const bestHaul=Save.counters.bestCaravan||0;
+ let terr='';CAMPAIGN_BIOMES.forEach(function(bi,idx){const b=BIOMES[bi],bossL=(idx+1)*LEVELS_PER_BIOME,done=starsFor(bossL)>0,seen=unlockedFor(idx*LEVELS_PER_BIOME+1);if(!seen&&!done)return;
+  terr+='<span class="'+(done?'done':'')+'" title="'+(done?'Taken':'In progress')+'">'+icn(done?'flag':'compass')+' '+b.name+'</span>';});
+ if(!terr)terr='<span>No territory seen yet</span>';
+ const mountTxt=R.won+' wins · '+R.lost+' losses · '+R.kills+' outlaws · $'+R.gold+' taken'+(R.best?' · best '+Math.floor(R.best/60)+':'+('0'+(R.best%60)).slice(-2):'')+(bestHaul?' · wagon haul $'+bestHaul:'');
+ const deedCards=ACH_DEF.map(function(a){const done=!!Save.ach[a.id];return '<div class="ux-deed'+(done?' done':'')+'" title="'+a.ds+'"><span class="ic">'+icn(done?'check':a.ic)+'</span><div class="tx"><div class="nm">'+a.nm+'</div><div class="ds">'+a.ds+'</div></div><span class="rw">'+(done?'✓':('+'+a.rw))+'</span></div>';}).join('');
+ const guide=[
+  ['Riding','<em>WASD / arrows</em> ride; hold <em>SHIFT</em> to spur (or tap-to-toggle). Hills change speed and shot strength. Stamina burns when sprinting — and gives you away at night.'],
+  ['Shooting','Aim is separate from steering. <em>Hold &amp; release</em> to settle a truer shot; tap-fire is faster and wilder. <em>Aim Lock</em> snaps to a nearby rider. Watch your reload and reach.'],
+  ['Loads &amp; Guns','<em>C</em> or <em>1-2-3</em> picks Rifle Round, Buckshot or Dynamite. Dynamite burns camps and buildings; every new battle starts on the main gun. Buy and carry guns in the Trading Post.'],
+  ['Posse &amp; Saddlebags','Train posse classes at the Trading Post. Same class = Company bonus; mixed = Mixed Outfit. Pack Saddlebags before a job — dynamite, tonic, scout report and a hired gun last one ride.'],
+  ['Wagon Run &amp; Jobs','Wagon Run: keep the wagon rolling — only a Sawbones can patch its hull. Bounty Hunt: three camps at night, silence first. Hold the Homestead: eight waves. Range War: endless survival; the medicine wagon heals.'],
+  ['Frontier &amp; Controls','<em>F</em> Cover · <em>G</em> Fan Fire · <em>Q</em> over-shoulder · wheel/−= zoom · <em>ESC</em> pause. Controller: sticks ride/aim, RT/A fires, LT/B covers, LB Fan Fire, RB/D-pad load, START pauses. Menus: D-pad, A, B.']
+ ].map(function(g){return '<div class="ux-guidecard"><b>'+g[0]+'</b><span>'+g[1]+'</span></div>';}).join('');
+ showScreen(uxTopbar('BACK','almanacBack()',uxMoney()+themeButtonHTML(),false)+
+  '<div class="ux-main ux-almanac">'+
+   '<div class="ux-summary"><div class="ux-sumcard"><b>Territories</b><div class="ux-terr-mini">'+terr+'</div></div><div class="ux-sumcard"><b>'+esc(R.nm)+' — your horse</b><span>'+mountTxt+'</span><span>'+rankName(totalStars())+' · '+totalStars()+' ★</span></div><div class="ux-sumcard"><b>Deeds — '+earned+' / '+ACH_DEF.length+'</b><span>Every deed pays gold once. Finish the list to complete the ledger.</span></div></div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('book')+' THE LEDGER · DEEDS OF RENOWN</span><span class="ux-note">'+earned+' of '+ACH_DEF.length+' earned</span></div><div class="ux-deeds">'+deedCards+'</div></div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('map')+' THE TRAIL GUIDE</span><span class="ux-note">everything you need, in one place</span></div><div class="ux-guide">'+guide+'</div></div>'+
+  '</div>',false,'ux-shell');
+}
+showAch=function(){showAlmanac();};
+showGuide=function(){showAlmanac();};
+
+/* ---------- Muster / posse ---------- */
+showEscortSelect=function(keepScroll){
+ gameState=STATE.ESCORT;Snd.setSection('muster');
+ const used=Save.escortLoadout.slice(0,Save.escortSlots),syn=computeSynergy();
+ if(escortOpenSlot<0||escortOpenSlot>=Save.escortSlots)escortOpenSlot=0;
+ const modeNames={campaign:'The Long Ride · Level '+pendingLevel+' · '+DIFF[difficulty].name,hunt:'Range War',escort:'The Wagon Train — Endless Run',assassin:'Bounty Hunt',hill:'Hold the Homestead',tutorial:'The Tutorial'};
+ let slots='';for(let i=0;i<Save.escortSlots;i++){const cid=used[i]||'kheshig',c=ESCORT_CLASSES[cid];
+  slots+='<button type="button" class="ux-slot'+(escortOpenSlot===i?' sel':'')+'" onclick="escortOpenSlot='+i+';showEscortSelect(true)" aria-pressed="'+(escortOpenSlot===i)+'"><span class="ic">'+icn(c.ico)+'</span><span style="min-width:0"><small>RIDER '+(i+1)+'</small><b>'+c.nm+'</b><span>HP '+c.hp+' · DMG '+c.dmg+' · SPD '+c.spd+'</span></span></button>';}
+ let classes='';for(const key in ESCORT_CLASSES){const c=ESCORT_CLASSES[key],on=(used[escortOpenSlot]||'kheshig')===key;
+  classes+='<button type="button" class="ux-class'+(on?' sel':'')+'" onclick="pickEscort('+escortOpenSlot+',\''+key+'\')" aria-pressed="'+on+'"><b>'+icn(c.ico)+' '+c.nm+'</b><span>'+c.ds+'</span></button>';}
+ let packs='';let anyPack=false;for(const id in PROVISIONS){const n=provHave(id);if(!n)continue;anyPack=true;const on=provPacked(id);
+  packs+='<button type="button" class="ux-packchip'+(on?' sel':'')+'" onclick="togglePack(\''+id+'\')" aria-pressed="'+on+'">'+icn(PROVISIONS[id].ico)+' '+PROVISIONS[id].nm+' ×'+n+' · '+(on?'packed':'left in town')+'</button>';}
+ if(!anyPack)packs='<span class="ux-note">Saddlebags empty — buy provisions in the Trading Post.</span>';
+ const diff= pendingMode==='campaign'?'':'<div class="ux-diffs">'+DIFF_META.map(function(d){return '<button type="button" class="ux-dchip'+(difficulty===d.id?' sel':'')+'" onclick="setModeDiff(\''+d.id+'\')"><b>'+d.nm.toUpperCase()+'</b><span>Rewards ×'+DIFF[d.id].reward+'</span></button>';}).join('')+'</div>';
+ showScreen(uxTopbar((pendingMode==='campaign'?'TRAIL':'CAMP'),(pendingMode==='campaign'?'showLevels()':'showMenu()'),uxMoney()+themeButtonHTML(),false)+
+  '<div class="ux-title-row"><div><div class="ux-kicker">'+modeNames[pendingMode]+'</div><div class="ux-h1">RIDE WITH A <em>POSSE</em></div></div><div class="ux-note" style="text-align:right;max-width:280px">Pick a rider slot, choose a trade on the right,<br>then pack saddlebags and ride out.</div></div>'+
+  '<div class="ux-main ux-muster">'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('group')+' YOUR POSSE · '+Save.escortSlots+' RIDERS</span><span class="ux-note">tap a rider to edit</span></div><div class="ux-slotgrid">'+slots+'</div></div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('target')+' RIDE ORDER · RIDER '+(escortOpenSlot+1)+'</span><span class="ux-note">one trade each</span></div><div class="ux-classgrid">'+classes+'</div></div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('flag')+' BRIEFING</span></div><div class="ux-brief">'+briefingHTML()+'</div>'+diff+'<div class="ux-kicker" style="margin-top:2px">SADDLEBAGS</div><div class="ux-packrow">'+packs+'</div><div class="ux-syn">'+(syn.type==='none'?icn('diamond'):icn('flag'))+' '+syn.desc+'</div>'+
+    '<div class="ux-launch" style="display:flex;gap:5px"><button type="button" class="ux-btn primary big" onclick="launchBattle()"><b>'+icn('horse')+' RIDE OUT</b><span>'+Save.escortSlots+' riders · '+(syn.type==='regiment'?'Company bonus':syn.type==='versatile'?'Mixed Outfit bonus':syn.type==='tumen'?'Full Complement bonus':'no bonus')+'</span></button></div></div>'+
+  '</div>',false,'ux-shell');
+};
+
+/* ---------- Pause ---------- */
+showPause=function(){
+ clearTouchInput();gameState=STATE.PAUSED;Snd.setSection('paused');
+ const modeLabel=gameMode==='campaign'?('Level '+curLevel+' · '+DIFF[difficulty].name):({hunt:'Range War',escort:'Wagon Run',assassin:'Bounty Hunt',hill:'Hold the Homestead',tutorial:'The Tutorial'})[gameMode];
+ const curMode=!view2d?'3d':ux2DStyle();
+ const vopt=[['3d','3D'],['vector','VECTOR'],['cel','CEL'],['stack','STACK']].map(function(v){return '<button type="button" class="ux-viewopt'+(curMode===v[0]?' sel':'')+'" onclick="setViewMode(\''+v[0]+'\')"><b>'+v[1]+'</b></button>';}).join('');
+ showScreen(uxTopbar('','',uxRiderChip()+uxMoney(),true)+
+  '<div class="ux-main ux-pause">'+
+   '<div class="ux-card ux-pausehero"><div><div class="ux-kicker">PAUSED · '+modeLabel+'</div><div class="ux-h1">REINS <em>DOWN</em></div></div><button type="button" class="ux-btn primary big ux-resume" onclick="resumeGame()"><b>'+icn('horse')+' BACK IN THE SADDLE</b><span>Return to the fight</span></button></div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">THIS RIDE</span><span class="ux-note">'+rankName(totalStars())+'</span></div><div class="ux-stats"><div class="ux-stat"><b>$'+runGold+'</b><span>gold this ride</span></div><div class="ux-stat"><b>'+runKills+'</b><span>outlaws down</span></div><div class="ux-stat"><b>'+Math.round(runDamageTaken)+'</b><span>damage taken</span></div></div>'+
+    '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="settingsReturnTo=\'pause\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b></button><button type="button" class="ux-btn" onclick="settingsReturnTo=\'pause\';showSettings()"><b>'+icn('gear')+' SETTINGS</b></button></div>'+
+    '<button type="button" class="ux-btn" onclick="confirmAbandon(this)"><b>'+icn('house')+' RIDE BACK TO TOWN</b><span>Abandon the ride</span></button>'+(gameMode==='tutorial'?'<button type="button" class="ux-btn" onclick="showMenu()"><b>'+icn('arrowRight')+' SKIP THE LESSON</b><span>Leave the tutorial</span></button>':'')+'</div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW</span><span class="ux-note">takes effect next battle</span></div><div class="ux-viewgrid">'+vopt+'</div>'+
+    (touchMode?'<div class="ux-data-row"><button type="button" class="ux-btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>'+icn('controller')+' TOUCH CONTROLS</b><span>Move the on-screen buttons</span></button></div>':'')+
+    '<div class="ux-note">Resume returns to the fight. 2D Vector is the classic drawn view; Cel and Stack are the top-down art modes.</div></div>'+
+  '</div>',false,'ux-shell');
+};
 </script>
 </body>
 </html>
