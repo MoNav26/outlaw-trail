@@ -6,25 +6,34 @@ A single-file mounted Western gunfighting browser game built with embedded Three
 
 ![The Outlaw Trail frontier landing screen](screenshots/build39-frontier.jpg)
 
-### 2D view is now a first-class art mode
-- **2D styles — Classic Vector is the default again (18 Dec 2026):** the original painted/vector 2D renderer (`paintHorse`, vector camp, flat grass — the old 2D view) was never deleted; it is selectable in Settings → View and is the default 2D style. **Cel Top-Down** and **Top-Down Stack** remain as alternatives.
-- **Cel top-down 2D:** draws cel-shaded top-down sprites baked from the Build 33 models — players/allies/enemies, full wagons, the 123 px Wagon Run wagon+oxen rig, camp ring, wild horses, wolves, foxes, trees, boulders, bushes, tall grass, the medicine-wagon shrine, and ink-drawn props/pickups — over a biome-tinted textured grass tile and a new tileable dirt road.
-- **Both:** `?flat=stack` uses top-down slice stacks of the same models and the same boxes (wagon 28, rig 32, riders 32, horse 20, wolf 14, fox 10, shrine 32, trees 24/20, rocks 14/12, bush 10, grass 10); `?flat=cel` forces cel; `?flat=old` (or no flag with the default Vector style) uses the classic vector renderer. Cel and Stack use identical sizes.
-- **Scale & congruence:** 1 HL = horse+rider top-view length = 58 px @ camZoom 1; every 2D item is in the `ART2D` table and ×camZoom (0.82 in battle). Vehicles use a uniform 1.55× readability factor; oxen are the real Build 33 `oxGeo` pair + yoke at the 3D rig's own scale. Full audit: `Previews/2D_View_Refinement/SCALE_AUDIT.md`. 3D view untouched.
+### 2D view — one combined mode (18 Dec 2026)
+- **Two views only: 3D and 2D combined.** Settings → View and Pause → View offer **3D** (original Build 33 models) or **2D** (combined). The 4-way Vector/Cel/Stack selector is gone; `twoDStyle`, `?flat` and `outlaw_2d_style` no longer change the view. 2D persists via `outlaw_view=2d`.
+- **Landscape from the cel/stack art:** world-sticky textured grass tile, world-anchored cel road strip (112 px), cel scatter trees/rocks/bushes, map boulders and grass cover. The new frontier landscape is kept as-is.
+- **Models from the original 2D vector art:** player, posse, enemies, horses, camp ring + wagons + fire/flag, wagon + ox team, wild herds, wolf packs/wolves, foxes, healing shrine, gold pickups, power-ups and props all use the old vector draw code. The cel/stack early-return branches for those entities are bypassed (the old cel draw helpers remain in the file but are unused).
+- **Brought to scale:** vector models are scaled to sit with the cel landscape — riders ×1.45, wagons ×1.35, wild herds ×1.35, packs/wolves ×1.25, fox ×1.3, shrine/pickups/props ×1.2; camp rings stay at gameplay radius. Scale reference stays 1 HL = horse+rider 58 px @ camZoom 1 for the cel landscape; vector riders now read at ~45–55 px next to it.
+- **Unchanged:** 3D view; landscape sizes; collision; HUD; the rest of the frontier. See `Previews/Build_39_Combined_2D_and_Gunbelt/combined-2d-board.png`.
 
 ### UI/UX pass (18 Dec 2026) — one board, fewer buttons, no scroll
 - **All menus contained on one grid**: a shared fixed board (max 1420×880 inside 96vw/94dvh), CSS-grid cards, one top bar, no inner scroll areas. `fitUX()` measures overflow after every screen/resize and scales only if a screen cannot fit; at 1280×800+ every menu renders at 1.00 with no scroll. Tested 1920×1080, 1440×900, 1366×768, 1280×800, 1024×640, 900×600 and 768×1024 — document scroll never exceeds the viewport.
 - **Trading Post consolidated into one till**: no tabs — Outfitter live 3D preview + every swatch, Armory (4 guns), Gunsmith (8 upgrades), Saddlebags (4 provisions) and Posse size + all 8 training rows are visible and purchasable on one page.
-- **Settings is one board**: View & Display · Audio · Controls · Feedback · Almanac & Data (+ Touch on touch devices); no Audio/Display/Controls tabs; Import/Export moved here. **View is a 4-way choice: 3D · Vector · Cel · Stack** (Vector = classic painted 2D default).
+- **Settings is one board**: View & Display · Audio · Controls · Feedback · Almanac & Data (+ Touch on touch devices); no Audio/Display/Controls tabs; Import/Export moved here. Original 4-way View choice has since been collapsed to **3D / 2D combined** (see above).
 - **Ledger + Trail Guide → Almanac**: territories, horse record, all 28 deeds in a 3-column grid and a 6-card field guide on one screen.
 - **Camp simplified**: Continue/Trail hero, 4 endless rides, two town tiles (Trading Post · Almanac), topbar Riders + Settings, and a Trail So Far strip. Roster, Levels, Muster and Pause follow the same grid; job/boss/name/delete dialogs inherit the contained frame.
-- **Classic Vector 2D restored** as a first-class view and default 2D style; 3D view still uses the original Build 33 3D models. Details: `Previews/UI_UX_Pass/README.md`, board `Previews/UI_UX_Pass/ui-pass-board.png`.
+- **Classic Vector 2D restored** (this pass) and then merged into the single combined 2D view — vector models on the cel landscape. The UI board is the historical phase-1 record: `Previews/UI_UX_Pass/README.md`, `Previews/UI_UX_Pass/ui-pass-board.png`.
+
+### 3-gun gun belt (18 Dec 2026)
+- **Carry up to 3 guns.** `Save.carried` (1–3 owned ids) + active `Save.gun`; old saves migrate to their current gun, fresh saves start `['carbine']`. Starting a battle uses the gun in hand; ammo still resets to Rifle Round.
+- **Trading Post Armory:** three belt slots above the gun rows (click = in hand), **CARRY / DROP** on owned guns, **FULL** once three are carried. Buying a fourth gun stores it as owned until a slot frees. Last gun is protected; dropping the active gun falls back to the first carried.
+- **Switch in a fight:** **Z / X / V** pick belt slots 1–3, **Tab** cycles, or click the HUD gun board (tap it on touch). The gun board now lists the belt (`Z CARBINE · X REVOLVER · V SHARPS`); current gun is gold.
+- **Live stats:** switching recalculates player damage for the new gun, clamps cooldown and swaps the 3D gun mesh (rifle/revolver/coach/longrifle). Verified level-1 damage: Sharps 41.6 · Coach 32 · Carbine 16 · Revolver 9.92. HUD name/reload bar follow.
+- **Help updated:** Settings, Almanac guide and old help text list the new keys; Ammo loads remain **C / 1-2-3**. See `Previews/Build_39_Combined_2D_and_Gunbelt/README.md`.
 
 ## Highlights
+- **Combined 2D + 3-gun belt (18 Dec 2026):** 2D is one view — original vector riders/horses/enemies/wagons/camps/wildlife/shrine/props/pickups, scaled to fit, over the cel landscape (textured grass, road, trees, rocks, bushes, cover). View = **3D / 2D only**. Carry up to **3 guns**; switch with Z/X/V, Tab or the HUD gun board. Full notes: `Previews/Build_39_Combined_2D_and_Gunbelt/README.md`.
 - **Original 3D riders restored (18 Dec 2026):** the 3D view and Trading Post `LIVE PREVIEW` use the original Build 33 3D models — low-poly riders, gaits, hats, guns, wagons and oxen. The camera-locked stacked-cel rider layer (200-frame atlas, region recolour, `Rider Style` setting, `?stacks=0`) and the stacked-cel Outfitter preview were removed; no stacked-rider atlas is shipped.
 - **New/next battle starts on the main gun:** each `startBattle` resets the load to Rifle Round (`input.ammo=0`, special-load memory reset), so a new level or Next Level never inherits Buckshot/Dynamite from the last fight.
 - **Textures are world-sticky:** the 2D ground tile is anchored to world coordinates (`screen = z·world + offset`; tile edges at `ox + k·tile`), and the Wagon Run road strip is anchored to world distance along the road — the camera moving no longer slides the ground texture under the player.
-- **Clean file:** 2,059,668 bytes (~2.00 MB), four inline scripts (Three.js r169; 2D art base assets; 2D cel assets; game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips, no stacked-rider atlas.
+- **Clean file:** 2,066,137 bytes (~2.06 MB), four inline scripts (Three.js r169; 2D art base assets; 2D cel assets; game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips, no stacked-rider atlas.
 - **Kept — Build 34 physics:** surface-aware traction, acceleration/braking, boulder collisions and acceleration body lean/pitch.
 - **Kept — Build 37 pixel-art render:** virtual pixel grid, limited palette and depth-edge outlines.
 - **Kept — Build 38/39 UI:** Frontier field-sheet interface, landscape-only menus, full-width landing/roster with no silhouette column, themes, icons, Aim Lock and tabbed Settings.
@@ -64,6 +73,16 @@ Final Build 39 uses the requested Build 33 procedural model set. The 3D view and
 
 ![UI/UX pass — Almanac: ledger + guide in one grid](screenshots/build39-ui-almanac.jpg)
 
+![Combined 2D — vector models on the cel landscape](screenshots/build39-2d-combined.jpg)
+
+![Combined 2D — Wagon Run (vector wagon + ox team on the cel road)](screenshots/build39-2d-combined-wagon-run.jpg)
+
+![Gun belt — three slots in the Trading Post armory](screenshots/build39-gunbelt-trading-post.jpg)
+
+![Combined 2D HUD — three-gun belt and current gun](screenshots/build39-2d-gunbelt-hud.jpg)
+
+![View is now 3D or 2D combined](screenshots/build39-view-3d-or-2d.jpg)
+
 > The Build 36–38 sections below document superseded imported-model builds. Those model payloads were removed from the shipped Build 39; the historical archives are retained for reference.
 
 ## 2D view art pass (Build 39 addendum)
@@ -73,8 +92,8 @@ The flat 2D Canvas view was rebuilt as a cel top-down frontier while the 3D view
 - **Terrain:** 512² biome-tinted grass tile (periodic mottling, blade clusters, flowers) tiled in world space; tileable cel dirt road strip for Wagon Run (112 px wide, 28 px wheel-gauge ruts, pebbles, grass verge, anchored under the wagon); stamped camp clearing, ruts/hoofprints, campfire, flag.
 - **Models from Build 33:** cel top-down players/allies/enemies with heading and health bars; full wagon 90 px; defence rig 123 px (wagon + yoke + two real `oxGeo` oxen, 32-slice stack option); camp wagons 54 px (0.60× full, matching `makeCamp3`); wild horses, wolves, foxes, medicine-wagon shrine, boulders, broadleaf/pine, bushes and tall-grass cover; lone-tree/shrub props and redrawn firepit/wheel/bones/ovoo; cel gold coins and powerup crates.
 - **Scale & congruence:** 1 HL = horse+rider top-view length = 58 px @ camZoom 1; every item has a documented px size in the `ART2D` table and is multiplied by `camZoom` (0.82 in battle). Uniform 1.55× vehicle readability factor over raw 3D lengths; oxen keep the rig's model scale; camp wagons 0.60× full; rider heading offset exact; cel and stack use the same boxes. Full table: `Previews/2D_View_Refinement/SCALE_AUDIT.md`.
-- **Switches:** 2D styles are chosen in Settings → View: Classic Vector (default), Cel Top-Down, Top-Down Stack; `?flat=old|cel|stack` also override. 3D view uses the restored original Build 33 3D models.
-- **Files:** 2D assets are embedded inline; local build 2,059,668 bytes / four inline scripts. `node --check` passes all scripts; campaign, Wagon Run, showcase, legacy 2D, 3D and no-WebGL boot produce no page errors or console warnings.
+- **Switches:** View is 3D or 2D combined (Settings/Pause). `?flat` flags and `outlaw_2d_style` no longer select a style. 3D uses the restored original Build 33 3D models.
+- **Files:** 2D assets are embedded inline; local build 2,066,137 bytes / four inline scripts. `node --check` passes all scripts; campaign, Wagon Run, showcase, legacy 2D, 3D and no-WebGL boot produce no page errors or console warnings.
 - **Known limits:** eagle remains a soft shadow silhouette; projectiles/arrows/HUD unchanged; 2D view stacks are static top-down poses (no multi-frame gait); the 2D map's special pickups/powerups use redrawn cel icons, not 3D models. The 3D view's own limits above still apply.
 
 ## Build 38 — Frontier UI Redesign & Model Silhouette Backdrop

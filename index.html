@@ -1202,6 +1202,14 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 .ux-tile b{font-family:'Rye',Georgia,serif;font-size:12px;display:flex;align-items:center;gap:5px;line-height:1.1;}
 .ux-tile span{font-size:9.5px;color:var(--bone-dim);line-height:1.25;}
 .ux-tile .ico{width:15px;height:15px;}
+.ux-belt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:5px;}
+.ux-belt .bslot{border:1px solid var(--line);border-radius:8px;background:var(--btn-bg);padding:4px 6px;text-align:left;cursor:pointer;color:var(--bone);font-family:inherit;display:flex;flex-direction:column;gap:1px;min-width:0;}
+.ux-belt .bslot:hover{border-color:var(--gold-dim);}
+.ux-belt .bslot.sel{border-color:var(--gold);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--gold-dim);}
+.ux-belt .bslot small{font-size:7px;letter-spacing:.8px;color:var(--gold);font-weight:800;white-space:nowrap;}
+.ux-belt .bslot b{font-size:9px;line-height:1.15;display:flex;align-items:center;gap:3px;min-width:0;}
+.ux-belt .bslot.empty{opacity:.5;border-style:dashed;cursor:default;}
+.ux-item.inhand{border-color:var(--gold-dim);background:var(--accent-soft);}
 .ux-item{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:rgba(0,0,0,.13);}
 .ux-item .ux-ii{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
 .ux-item .ux-ii b{font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:4px;white-space:normal;line-height:1.2;}
@@ -2121,7 +2129,7 @@ unlocked:1,relics:[],lastDiff:'medium',bossSeen:{},
 prog:{campaign:{easy:{},medium:{},hard:{}}},
 ach:{},coat:'bay',banner:'green',armor:'leather',skin:'tan',gun:'carbine',touch:{hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,pos:{}},owned:{},mounts:{},
 counters:{kills:0,crits:0,bosses:0,threeStars:0,voyages:0,bestHunt:0,bestCaravan:0,flawless:0,bestFight:0,perfectRun:0,salvage:0},
-freshData(){return{name:'Drifter',gold:0,upgrades:{},escortSlots:2,escortLoadout:['kheshig','lancer','fire','wolf','mangudai','medic','cataphract','eagle'],unlocked:1,relics:[],lastDiff:'medium',bossSeen:{},prog:{campaign:{easy:{},medium:{},hard:{}}},ach:{},coat:'bay',banner:'green',armor:'leather',skin:'tan',gun:'carbine',tutorialDone:false,touch:{hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,smart:true,pos:{}},owned:{},mounts:{},counters:{kills:0,crits:0,bosses:0,threeStars:0,voyages:0,bestHunt:0,bestCaravan:0,flawless:0,bestFight:0,perfectRun:0,salvage:0},classLv:{},prov:{},unpack:{}};},
+freshData(){return{name:'Drifter',gold:0,upgrades:{},escortSlots:2,escortLoadout:['kheshig','lancer','fire','wolf','mangudai','medic','cataphract','eagle'],unlocked:1,relics:[],lastDiff:'medium',bossSeen:{},prog:{campaign:{easy:{},medium:{},hard:{}}},ach:{},coat:'bay',banner:'green',armor:'leather',skin:'tan',gun:'carbine',carried:['carbine'],tutorialDone:false,touch:{hand:'right',scale:1,auto:true,fireMode:'hold',stickFire:true,smart:true,pos:{}},owned:{},mounts:{},counters:{kills:0,crits:0,bosses:0,threeStars:0,voyages:0,bestHunt:0,bestCaravan:0,flawless:0,bestFight:0,perfectRun:0,salvage:0},classLv:{},prov:{},unpack:{}};},
 loadFrom(d){d=saveObj(d);const f=this.freshData();
 this.name=String(d.name||f.name).slice(0,20);this.gold=Math.max(0,Math.floor(saveNum(d.gold,0)));
 this.upgrades={};const du=saveObj(d.upgrades);for(const def of UPG_DEF){const v=saveNum(du[def.id],0,0,9999);if(v>0)this.upgrades[def.id]=Math.floor(v);}
@@ -2149,13 +2157,18 @@ this.touch.auto=this.touch.auto!==false;this.touch.fireMode=this.touch.fireMode=
 const dp=saveObj(this.touch.pos),pos={};for(const k in dp){const p=saveObj(dp[k]);if(typeof p.x==='number'&&typeof p.y==='number'&&isFinite(p.x)&&isFinite(p.y))pos[k]={x:clamp(p.x,0,1),y:clamp(p.y,0,1)};}
 this.touch.pos=pos;
 this.owned=saveObj(d.owned);for(const k in this.owned)this.owned[k]=!!this.owned[k];
+let gc=Array.isArray(d.carried)?d.carried.filter(g=>GUNS[g]&&(GUNS[g].cost===0||this.owned['gun_'+g])):[];
+gc=gc.filter((g,i,a)=>a.indexOf(g)===i).slice(0,3);
+let activeGun=(this.gun==='carbine'||this.owned['gun_'+this.gun])?this.gun:'carbine';
+if(!gc.includes(activeGun)){if(gc.length<3)gc.unshift(activeGun);else gc[2]=activeGun;}
+this.gun=activeGun;this.carried=gc.slice(0,3);
 const dm=saveObj(d.mounts),sm={};for(const k in dm){const m=saveObj(dm[k]);sm[k]={nm:String(m.nm||mountNameFor()),won:saveInt(m.won,0,0),lost:saveInt(m.lost,0,0),kills:saveInt(m.kills,0,0),gold:saveInt(m.gold,0,0),best:saveInt(m.best,0,0)};}this.mounts=sm;
 this.classLv={};const dc=saveObj(d.classLv);for(const cid in ESCORT_CLASSES){const v=saveInt(dc[cid],0,0,TRAIN_MAX);if(v>0)this.classLv[cid]=v;}
 this.prov={};const dpr=saveObj(d.prov);for(const id in PROVISIONS){const v=saveInt(dpr[id],0,0,9);if(v>0)this.prov[id]=v;}
 this.unpack={};const dup=saveObj(d.unpack);for(const id in PROVISIONS)if(dup[id])this.unpack[id]=true;
 this.counters=Object.assign({},f.counters);const dco=saveObj(d.counters);for(const k in this.counters)this.counters[k]=saveInt(dco[k],this.counters[k],0);
 this._dirty=false;},
-toData(){return{name:this.name,gold:this.gold,upgrades:this.upgrades,escortSlots:this.escortSlots,escortLoadout:this.escortLoadout,unlocked:this.unlocked,relics:this.relics,lastDiff:this.lastDiff,bossSeen:this.bossSeen,prog:this.prog,ach:this.ach,coat:this.coat,banner:this.banner,armor:this.armor,skin:this.skin,gun:this.gun,tutorialDone:this.tutorialDone,touch:this.touch,owned:this.owned,mounts:this.mounts,counters:this.counters,classLv:this.classLv||{},prov:this.prov||{},unpack:this.unpack||{}};},
+toData(){return{name:this.name,gold:this.gold,upgrades:this.upgrades,escortSlots:this.escortSlots,escortLoadout:this.escortLoadout,unlocked:this.unlocked,relics:this.relics,lastDiff:this.lastDiff,bossSeen:this.bossSeen,prog:this.prog,ach:this.ach,coat:this.coat,banner:this.banner,armor:this.armor,skin:this.skin,gun:this.gun,carried:this.carried||['carbine'],tutorialDone:this.tutorialDone,touch:this.touch,owned:this.owned,mounts:this.mounts,counters:this.counters,classLv:this.classLv||{},prov:this.prov||{},unpack:this.unpack||{}};},
 save(){this._dirty=false;SlotMgr.writeBack();},
 markDirty(){if(this.slotIndex>=0)this._dirty=true;},
 flush(){if(this._dirty){this._dirty=false;SlotMgr.writeBack();}},
@@ -2520,7 +2533,7 @@ if(Math.random()<0.25)spawnParticle(this.pos.x+(Math.random()-0.5)*20,this.pos.y
 else if(this.health>0&&Math.random()<0.02)spawnParticle(this.pos.x,this.pos.y-14,'smoke');}
 draw(camX,camY){const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-130||sx>W+130||sy<-130||sy>H+130)return;
-if(flatArtOn()&&this.health>0){flatArtDrawCamp(this,sx,sy);return;}
+
 ctx.save();ctx.translate(sx+(this.hitFlash>0?(Math.random()-0.5)*3:0),sy);ctx.scale(camZoom,camZoom);
 const R=this.radius;
 if(this.health<=0){/* rubble + ash */
@@ -2594,8 +2607,8 @@ g.restore();}
 draw(camX,camY){if(this.health<=0)return;
 const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-150||sx>W+150||sy<-150||sy>H+150)return;
-if(flatArtOn()){flatArtDrawWagon(this,sx,sy);return;}
-ctx.save();ctx.translate(sx+(this.hitFlash>0?(Math.random()-0.5)*2:0),sy+Math.sin(this.wheelRot*4)*0.8);ctx.scale(camZoom,camZoom);
+
+ctx.save();ctx.translate(sx+(this.hitFlash>0?(Math.random()-0.5)*2:0),sy+Math.sin(this.wheelRot*4)*0.8);ctx.scale(camZoom*1.35,camZoom*1.35);
 const hw=this.w/2,hh=this.h/2;
 if(this.isCaravan)ctx.rotate(caravanAng-Math.PI/2);
 if(this.isCaravan)this.drawOx(ctx,this.oxPhase);
@@ -2632,8 +2645,8 @@ if(player&&player.pos.sub(this.pos).mag()<42+Save.upgLv('saddle')*9){
 runGold+=this.val;Save.gold+=this.val;Save.markDirty();this.collected=true;this.life=0;Snd.coin();
 addDamagePopup(player.pos.x,player.pos.y,'+'+this.val+' 💰','#d4a017');return;}
 if(timingOut&&!this.collected)expiredGold+=this.val;}
-draw(camX,camY){if(flatArtOn()){flatArtDrawGold(this);return;}const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY+Math.sin(this.bob)*3)*camZoom+H/2*(1-camZoom);
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom,camZoom);
+draw(camX,camY){const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY+Math.sin(this.bob)*3)*camZoom+H/2*(1-camZoom);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*1.2,camZoom*1.2);
 ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.ellipse(SUNX*0.4,SUNY*0.4,9,5,0,0,Math.PI*2);ctx.fill();
 for(let i=0;i<3;i++){ctx.fillStyle=i===2?'#e8be40':'#c89a17';
 ctx.beginPath();ctx.ellipse(0,2.5-i*2.2,6,2.8,0,0,Math.PI*2);ctx.fill();
@@ -2655,7 +2668,7 @@ else if(this.type==='hotshot'){boosts.damage=600;addDamagePopup(player.pos.x,pla
 else if(this.type==='reinforced'){boosts.shield=500;addDamagePopup(player.pos.x,player.pos.y,'REINFORCED!','#2e9e8f');Snd.fanfare();}
 else if(this.type==='gold'){runGold+=this.value;Save.gold+=this.value;Save.markDirty();addDamagePopup(player.pos.x,player.pos.y,'+'+this.value+' 💰','#d4a017');Snd.coin();}
 else if(this.type==='escort'){spawnTempEscort();addDamagePopup(player.pos.x,player.pos.y,'RIDER!','#d4a017');Snd.fanfare();}}
-draw(time){if(flatArtOn()){flatArtDrawPowerup(this,time);return;}const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY+Math.sin(this.bob)*4)*camZoom+H/2*(1-camZoom);
+draw(time){const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY+Math.sin(this.bob)*4)*camZoom+H/2*(1-camZoom);
 if(sx<-40||sx>W+40||sy<-40||sy>H+40)return;
 const cols={med:'#6a8f4a',powder:'#a83c1e',gust:'#8a7a52',hotshot:'#c8621f',reinforced:'#6a6e76',gold:'#d4a017',escort:'#c8901f'};
 const pulse=0.5+0.3*Math.sin(time*3+this.bob);
@@ -2665,7 +2678,7 @@ ctx.strokeStyle='rgba(247,232,198,'+(pulse*0.7)+')';ctx.lineWidth=1.5*z;ctx.setL
 ctx.beginPath();ctx.arc(sx,sy,17*z,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
 ctx.fillStyle='rgba(24,16,10,0.55)';ctx.beginPath();ctx.arc(sx,sy,13*z,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle=cols[this.type];ctx.lineWidth=1.6*z;ctx.stroke();
-ctx.translate(sx,sy);ctx.scale(z,z);
+ctx.translate(sx,sy);ctx.scale(z*1.2,z*1.2);
 const T=this.type;
 if(T==='med'){/* whiskey bottle */
 ctx.fillStyle='#3f6b3a';ctx.beginPath();ctx.roundRect?ctx.roundRect(-3,-3,6,9,1.5):ctx.rect(-3,-3,6,9);ctx.fill();
@@ -2725,9 +2738,9 @@ if(r.health<r.maxHealth){r.health=Math.min(r.maxHealth,r.health+0.25*dt);
 if(r.isPlayer&&Math.random()<0.04)addDamagePopup(r.pos.x,r.pos.y,'+','#4caf50');}
 if(r.isPlayer)r.fireCharges=Math.min(5+Save.upgLv('powder')*2+3,r.fireCharges);}}
 return true;}
-draw(time){if(flatArtOn()){flatArtDrawShrine(this,time);return;}const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY)*camZoom+H/2*(1-camZoom);
+draw(time){const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-120||sx>W+120||sy<-120||sy>H+120)return;
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom,camZoom);ctx.rotate(this.angle);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*1.2,camZoom*1.2);ctx.rotate(this.angle);
 ctx.fillStyle='rgba(0,0,0,0.22)';ctx.beginPath();ctx.ellipse(SUNX,SUNY,30,12,0,0,Math.PI*2);ctx.fill();
 /* bed and wheels */
 ctx.strokeStyle='#2e2216';ctx.lineWidth=2;
@@ -2782,10 +2795,10 @@ this.vel=new Vec2(Math.cos(this.angle),Math.sin(this.angle)).mul(this.maxSpeed*w
 if(minD<32&&this.cooldown<=0){target.health-=this.damage*((this.team===0&&runRelics.includes('khan'))?1.5:1);target.morale-=8;target.slowTimer=60;this.cooldown=40;spawnParticle(target.pos.x,target.pos.y,'blood');Snd.arrowHit();if(this.team===0)markFightStart(target);}}
 else this.vel=this.vel.mul(0.9);
 this.pos=this.pos.add(this.vel.mul(dt));this.gallopPhase+=this.vel.mag()*0.15*dt;if(this.cooldown>0)this.cooldown-=dt;}
-draw(camX,camY){if(this.health<=0)return;if(flatArtOn()){flatArtDrawWolf(this);return;}
+draw(camX,camY){if(this.health<=0)return;
 const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-50||sx>W+50||sy<-50||sy>H+50)return;
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom,camZoom);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*1.25,camZoom*1.25);
 ctx.fillStyle='rgba(0,0,0,0.22)';ctx.beginPath();ctx.ellipse(SUNX*0.5,SUNY*0.5,14,7,0,0,Math.PI*2);ctx.fill();
 ctx.rotate(this.angle);
 const lo=Math.sin(this.gallopPhase)*5;
@@ -2821,10 +2834,10 @@ if(h.sp>0.2){
 h.x+=Math.cos(h.angle)*h.sp*dt;h.y+=Math.sin(h.angle)*h.sp*dt;}
 else{h.angle+=Math.sin(h.graze+windPhase)*0.02*dt;}
 h.x=clamp(h.x,-WORLD_HALF+40,WORLD_HALF-40);h.y=clamp(h.y,-WORLD_HALF+40,WORLD_HALF-40);}}
-draw(camX,camY){if(flatArtOn()){flatArtDrawWildHerd(this);return;}for(const h of this.horses){
+draw(camX,camY){for(const h of this.horses){
 const sx=(h.x-camX)*camZoom+W/2*(1-camZoom),sy=(h.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-60||sx>W+60||sy<-60||sy>H+60)continue;
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom,camZoom);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*1.35,camZoom*1.35);
 ctx.fillStyle='rgba(0,0,0,0.22)';ctx.beginPath();ctx.ellipse(SUNX,SUNY,24,12,h.angle,0,Math.PI*2);ctx.fill();
 ctx.rotate(h.angle);
 const sc=0.9;ctx.scale(sc,sc);
@@ -2849,10 +2862,10 @@ if(gd<20){w.carry={val:g.val};g.life=0;toast('A wolf makes off with your money!'
 else{w.wanderT-=dt;if(w.wanderT<=0){w.wanderT=80+Math.random()*120;w.angle+=(Math.random()-0.5)*2;}
 w.x+=Math.cos(w.angle)*1.4*dt;w.y+=Math.sin(w.angle)*1.4*dt;}
 w.x=clamp(w.x,-WORLD_HALF,WORLD_HALF);w.y=clamp(w.y,-WORLD_HALF,WORLD_HALF);}}
-draw(camX,camY){if(flatArtOn()){flatArtDrawWildPack(this);return;}for(const w of this.wolves){
+draw(camX,camY){for(const w of this.wolves){
 const sx=(w.x-camX)*camZoom+W/2*(1-camZoom),sy=(w.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-40||sx>W+40||sy<-40||sy>H+40)continue;
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*0.9,camZoom*0.9);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*1.25,camZoom*1.25);
 ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.ellipse(SUNX*0.5,SUNY*0.5,14,7,w.angle,0,Math.PI*2);ctx.fill();
 ctx.rotate(w.angle);
 const lo=Math.sin(w.phase)*4;
@@ -2871,9 +2884,9 @@ if(d<140){this.angle=Math.atan2(this.y-player.pos.y,this.x-player.pos.x);this.x+
 else{this.wanderT-=dt;if(this.wanderT<=0){this.wanderT=100+Math.random()*150;this.angle+=(Math.random()-0.5)*2;}
 this.x+=Math.cos(this.angle)*0.8*dt;this.y+=Math.sin(this.angle)*0.8*dt;}
 this.x=clamp(this.x,-WORLD_HALF,WORLD_HALF);this.y=clamp(this.y,-WORLD_HALF,WORLD_HALF);}
-draw(camX,camY){if(flatArtOn()){flatArtDrawFox(this);return;}const sx=(this.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.y-camY)*camZoom+H/2*(1-camZoom);
+draw(camX,camY){const sx=(this.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-30||sx>W+30||sy<-30||sy>H+30)return;
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*0.6,camZoom*0.6);ctx.rotate(this.angle);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*0.78,camZoom*0.78);ctx.rotate(this.angle);
 ctx.fillStyle='rgba(0,0,0,0.18)';ctx.beginPath();ctx.ellipse(SUNX,SUNY,11,6,0,0,Math.PI*2);ctx.fill();
 ctx.fillStyle='#c86a2a';ctx.beginPath();ctx.ellipse(0,0,10,5,0,0,Math.PI*2);ctx.fill();
 ctx.beginPath();ctx.arc(9,0,3.5,0,Math.PI*2);ctx.fill();
@@ -3269,13 +3282,13 @@ draw(camX,camY){
 if(this.health<=0&&!this.isPlayer)return;
 const sx=(this.pos.x-camX)*camZoom+W/2*(1-camZoom),sy=(this.pos.y-camY)*camZoom+H/2*(1-camZoom);
 if(sx<-90||sx>W+90||sy<-90||sy>H+90)return;
-if(flatArtOn()){flatArtDrawRider(this,sx,sy);return;}
+
 if(this.isHidden&&!this.isPlayer)ctx.globalAlpha=0.2;
 const speed=this.vel.mag();
 const pitch=clamp(slopeAlong(this.pos.x,this.pos.y,Math.cos(this.angle),Math.sin(this.angle))*2.2,-0.4,0.4);
 const lean=clamp(deltaAngle(this.prevAngle,this.angle)*6,-0.25,0.25);
 const scale=this.isBoss?1.35:(this.type==='heavy'?1.12:1);
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom,camZoom);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*1.45,camZoom*1.45);
 /* shadow toward sun */
 ctx.fillStyle='rgba(0,0,0,0.26)';ctx.beginPath();ctx.ellipse(SUNX,SUNY,26*scale,13*scale,this.angle,0,Math.PI*2);ctx.fill();
 if(this.team===1){/* a red wash on the ground so a gang reads instantly */
@@ -4107,6 +4120,7 @@ if(c==='Space'||c==='Tab'||c.startsWith('Arrow'))e.preventDefault();
 if(MOVE_CODES.has(c))kbAxes();
 if(c==='KeyC'&&!e.repeat){const nx=(input.ammo+1)%3;input.ammo=(nx===2&&!ammoUsable(2))?0:nx;}
 if(c==='Digit1')input.ammo=0;if(c==='Digit2')input.ammo=1;if(c==='Digit3'&&ammoUsable(2))input.ammo=2;
+if(c==='Tab'&&!e.repeat)cycleCarriedGun();if(c==='KeyZ'&&!e.repeat)selectCarriedGun(0);if(c==='KeyX'&&!e.repeat)selectCarriedGun(1);if(c==='KeyV'&&!e.repeat)selectCarriedGun(2);
 if(c==='KeyF'&&!e.repeat)activateBrace();
 if(c==='KeyG'&&!e.repeat)activateVolley();
 if(c==='Space'&&!e.repeat)startCharge();
@@ -4141,6 +4155,7 @@ canvas.addEventListener('mousedown',e=>{useTouchUI(false);Snd.init();setDevice('
 input.mouseX=e.clientX;input.mouseY=e.clientY;
 if(gameState===STATE.PLAYING&&e.button===0){const B=pauseBtnRect();
 if(Math.hypot(e.clientX-B.x,e.clientY-B.y)<B.r*1.15){showPause();return;}
+if(gunHudClick(e.clientX,e.clientY))return;
 const ch=chipAt(e.clientX,e.clientY);if(ch==='cover'){activateBrace();return;}if(ch==='fan'){activateVolley();return;}}
 if(e.button===0)startCharge();
 if(e.button===2&&gameState===STATE.PLAYING)activateBrace();});
@@ -4484,6 +4499,7 @@ if(e.pointerType==='mouse')return;
 if(wantsLandscape()){e.preventDefault();return;}
 Snd.init();useTouchUI(true);setDevice('touch');tryLockLandscape();
 if(gameState!==STATE.PLAYING){e.preventDefault();return;}
+if(gunHudClick(e.clientX,e.clientY)){e.preventDefault();return;}
 e.preventDefault();
 const x=e.clientX,y=e.clientY;
 try{canvas.setPointerCapture(e.pointerId);}catch(err){}
@@ -5023,7 +5039,14 @@ if(shopTab==='outfitter')drawOutfitPreview();}function setShopTab(t){if(!SHOP_TA
 function buyGun(gid){const G=GUNS[gid];if(!G)return;
 const owned=G.cost===0||Save.owned['gun_'+gid];
 if(!owned){if(Save.gold<G.cost)return;Save.gold-=G.cost;Save.owned['gun_'+gid]=true;Snd.coin();}
-Save.gun=gid;Save.save();shopPreview={tab:'guns',id:gid};toast('You take up the '+G.nm);showShop(true);}
+if(!Array.isArray(Save.carried))Save.carried=[Save.gun||'carbine'];
+const was=Save.carried.includes(gid);
+if(!was&&Save.carried.length<3)Save.carried.push(gid);
+const now=Save.carried.includes(gid);
+if(now){Save.gun=gid;if(player)recalcPlayerGun();}
+Save.save();shopPreview={tab:'guns',id:gid};
+toast(now?('You take up the '+G.nm):('Gun belt full — '+G.nm+' stored in town'));
+showShop(true);}
 function buyUpg(id){const def=UPG_DEF.find(u=>u.id===id),cost=Save.upgCost(def);
 if(def.max&&Save.upgLv(id)>=def.max)return;
 if(Save.gold>=cost){Save.gold-=cost;Save.upgrades[id]=Save.upgLv(id)+1;Save.save();Snd.coin();shopPreview={tab:'upgrades',id};showShop(true);}}
@@ -5133,7 +5156,7 @@ if(settingsTab==='audio')cards=audioCard;
 else if(settingsTab==='display')cards=display;
 else if(settingsTab==='controls'){cards=controls+feedback;gridClass=' two';}
 else cards=touchCard;
-const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable in Controls) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
+const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable in Controls) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · Z/X/V switch gun · TAB cycle gun · C or 1-2-3 load · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB or D-pad load · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
 showScreen('<div class="overline">Settings</div><h1>SOUND &amp; <span>SADDLE</span></h1><div class="rule">'+icn('gear')+'</div>'+
 '<div class="settings-intro">Changes are saved as you make them. Use the tabs to switch groups.</div>'+tabbar+
 '<div class="settings-grid'+gridClass+'">'+cards+'</div>'+help+
@@ -6346,6 +6369,8 @@ case'ash':puffs.spawn(x+R(-3,3),g+R(1,6),z+R(-3,3),R(-0.6,0.6),R(-0.4,0.6),R(-0.
    SYNC — every frame, each thing in the game gets its 3D stand-in
    ===================================================================== */
 const tracked=new Map();let frameNo=0;
+window.__outlawSwapGun=function(r){try{const m=tracked.get(r);if(!m||!m.gun||!m.upper)return false;const want=weaponKind(r);if(m._gunKind===want)return true;const ng=mesh(gunGeo(want));ng.position.set(0.25,0.5,0.38);const old=m.gun,ix=m.meshes.indexOf(old);m.upper.remove(old);m.upper.add(ng);if(ix>=0)m.meshes[ix]=ng;else m.meshes.push(ng);m.gun=ng;m._gunKind=want;return true;}catch(e){return false;}};
+window.__outlawGun3D=function(){try{const m=tracked.get(player);return m?{kind:m._gunKind||null,meshOK:!!(m.gun&&m.meshes.includes(m.gun)),inUpper:!!(m.upper&&m.gun&&m.gun.parent===m.upper)}:null;}catch(e){return null;}};
 const sharedMats=new Set([vcMat,ghostMat,torchFlameMat,glowMatF,glowMatH,groundMat]);
 function sharedGeo(g){if(g===flatDisc)return true;for(const v of geoCache.values())if(v===g)return true;for(const k in DECOR_GEO)if(DECOR_GEO[k]===g)return true;for(const k in cylCache)if(cylCache[k]===g)return true;return false;}
 function disposeRoot(root){scene.remove(root);root.traverse(o=>{
@@ -6952,8 +6977,7 @@ ctx.globalCompositeOperation='source-over';}
 function drawProp(p){
 const sx=toSX(p.x),sy=toSY(p.y);
 if(sx<-60||sx>W+60||sy<-60||sy>H+60)return;
-if(flatArtOn()){flatArtDrawProp(p,sx,sy);return;}
-ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom,camZoom);
+ctx.save();ctx.translate(sx,sy);ctx.scale(camZoom*1.2,camZoom*1.2);
 ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.ellipse(SUNX,SUNY,14,8,0,0,Math.PI*2);ctx.fill();
 if(p.type==='ovoo'){/* a grave marker on boot hill */
 ctx.fillStyle='#6a5a48';
@@ -7626,11 +7650,12 @@ const boostRow=bx>px0?Math.round(23*S):0;
 /* ---------- THE GUN BOARD ---------- */
 /* on touch it tucks under the rider plaque; on desktop it sits bottom-left,
    clear of the play area either way */
-const gw=Math.round(196*S),gh=Math.round(40*S);
+const gw=Math.round(196*S),gh=Math.round((tm?40:56)*S);
 const gx=14+SAFE.l,gy=tm?(py0+ph+boostRow+Math.round(6*S)):(H-gh-14);
+gunBoardRect={x:gx,y:gy,w:gw,h:gh,slotX:gx+Math.round(10*S),slotW:Math.round(62*S),slotY:gy+Math.round(38*S),slotH:Math.round((gh-38*S))};
 hudPanel(gx,gy,gw,gh);
 ctx.fillStyle='#f2e2bd';ctx.font='700 '+Math.round(11*S)+'px Georgia,serif';
-ctx.fillText(curGun().nm,gx+11,gy+Math.round(15*S));
+ctx.fillText(curGun().nm+(tm?' ⇄':''),gx+11,gy+Math.round(15*S));
 const rl=clamp(1-player.cooldown/Math.max(1,playerCooldown()),0,1);
 hudBar(gx+11,gy+Math.round(20*S),Math.round(96*S),Math.round(5*S),rl,rl>=1?'#8fc27a':'#c8901f',false);
 const ax0=gx+Math.round(120*S),ay0=gy+Math.round(24*S),asp=Math.round(19*S);
@@ -7639,6 +7664,11 @@ drawCartridge(ax0+asp,ay0,S*1.05,input.ammo===1);
 drawStickIcon(ax0+asp*2,ay0,S*1.05,input.ammo===2);
 ctx.fillStyle='rgba(232,214,178,0.75)';ctx.font='700 '+Math.round(9*S)+'px Georgia,serif';
 ctx.fillText('x'+player.fireCharges,ax0+asp*2+Math.round(7*S),ay0+Math.round(6*S));
+if(!tm){
+ ctx.strokeStyle='rgba(232,182,68,0.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx+11,gy+Math.round(37*S));ctx.lineTo(gx+gw-11,gy+Math.round(37*S));ctx.stroke();
+ const hb=Array.isArray(Save.carried)?Save.carried:[];
+ for(let bi=0;bi<3;bi++){const bg=hb[bi],on=bg&&bg===Save.gun;ctx.font='700 '+Math.round(8*S)+'px Georgia,serif';ctx.fillStyle=on?'#f2c76f':(bg?'rgba(232,214,178,0.58)':'rgba(232,214,178,0.24)');ctx.fillText(bg?(['Z','X','V'][bi]+' '+gunShort(bg)):(['Z','X','V'][bi]+' —'),gx+Math.round((10+bi*62)*S),gy+Math.round(51*S));}
+}
 
 /* ---------- THE POSSE ---------- */
 if(allies.length){
@@ -7647,7 +7677,7 @@ const total=allies.length*(iw+gap)-gap;
 const rx=Math.max(6,W-14-total);
 let ry=tm?(20+Math.round(148*S)):(H-ih-14);
 if(!tm){/* keep clear of the gun board on narrow screens */
-const gwid=Math.round(196*S),ghgt=Math.round(40*S);
+const gwid=Math.round(196*S),ghgt=Math.round(56*S);
 if(rx<14+gwid+8)ry=H-ghgt-14-ih-8;}
 else{/* and clear of the pause button wherever it had to move to */
 const L2=touchLayout(),pb=L2.btns.find(z=>z.id==='pause');
@@ -7935,6 +7965,66 @@ ctx.fillStyle=vignetteGrad;ctx.fillRect(0,0,W,H);}function draw(ts){
 if(gameState===STATE.TOUCHLAYOUT)drawLayoutEditor();}
 function loop(ts){requestAnimationFrame(loop);pollGamepad();const raw=Math.min(32,ts-lastTime);lastTime=ts;feelTick(raw);perfTick(raw);const dt=raw/16*timeScale;if(!wantsLandscape())update(dt);draw(ts);}
 
+let gunBoardRect=null;
+function gunHudClick(x,y){
+ if(!gunBoardRect||gameState!==STATE.PLAYING)return false;
+ const r=gunBoardRect;if(x<r.x||x>r.x+r.w||y<r.y||y>r.y+r.h)return false;
+ if(!touchMode&&y>=r.slotY){const idx=Math.floor((x-r.slotX)/r.slotW);if(idx>=0&&idx<3){const belt=Array.isArray(Save.carried)?Save.carried:[];if(belt[idx])selectCarriedGun(idx);else cycleCarriedGun();}else cycleCarriedGun();return true;}
+ cycleCarriedGun();return true;
+}
+/* ===================== 3-GUN GUN BELT (carry up to 3; switch in a fight) ===================== */
+function gunOwned(gid){return !!(GUNS[gid]&&(GUNS[gid].cost===0||Save.owned['gun_'+gid]));}
+function gunShort(gid){return ({carbine:'CARBINE',revolver:'REVOLVER',coach:'COACH',sharps:'SHARPS'})[gid]||String(gid||'').toUpperCase();}
+function recalcPlayerGun(){
+ if(!player||!player.isPlayer)return;
+ const G=curGun();
+ player.baseDamage=(16+Save.upgLv('cannons')*3)*G.dmg;
+ if(gameMode==='campaign')player.baseDamage*=1+Math.min(3,(curLevel-1)*0.006);
+ player.damage=player.baseDamage;
+ player.cooldown=Math.min(player.cooldown||0,playerCooldown());
+ swapPlayer3DGun();
+}
+function swapPlayer3DGun(){
+ try{if(player&&window.__outlawSwapGun)window.__outlawSwapGun(player);}catch(e){}
+}
+function gunBeltState(){return {gun:Save.gun,carried:Save.carried,rect:gunBoardRect,g3d:window.__outlawGun3D?window.__outlawGun3D():null};}
+function selectCarriedGun(v){
+ const belt=Array.isArray(Save.carried)?Save.carried:[];
+ const gid=(typeof v==='number')?belt[v]:v;
+ if(!gid||!GUNS[gid]||!belt.includes(gid))return false;
+ if(Save.gun===gid){if(gameState===STATE.SHOP)showShop(true);return true;}
+ Save.gun=gid;Save.save();recalcPlayerGun();
+ if(gameState===STATE.PLAYING)toast(GUNS[gid].nm+' in hand');
+ else if(gameState===STATE.SHOP){toast(GUNS[gid].nm+' in hand');showShop(true);}
+ else if(gameState===STATE.PAUSED){toast(GUNS[gid].nm+' in hand');showPause();}
+ return true;
+}
+function cycleCarriedGun(){
+ const belt=Array.isArray(Save.carried)?Save.carried:[];
+ if(belt.length<2){toast('Only one gun on your belt — carry up to 3 from the Trading Post');return;}
+ const i=belt.indexOf(Save.gun);
+ selectCarriedGun((i+1)%belt.length);
+}
+function carryGun(gid){
+ if(!gunOwned(gid))return false;
+ if(!Array.isArray(Save.carried))Save.carried=Save.gun?[Save.gun]:['carbine'];
+ if(Save.carried.includes(gid)){selectCarriedGun(gid);return true;}
+ if(Save.carried.length>=3){toast('Gun belt full — 3 guns max. Drop one first.');return false;}
+ Save.carried.push(gid);Save.gun=gid;Save.save();if(player)recalcPlayerGun();
+ toast(GUNS[gid].nm+' added to gun belt');
+ if(gameState===STATE.SHOP)showShop(true);
+ return true;
+}
+function dropGun(gid){
+ if(!Array.isArray(Save.carried)||!Save.carried.includes(gid))return false;
+ if(Save.carried.length<=1){toast('Keep at least one gun on your belt');return false;}
+ Save.carried=Save.carried.filter(g=>g!==gid);
+ if(Save.gun===gid){Save.gun=Save.carried[0];if(player)recalcPlayerGun();}
+ Save.save();toast(GUNS[gid].nm+' dropped from gun belt');
+ if(gameState===STATE.SHOP)showShop(true);
+ return true;
+}
+
 /* ============ BOOT ============ */
 (async function bootGame(){
  resize();readSafe();
@@ -7948,21 +8038,18 @@ function loop(ts){requestAnimationFrame(loop);pollGamepad();const raw=Math.min(3
 })();
 
 /* ===================== BUILD 39 UI/UX PASS — gridded, contained, no-scroll ===================== */
-let twoDStyle='vector';try{const q=localStorage.getItem('outlaw_2d_style');if(q==='cel'||q==='stack'||q==='vector')twoDStyle=q;}catch(e){}
-function ux2DStyle(){return twoDStyle==='cel'||twoDStyle==='stack'?twoDStyle:'vector';}
-flatArtStyle=function(){try{const q=new URLSearchParams(location.search).get('flat');if(q==='old'||q==='vector')return 'vector';if(q==='cel'||q==='stack')return q;return ux2DStyle();}catch(e){return ux2DStyle();}};
-flatArtOn=function(){try{const st=flatArtStyle();if(!view2d||st==='vector'||!window.Outlaw2DArt||!window.Outlaw2DArt.ready)return false;if(st==='cel'&&(!window.Outlaw2DCel||!window.Outlaw2DCel.ready))return false;return true;}catch(e){return false;}};
+function ux2DStyle(){return 'cel';}
+flatArtStyle=function(){return 'cel';};
+flatArtOn=function(){try{return !!(view2d&&window.Outlaw2DArt&&window.Outlaw2DArt.ready&&window.Outlaw2DCel&&window.Outlaw2DCel.ready);}catch(e){return false;}};
 function setViewMode(mode){
- const m=['3d','vector','cel','stack'].indexOf(mode)>=0?mode:'3d';
+ const m=(mode==='3d')?'3d':'2d';
  view2d=m!=='3d';
- if(m!=='3d'){twoDStyle=m;try{localStorage.setItem('outlaw_2d_style',m);}catch(e){}}
- try{localStorage.setItem('outlaw_view',view2d?'2d':'3d');}catch(e){}
+ try{localStorage.setItem('outlaw_view',view2d?'2d':'3d');localStorage.removeItem('outlaw_2d_style');}catch(e){}
  const mid=(gameState===STATE.PAUSED||settingsReturnTo==='pause');
- const nm=m==='3d'?'3D diorama':(m==='vector'?'2D classic vector':(m==='cel'?'2D cel top-down':'2D top-down stack'));
- toast(nm+' view'+(mid?' — from the next battle':''));
+ toast((m==='3d'?'3D diorama view':'2D combined view')+(mid?' — from the next battle':''));
  if(gameState===STATE.PAUSED)showPause();else if(gameState===STATE.SETTINGS)showSettings(true);
 }
-setView=function(){setViewMode(view2d?'3d':'vector');};
+setView=function(){setViewMode(view2d?'3d':'2d');};
 function fitUX(){
  const log=overlay.querySelector('.log');if(!log||log.classList.contains('splash'))return;
  log.style.transform='';
@@ -8067,9 +8154,15 @@ showLevels=function(keepScroll){
 /* ---------- Trading Post: one roof, no tabs ---------- */
 showShop=function(keepScroll){
  gameState=STATE.SHOP;Snd.setSection('camp');
- let guns='';for(const gid in GUNS){const G=GUNS[gid],owned=G.cost===0||Save.owned['gun_'+gid],eq=Save.gun===gid;
-  const btn=eq?'<button type="button" class="ux-buy" disabled>CARRIED</button>':(owned?'<button type="button" class="ux-buy" onclick="buyGun(\''+gid+'\')">CARRY</button>':'<button type="button" class="ux-buy" onclick="buyGun(\''+gid+'\')" '+((Save.gold<G.cost)?'disabled':'')+'>'+icn('coin')+' '+G.cost+'</button>');
-  guns+='<div class="ux-item" title="'+G.ds+'"><div class="ux-ii"><b>'+icn(G.ic)+' '+G.nm+'</b><span>DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s</span></div>'+btn+'</div>';}
+ const beltArr=Array.isArray(Save.carried)?Save.carried:[];
+ let belt='';for(let i=0;i<3;i++){const gid=beltArr[i];if(gid&&GUNS[gid]){const BG=GUNS[gid],on=Save.gun===gid;belt+='<button type="button" class="bslot'+(on?' sel':'')+'" onclick="selectCarriedGun(\''+gid+'\')" title="Equip '+BG.nm+'"><small>SLOT '+(i+1)+' · '+(on?'IN HAND':'tap to equip')+'</small><b>'+icn(BG.ic)+' '+BG.nm+'</b></button>';}else belt+='<div class="bslot empty"><small>SLOT '+(i+1)+'</small><b>EMPTY</b></div>';}
+ let guns='';for(const gid in GUNS){const G=GUNS[gid],owned=G.cost===0||Save.owned['gun_'+gid],eq=Save.gun===gid,car=beltArr.includes(gid);
+  let btn;
+  if(!owned)btn='<button type="button" class="ux-buy sm" onclick="buyGun(\''+gid+'\')" '+((Save.gold<G.cost)?'disabled':'')+'>'+icn('coin')+' '+G.cost+'</button>';
+  else if(car)btn='<button type="button" class="ux-buy sm" onclick="dropGun(\''+gid+'\')" title="Drop from gun belt">DROP</button>';
+  else if(beltArr.length<3)btn='<button type="button" class="ux-buy sm" onclick="carryGun(\''+gid+'\')" title="Add to gun belt">CARRY</button>';
+  else btn='<button type="button" class="ux-buy sm" disabled title="3-gun belt is full — drop one">FULL</button>';
+  guns+='<div class="ux-item'+(eq?' inhand':'')+'" title="'+G.ds+'"><div class="ux-ii"><b>'+icn(G.ic)+' '+G.nm+'</b><span>'+(eq?'● IN HAND · ':car?'● ON BELT · ':'')+'DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s</span></div>'+btn+'</div>';}
  let upgrades='';for(const def of UPG_DEF){const lv=Save.upgLv(def.id),cost=Save.upgCost(def),mx=def.max&&lv>=def.max;
   const btn=mx?'<button type="button" class="ux-buy" disabled>MAX</button>':'<button type="button" class="ux-buy" onclick="buyUpg(\''+def.id+'\')" '+((Save.gold<cost)?'disabled':'')+'>'+icn('coin')+' '+cost+'</button>';
   upgrades+='<div class="ux-item" title="'+def.ds+'"><div class="ux-ii"><b>'+icn(def.ic)+' '+def.nm+'</b><span>Lv '+lv+(def.max?'/'+def.max:'')+' · '+def.ds+'</span></div>'+btn+'</div>';}
@@ -8083,7 +8176,7 @@ showShop=function(keepScroll){
   '<div class="ux-title-row"><div><div class="ux-kicker">MAIN STREET · EVERYTHING UNDER ONE ROOF</div><div class="ux-h1">THE TRADING <em>POST</em></div></div><div class="ux-note" style="max-width:300px;text-align:right">Gunsmith, outfitter, saddlebags and posse<br>all on one board — buy in place, no tabs.</div></div>'+
   '<div class="ux-main ux-shop">'+
    '<div class="ux-col"><div class="ux-card ux-outfit"><div class="ux-card-head"><span class="ux-kicker">'+icn('hat')+' RIDER &amp; OUTFITTER</span><span class="ux-note">tap a swatch to preview</span></div>'+outfitPreviewHTML()+'<div class="outfit-cats">'+outfitCatsHTML()+'</div></div></div>'+
-   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">carried gun fires every shot</span></div><div class="ux-grid ux-g2">'+guns+'</div></div>'+
+   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">3-gun belt · click a slot to equip</span></div><div class="ux-belt">'+belt+'</div><div class="ux-grid ux-g2">'+guns+'</div><div class="ux-note" style="margin-top:4px">In a fight: <b>Z/X/V</b> pick a belt slot · <b>Tab</b> cycles · <b>C</b> or <b>1-2-3</b> change the round.</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('wrench')+' GUNSMITH</span><span class="ux-note">permanent upgrades</span></div><div class="ux-grid ux-g2">'+upgrades+'</div></div></div>'+
    '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('bottle')+' SADDLEBAGS</span><span class="ux-note">pack at the muster</span></div><div class="ux-grid">'+supplies+'</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('group')+' POSSE</span><span class="ux-note">size &amp; training</span></div><div class="ux-grid">'+slotRow+'</div><div class="ux-grid ux-g2">'+training+'</div></div></div>'+
@@ -8096,10 +8189,10 @@ function uxSetBtn(name,desc,fn,val){return '<div class="ux-set"><div class="ux-s
 function uxSetRng(id,name,desc,min,max,val,fn){return '<div class="ux-set"><div class="ux-set-info"><div class="ux-set-name"><label for="'+id+'">'+name+'</label></div><div class="ux-set-desc">'+desc+'</div></div><div class="ux-set-ctl"><input class="ux-range" id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+fn+'"><span class="ux-val">'+val+'%</span></div></div>';}
 showSettings=function(keepScroll){
  gameState=STATE.SETTINGS;if(settingsReturnTo!=='pause')Snd.setSection('camp');
- const touch=isTouchDev();const curMode=!view2d?'3d':ux2DStyle();
- const viewOpts=[['3d','view3d','3D','Original 3D models'],['vector','view2d','VECTOR','Classic 2D art'],['cel','hat','CEL','Top-down cel'],['stack','layers','STACK','Top-down slices']];
+ const touch=isTouchDev();const curMode=view2d?'2d':'3d';
+ const viewOpts=[['3d','view3d','3D','Original 3D models'],['2d','view2d','2D','Vector models + cel landscape']];
  let vg='';for(const v of viewOpts)vg+='<button type="button" class="ux-viewopt'+(curMode===v[0]?' sel':'')+'" onclick="setViewMode(\''+v[0]+'\')">'+icn(v[1])+'<b>'+v[2]+'</b><small>'+v[3]+'</small></button>';
- let display='<div class="ux-card span2"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW &amp; DISPLAY</span><span class="ux-note">VIEW takes effect from the next battle · 2D Vector is the original drawn view</span></div><div class="ux-viewgrid">'+vg+'</div>';
+ let display='<div class="ux-card span2"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW &amp; DISPLAY</span><span class="ux-note">VIEW takes effect from the next battle · 2D = original vector models on the new cel landscape</span></div><div class="ux-viewgrid">'+vg+'</div>';
  if(G3.ok){
   display+=uxSetRng('set-zoom','Field Zoom','See more of the range. Wheel or −/= also zooms in a fight.',55,150,Math.round(savedZoom()*100),'setZoomSlider(this.value,this)');
   display+=uxSetRng('set-tilt','Tilt-Shift Strength','Soft focus at the top and bottom of the picture.',0,100,G3.getBlur(),'setTiltShift(this.value,this)');
@@ -8123,7 +8216,7 @@ showSettings=function(keepScroll){
   '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="settingsReturnTo=\'settings\';showAlmanac()"><b>'+icn('book')+' DEEDS &amp; GUIDE</b></button>'+
   '<button type="button" class="ux-btn" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT</b></button>'+
   '<button type="button" class="ux-btn" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT</b></button></div>'+
-  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click settle/fire · F Cover · G Fan Fire · C/1-2-3 load · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB/D-pad load, START pause.</div></div>';
+  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click settle/fire · F Cover · G Fan Fire · Z/X/V switch gun · TAB cycle gun · C or 1-2-3 load · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB/D-pad load, START pause.</div></div>';
  let touchCard='';
  if(touch){touchCard='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('sliders')+' TOUCH</span></div>'+
   uxSetBtn('Smart Load','Automatically arm dynamite when you line up on a camp.','setSmartLoad('+(touchCfg().smart?'false':'true')+')','SMART LOAD: '+(touchCfg().smart?'ON':'OFF'))+
@@ -8147,7 +8240,7 @@ function showAlmanac(){
  const guide=[
   ['Riding','<em>WASD / arrows</em> ride; hold <em>SHIFT</em> to spur (or tap-to-toggle). Hills change speed and shot strength. Stamina burns when sprinting — and gives you away at night.'],
   ['Shooting','Aim is separate from steering. <em>Hold &amp; release</em> to settle a truer shot; tap-fire is faster and wilder. <em>Aim Lock</em> snaps to a nearby rider. Watch your reload and reach.'],
-  ['Loads &amp; Guns','<em>C</em> or <em>1-2-3</em> picks Rifle Round, Buckshot or Dynamite. Dynamite burns camps and buildings; every new battle starts on the main gun. Buy and carry guns in the Trading Post.'],
+  ['Loads &amp; Guns','<em>C</em> or <em>1-2-3</em> picks Rifle Round, Buckshot or Dynamite. <em>Z / X / V</em> or <em>Tab</em> switches between the three guns on your belt (or click a HUD slot); the gun board shows the belt. Buy up to 3 guns in the Trading Post, then CARRY / DROP them there. Dynamite burns camps and buildings; every new battle starts on the gun in hand.'],
   ['Posse &amp; Saddlebags','Train posse classes at the Trading Post. Same class = Company bonus; mixed = Mixed Outfit. Pack Saddlebags before a job — dynamite, tonic, scout report and a hired gun last one ride.'],
   ['Wagon Run &amp; Jobs','Wagon Run: keep the wagon rolling — only a Sawbones can patch its hull. Bounty Hunt: three camps at night, silence first. Hold the Homestead: eight waves. Range War: endless survival; the medicine wagon heals.'],
   ['Frontier &amp; Controls','<em>F</em> Cover · <em>G</em> Fan Fire · <em>Q</em> over-shoulder · wheel/−= zoom · <em>ESC</em> pause. Controller: sticks ride/aim, RT/A fires, LT/B covers, LB Fan Fire, RB/D-pad load, START pauses. Menus: D-pad, A, B.']
@@ -8190,8 +8283,8 @@ showEscortSelect=function(keepScroll){
 showPause=function(){
  clearTouchInput();gameState=STATE.PAUSED;Snd.setSection('paused');
  const modeLabel=gameMode==='campaign'?('Level '+curLevel+' · '+DIFF[difficulty].name):({hunt:'Range War',escort:'Wagon Run',assassin:'Bounty Hunt',hill:'Hold the Homestead',tutorial:'The Tutorial'})[gameMode];
- const curMode=!view2d?'3d':ux2DStyle();
- const vopt=[['3d','3D'],['vector','VECTOR'],['cel','CEL'],['stack','STACK']].map(function(v){return '<button type="button" class="ux-viewopt'+(curMode===v[0]?' sel':'')+'" onclick="setViewMode(\''+v[0]+'\')"><b>'+v[1]+'</b></button>';}).join('');
+ const curMode=view2d?'2d':'3d';
+ const vopt=[['3d','3D'],['2d','2D']].map(function(v){return '<button type="button" class="ux-viewopt'+(curMode===v[0]?' sel':'')+'" onclick="setViewMode(\''+v[0]+'\')"><b>'+v[1]+'</b></button>';}).join('');
  showScreen(uxTopbar('','',uxRiderChip()+uxMoney(),true)+
   '<div class="ux-main ux-pause">'+
    '<div class="ux-card ux-pausehero"><div><div class="ux-kicker">PAUSED · '+modeLabel+'</div><div class="ux-h1">REINS <em>DOWN</em></div></div><button type="button" class="ux-btn primary big ux-resume" onclick="resumeGame()"><b>'+icn('horse')+' BACK IN THE SADDLE</b><span>Return to the fight</span></button></div>'+
@@ -8200,7 +8293,7 @@ showPause=function(){
     '<button type="button" class="ux-btn" onclick="confirmAbandon(this)"><b>'+icn('house')+' RIDE BACK TO TOWN</b><span>Abandon the ride</span></button>'+(gameMode==='tutorial'?'<button type="button" class="ux-btn" onclick="showMenu()"><b>'+icn('arrowRight')+' SKIP THE LESSON</b><span>Leave the tutorial</span></button>':'')+'</div>'+
    '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW</span><span class="ux-note">takes effect next battle</span></div><div class="ux-viewgrid">'+vopt+'</div>'+
     (touchMode?'<div class="ux-data-row"><button type="button" class="ux-btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>'+icn('controller')+' TOUCH CONTROLS</b><span>Move the on-screen buttons</span></button></div>':'')+
-    '<div class="ux-note">Resume returns to the fight. 2D Vector is the classic drawn view; Cel and Stack are the top-down art modes.</div></div>'+
+    '<div class="ux-note">Resume returns to the fight. 2D is one combined view: original vector models on top of the cel landscape.</div></div>'+
   '</div>',false,'ux-shell');
 };
 </script>
