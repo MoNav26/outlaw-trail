@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Outlaw Trail">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23241a12'/%3E%3Crect x='2' y='2' width='28' height='28' rx='5' fill='none' stroke='%23c8901f' stroke-width='1.5'/%3E%3Cpolygon points='16,4 19,12 27,12 21,17 23,26 16,21 9,26 11,17 5,12 13,12' fill='%23e8b644' stroke='%239e2b1c' stroke-width='1'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23241a12'/%3E%3C/svg%3E">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Rye&family=Bitter:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Rye&family=Bitter:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 :root{
 --sky1:#241a12;--sky2:#3b2a1a;
 --felt:#2a1e15;--felt2:#1e150f;--felt3:#3a2a1c;
@@ -37,6 +37,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--sky1);user-sel
 font-family:'Bitter',Georgia,'Palatino Linotype',serif;color:var(--bone);}
 #glCanvas{display:block;position:fixed;top:0;left:0;pointer-events:none;}
 #gameCanvas{display:block;position:fixed;top:0;left:0;cursor:crosshair;touch-action:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+#menuCanvas{display:block;position:fixed;top:0;left:0;pointer-events:none;z-index:2;visibility:hidden;}
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;padding:20px;
 background:radial-gradient(circle at 50% 28%,rgba(44,30,18,.30) 0%,rgba(20,13,8,.82) 100%);}
 #overlay.hidden{display:none;}
@@ -659,6 +660,482 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 .settings-tabs{display:flex;}
 .settings-tabs .tabbtn{flex:1;min-width:0;}
 .settings-grid.single{grid-template-columns:1fr;}
+
+/* ================= BUILD 38 — FRONTIER REDESIGN ================= */
+:root{
+  --ui-font:'Barlow Condensed','Bitter',Georgia,serif;
+  --surface:rgba(255,238,204,.055);
+  --surface-2:rgba(255,238,204,.09);
+  --line:rgba(255,233,194,.14);
+  --line-strong:rgba(255,233,194,.26);
+  --panel-grad:linear-gradient(165deg,rgba(38,25,15,.97),rgba(17,11,7,.98));
+  --panel-shadow:0 42px 100px rgba(0,0,0,.48),0 1px 0 rgba(255,243,213,.07) inset;
+  --btn-bg:rgba(255,238,204,.055);
+  --btn-hover:rgba(255,238,204,.10);
+  --hunt-bg:rgba(150,50,36,.22);
+  --blue-bg:rgba(70,102,77,.22);
+  --purple-bg:rgba(120,85,48,.24);
+  --accent-soft:rgba(238,186,102,.16);
+}
+.log.light{
+  --surface:rgba(255,255,255,.42);
+  --surface-2:rgba(255,255,255,.62);
+  --line:rgba(110,76,28,.18);
+  --line-strong:rgba(110,76,28,.30);
+  --panel-grad:linear-gradient(165deg,#fcf5e7,#eee0c8);
+  --panel-shadow:0 32px 80px rgba(40,25,8,.30),0 1px 0 rgba(255,255,255,.78) inset;
+  --btn-bg:rgba(255,255,255,.46);
+  --btn-hover:rgba(255,255,255,.72);
+  --hunt-bg:rgba(143,40,25,.12);
+  --blue-bg:rgba(71,105,74,.12);
+  --purple-bg:rgba(126,86,37,.13);
+  --accent-soft:rgba(154,93,24,.13);
+}
+#overlay{
+  justify-content:flex-start;align-items:center;
+  padding:24px clamp(18px,5vw,86px);
+  background:linear-gradient(90deg,rgba(10,6,3,.86) 0%,rgba(10,6,3,.58) 30%,rgba(10,6,3,.18) 58%,rgba(10,6,3,.08) 100%);
+}
+#overlay .log{
+  width:min(1000px,calc(100vw - 2*clamp(18px,5vw,86px)));
+  max-height:92vh;padding:30px 32px 28px;border-radius:18px;outline:none;
+  background:var(--panel-grad);border:1px solid var(--line);box-shadow:var(--panel-shadow);
+  animation:none;backdrop-filter:blur(9px);
+}
+#overlay .log.landing{width:min(820px,calc(100vw - 2*clamp(18px,5vw,86px)));}
+#overlay .log.splash{width:min(900px,calc(100vw - 2*clamp(18px,5vw,86px)));max-height:none;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;overflow:visible;}
+#overlay .log.win,#overlay .log.lose,#overlay .log.boss{border-color:var(--line-strong);animation:none;}
+#overlay .log::before,#overlay .log::after{display:none;}
+#overlay .log>*{animation:none;}
+#overlay .log::-webkit-scrollbar{width:8px;}
+#overlay .log::-webkit-scrollbar-track{background:transparent;}
+#overlay .log::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px;}
+#overlay .log.light{background:var(--panel-grad);border-color:var(--line);box-shadow:var(--panel-shadow);outline:none;color:var(--bone);}
+
+#overlay .log h1{
+  font-family:'Rye',Georgia,serif;font-weight:900;font-size:clamp(30px,4vw,46px);
+  line-height:1;letter-spacing:.01em;margin:6px 0 10px;color:var(--bone);
+  text-shadow:0 2px 0 rgba(0,0,0,.35);
+}
+#overlay .log h1 span{color:var(--gold-hi);text-shadow:none;}
+#overlay .log .overline{
+  font-family:var(--ui-font);font-weight:600;font-size:13px;letter-spacing:.14em;
+  color:var(--gold);text-transform:uppercase;
+}
+#overlay .log h2{font-family:var(--ui-font);font-weight:700;font-size:17px;letter-spacing:.08em;color:var(--gold-hi);margin:0;text-shadow:none;}
+#overlay .log .rule{margin:10px 0 18px;opacity:.36;gap:10px;}
+#overlay .log .rule .ico{display:none;}
+#overlay .log .note{
+  margin-top:14px;padding:13px 15px;font-size:13px;font-style:normal;line-height:1.55;
+  color:var(--bone-dim);border-left:2px solid var(--gold);background:var(--surface);border-radius:0 10px 10px 0;
+}
+#overlay .log .note b{color:var(--bone);}
+#overlay .log .lognav{
+  position:sticky;top:0;z-index:6;margin:0 0 16px;padding:0 0 12px;
+  background:linear-gradient(180deg,var(--panel-grad),transparent);
+}
+#overlay .log.light .lognav{background:linear-gradient(180deg,var(--panel-grad),transparent);}
+#overlay .log .logback{
+  font-family:var(--ui-font);font-weight:600;font-size:14px;letter-spacing:.08em;
+  border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;color:var(--gold-hi);background:var(--surface);
+}
+#overlay .log .logback:hover{background:var(--surface-2);border-color:var(--line-strong);}
+
+#overlay .log .btn{
+  background:var(--btn-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  color:var(--bone);text-align:left;box-shadow:none;transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+#overlay .log .btn::after{display:none;}
+#overlay .log .btn:hover:not(:disabled){background:var(--btn-hover);border-color:var(--line-strong);transform:translateY(-1px);box-shadow:none;}
+#overlay .log .btn b{
+  font-family:var(--ui-font);font-weight:700;font-size:17px;letter-spacing:.045em;line-height:1.1;
+  color:var(--bone);display:flex;align-items:center;gap:8px;text-transform:uppercase;
+}
+#overlay .log .btn b .ico{margin-right:0;width:1.35em;height:1.35em;}
+#overlay .log .btn span{font-family:'Bitter',Georgia,serif;font-size:12.5px;line-height:1.35;color:var(--bone-dim);}
+#overlay .log .btn.squad{
+  background:linear-gradient(180deg,#f2c36c,#d89a39);border-color:rgba(255,239,200,.9);color:#20140a;
+  box-shadow:0 10px 28px rgba(0,0,0,.24),0 1px 0 rgba(255,255,255,.25) inset;
+}
+#overlay .log .btn.squad:hover:not(:disabled){background:linear-gradient(180deg,#ffd48a,#e4a645);border-color:#fff1cf;}
+#overlay .log .btn.squad b{color:#23150a;}
+#overlay .log .btn.squad span{color:#62431e;}
+#overlay .log .btn.squad .ico{stroke:#23150a;}
+#overlay .log .btn.squad{--ico-fill-solid:#4b3014;--ico-fill-shade:#2c1b0b;}
+#overlay .log .btn.hunt{background:var(--hunt-bg);border-color:rgba(210,100,75,.3);}
+#overlay .log .btn.hunt b{color:#f2ad9b;}
+#overlay .log .btn.hunt:hover:not(:disabled){background:rgba(170,52,36,.30);}
+#overlay .log .btn.blue{background:var(--blue-bg);border-color:rgba(134,170,130,.28);}
+#overlay .log .btn.blue b{color:#cfe2c1;}
+#overlay .log .btn.blue:hover:not(:disabled){background:rgba(80,118,86,.32);}
+#overlay .log .btn.purple{background:var(--purple-bg);border-color:rgba(214,165,100,.3);}
+#overlay .log .btn.purple b{color:#f1d0a1;}
+#overlay .log .btn.purple:hover:not(:disabled){background:rgba(143,101,56,.32);}
+#overlay .log.light .btn{background:var(--btn-bg);border-color:var(--line);}
+#overlay .log.light .btn b{color:var(--bone);}
+#overlay .log.light .btn.hunt{background:var(--hunt-bg);border-color:rgba(139,50,32,.32);}
+#overlay .log.light .btn.hunt b{color:#7b2819;}
+#overlay .log.light .btn.blue{background:var(--blue-bg);border-color:rgba(95,118,66,.32);}
+#overlay .log.light .btn.blue b{color:#40562c;}
+#overlay .log.light .btn.purple{background:var(--purple-bg);border-color:rgba(150,108,59,.32);}
+#overlay .log.light .btn.purple b{color:#74460e;}
+#overlay .log.light .btn.squad b{color:#23150a;}
+#overlay .log.light .btn.squad span{color:#62431e;}
+
+#overlay .log .goldbar{
+  background:none;border:0;border-bottom:1px solid var(--line);box-shadow:none;animation:none;
+  padding:0 0 14px;margin:0 0 18px;font-family:var(--ui-font);font-weight:600;font-size:15px;
+  letter-spacing:.035em;color:var(--bone);
+}
+#overlay .log .modebtns{gap:12px;margin:16px 0;}
+#overlay .log .modebtns .btn{min-height:64px;}
+#overlay .log .modebtns.town-tools{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));}
+
+/* top bars and landing */
+#overlay .log .screen-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--line);}
+#overlay .log .brand{font-family:'Rye',Georgia,serif;font-size:21px;line-height:1;color:var(--bone);white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.28);}
+#overlay .log .brand span{color:var(--gold-hi);}
+#overlay .log .topmeta{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:14px;}
+#overlay .log .topmeta-item{display:inline-flex;align-items:center;gap:5px;font-family:var(--ui-font);font-weight:600;font-size:15px;color:var(--bone);white-space:nowrap;}
+#overlay .log .topmeta-chip{
+  pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-family:var(--ui-font);font-weight:600;font-size:15px;color:var(--bone);
+  background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 12px;transition:border-color .18s,background .18s;
+}
+#overlay .log .topmeta-chip:hover{border-color:var(--line-strong);background:var(--surface-2);}
+#overlay .log .buildtag{font-family:var(--ui-font);font-weight:600;font-size:11px;letter-spacing:.12em;color:var(--bone-faint);text-transform:uppercase;white-space:nowrap;}
+#overlay .log .iconbtn{width:38px;height:38px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--bone);}
+#overlay .log .iconbtn:hover{background:var(--surface-2);border-color:var(--line-strong);}
+#overlay .log .iconbtn.danger{color:var(--ico-danger);}
+#overlay .log.light .iconbtn{background:var(--surface);border-color:var(--line);}
+
+#overlay .log .eyebrow-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 8px;}
+#overlay .log .eyebrow-note{font-family:'Bitter',Georgia,serif;font-size:12px;color:var(--bone-dim);}
+#overlay .log .section-label{font-family:var(--ui-font);font-weight:600;font-size:13px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin:22px 0 8px;}
+#overlay .log .page-lede{font-size:14px;line-height:1.5;color:var(--bone-dim);max-width:620px;margin:0 0 20px;}
+#overlay .log .ride-hero{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:22px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:4px 0 2px;
+}
+#overlay .log .ride-copy{min-width:0;}
+#overlay .log .ride-hero h1.ride-territory{font-size:clamp(30px,3.3vw,44px);margin:3px 0 8px;line-height:.98;}
+#overlay .log .hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-family:var(--ui-font);font-size:15px;color:var(--bone-dim);}
+#overlay .log .hero-meta b{font-weight:600;color:var(--gold-hi);letter-spacing:.04em;text-transform:uppercase;}
+#overlay .log .hero-stars{color:var(--gold-hi);letter-spacing:.08em;font-size:15px;}
+#overlay .log .ride-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+#overlay .log .ride-actions .btn{padding:13px 14px;min-height:82px;}
+#overlay .log .ride-actions .btn b{font-size:16px;}
+#overlay .log .relic-row{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0;}
+#overlay .log .mode-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 4px;}
+#overlay .log .mode-grid .btn{padding:13px 14px;min-height:88px;align-content:start;}
+#overlay .log .mode-grid .btn b{font-size:16px;}
+#overlay .log .mode-grid .btn span{font-size:11.5px;}
+#overlay .log .tool-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 4px;}
+#overlay .log .tool-grid .btn.tool{padding:10px 12px;min-height:48px;align-content:center;border-radius:10px;background:transparent;border-color:var(--line);}
+#overlay .log .tool-grid .btn.tool b{font-size:14px;letter-spacing:.05em;color:var(--bone);}
+#overlay .log .tool-grid .btn.tool:hover:not(:disabled){background:var(--surface);}
+#overlay .log .rider-list{display:grid;gap:10px;margin-bottom:14px;}
+#overlay .log .rider-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0;gap:14px;}
+#overlay .log .rider-card:hover{border-color:var(--line-strong);}
+#overlay .log .rider-name{font-family:'Rye',Georgia,serif;font-size:18px;color:var(--bone);letter-spacing:.02em;}
+#overlay .log .rider-stats{font-family:var(--ui-font);font-weight:500;font-size:14px;color:var(--bone-dim);gap:6px 14px;margin-top:5px;}
+#overlay .log .rider-ride{
+  font-family:var(--ui-font);font-weight:700;font-size:14px;letter-spacing:.06em;color:#23150a;
+  background:linear-gradient(180deg,#f2c36c,#d89a39);border:1px solid rgba(255,239,200,.9);border-radius:99px;
+  padding:0 17px;min-height:40px;box-shadow:0 5px 14px rgba(0,0,0,.22);
+}
+#overlay .log .rider-ride:hover{filter:brightness(1.06);}
+#overlay .log .rider-ride .ico{stroke:#23150a;}
+#overlay .log .rider-locked{opacity:.45;}
+#overlay .log .action-row{margin:4px 0 12px;}
+#overlay .log .action-row .btn.big{width:100%;}
+#overlay .log .empty-state{
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:18px;margin:0 0 14px;
+  border:1px dashed var(--line-strong);border-radius:14px;background:var(--surface);
+}
+#overlay .log .empty-state .empty-glyph{color:var(--gold);line-height:1;font-size:0;margin-bottom:2px;}
+#overlay .log .empty-state .empty-glyph .ico{width:32px;height:32px;vertical-align:0;}
+#overlay .log .empty-state b{font-family:var(--ui-font);font-weight:600;font-size:18px;letter-spacing:.04em;color:var(--bone);text-transform:uppercase;}
+#overlay .log .empty-state span{font-size:13px;color:var(--bone-dim);}
+
+/* splash */
+#overlay .log.splash .splashWrap{cursor:pointer;user-select:none;text-align:left;padding:5vh 0;max-width:760px;}
+#overlay .log .splashKicker{font-family:var(--ui-font);font-weight:600;font-size:15px;letter-spacing:.2em;color:var(--gold-hi);text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.65);}
+#overlay .log .splashTitle{
+  font-family:'Rye',Georgia,serif;font-size:clamp(50px,7.2vw,94px);line-height:.9;letter-spacing:.005em;white-space:nowrap;
+  color:#f6e9d3;margin:18px 0 16px;text-shadow:0 2px 0 #2c1708,0 4px 0 #1a0d05,0 0 36px rgba(0,0,0,.7);
+}
+#overlay .log .splashTitle span{color:var(--gold-hi);}
+#overlay .log .splashTag{font-family:'Bitter',Georgia,serif;font-style:italic;font-size:clamp(14px,1.6vw,18px);line-height:1.45;color:#e4cc9f;max-width:460px;margin:0 0 28px;text-shadow:0 2px 8px rgba(0,0,0,.8);}
+#overlay .log .splashActions{display:flex;align-items:center;gap:14px;}
+#overlay .log .splashBtn{
+  pointer-events:auto;cursor:pointer;font-family:var(--ui-font);font-weight:700;font-size:20px;letter-spacing:.12em;
+  color:#23150a;background:linear-gradient(180deg,#f4c674,#d99a39);border:1px solid rgba(255,239,200,.9);border-radius:99px;
+  padding:16px 34px;box-shadow:0 14px 34px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.28) inset;
+  transition:transform .15s ease,filter .15s ease;
+}
+#overlay .log .splashBtn:hover{transform:translateY(-2px);filter:brightness(1.06);}
+#overlay .log .splashHint{margin-top:14px;font-family:var(--ui-font);font-size:13px;letter-spacing:.12em;color:rgba(224,199,155,.55);}
+
+/* level select */
+#overlay .log .level-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 18px;}
+#overlay .log .level-toolbar .diffpick{margin:0;justify-content:flex-start;flex-wrap:wrap;gap:8px;}
+#overlay .log .level-toolbar .goldbar{margin:0;border:0;padding:0;gap:14px;font-size:14px;}
+#overlay .log .diffpick{justify-content:flex-start;margin:0 0 16px;gap:8px;}
+#overlay .log .dchip{
+  width:auto;height:auto;min-width:132px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);display:grid;grid-template-columns:32px auto;grid-template-rows:auto auto;column-gap:9px;align-items:center;
+  justify-content:start;text-align:left;color:var(--bone);box-shadow:none;animation:none;transform:none;
+}
+#overlay .log .dchip:hover{transform:none;border-color:var(--line-strong);}
+#overlay .log .dchip .face{grid-row:1 / 3;width:32px;height:32px;font-size:0;display:flex;align-items:center;justify-content:center;color:var(--gold-hi);}
+#overlay .log .dchip .face .ico{width:28px;height:28px;}
+#overlay .log .dchip .dnm{font-family:var(--ui-font);font-weight:700;font-size:14px;letter-spacing:.08em;color:var(--bone);line-height:1;}
+#overlay .log .dchip .mult{font-family:var(--ui-font);font-weight:600;font-size:12px;color:var(--gold);margin:0;line-height:1.2;}
+#overlay .log .dchip.sel,#overlay .log .dchip.easy.sel,#overlay .log .dchip.medium.sel,#overlay .log .dchip.hard.sel{
+  border-color:var(--gold-hi);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--gold-hi),0 4px 14px rgba(0,0,0,.2);transform:none;
+}
+#overlay .log .biome-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px;}
+#overlay .log .biome-tab{
+  pointer-events:auto;cursor:pointer;text-align:left;min-width:0;min-height:66px;padding:10px 12px;border-radius:12px;
+  display:flex;flex-direction:column;gap:1px;color:#fff;position:relative;overflow:hidden;
+  border:1px solid rgba(255,231,190,.14);
+  background:linear-gradient(160deg,rgba(18,12,8,.35),rgba(10,7,4,.58)),linear-gradient(160deg,var(--biome-a,#6a5a3a),var(--biome-b,#3a2a1c));
+  box-shadow:inset 0 0 26px rgba(0,0,0,.32);text-shadow:0 1px 2px rgba(0,0,0,.65);transition:transform .16s,border-color .16s,filter .16s;
+}
+#overlay .log .biome-tab:hover{transform:translateY(-1px);border-color:var(--gold-dim);filter:brightness(1.06);}
+#overlay .log .biome-tab.sel{border-color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold-hi),inset 0 0 26px rgba(0,0,0,.30);}
+#overlay .log .biome-tab.locked{filter:saturate(.55);opacity:.72;}
+#overlay .log .biome-tier{font-family:var(--ui-font);font-weight:600;font-size:11px;letter-spacing:.12em;opacity:.8;text-transform:uppercase;}
+#overlay .log .biome-tab b{font-family:var(--ui-font);font-weight:700;font-size:17px;letter-spacing:.03em;line-height:1.05;text-transform:uppercase;}
+#overlay .log .biome-meta{font-family:var(--ui-font);font-weight:500;font-size:12px;letter-spacing:.03em;opacity:.78;}
+#overlay .log .territory-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:17px 18px;margin:0 0 14px;}
+#overlay .log .territory-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;}
+#overlay .log .territory-head h2{font-family:'Bitter',Georgia,serif;font-weight:700;font-size:21px;letter-spacing:.02em;color:var(--bone);margin-top:3px;text-transform:none;}
+#overlay .log .territory-stars{font-family:var(--ui-font);font-weight:600;font-size:15px;color:var(--gold);white-space:nowrap;}
+#overlay .log .chapter-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 13px;}
+#overlay .log .chapter-tab{
+  pointer-events:auto;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--bone-dim);
+  min-height:44px;padding:8px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-align:left;
+  transition:border-color .16s,background .16s,color .16s;
+}
+#overlay .log .chapter-tab b{font-family:var(--ui-font);font-weight:600;font-size:15px;letter-spacing:.03em;color:var(--bone);}
+#overlay .log .chapter-tab span{font-family:var(--ui-font);font-size:11px;color:var(--bone-dim);white-space:nowrap;}
+#overlay .log .chapter-tab:hover{border-color:var(--line-strong);}
+#overlay .log .chapter-tab.next{border-color:var(--gold-dim);}
+#overlay .log .chapter-tab.sel{background:var(--gold-hi);border-color:var(--gold-hi);color:#23150a;}
+#overlay .log .chapter-tab.sel b,#overlay .log .chapter-tab.sel span{color:#23150a;}
+#overlay .log .lvls{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:4px;}
+#overlay .log .lvl{min-height:58px;aspect-ratio:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:none;padding:6px 4px;transition:border-color .16s,background .16s,transform .16s;}
+#overlay .log .lvl:hover:not(:disabled){border-color:var(--gold-hi);transform:translateY(-1px);box-shadow:none;background:var(--surface-2);}
+#overlay .log .lvl b{font-family:var(--ui-font);font-size:18px;font-weight:700;}
+#overlay .log .lvl .stars{font-size:9px;letter-spacing:.04em;}
+#overlay .log .lvl.next{border-color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold-hi);}
+#overlay .log .lvl.boss{background:rgba(122,36,26,.32);border-color:rgba(202,96,76,.40);}
+#overlay .log .lvl.commander{border-color:rgba(232,182,68,.5);}
+#overlay .log .lvl:disabled{background:var(--surface);color:var(--bone-faint);}
+#overlay .log .levels-help{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:transparent;}
+#overlay .log .levels-help summary{font-family:var(--ui-font);font-weight:600;font-size:14px;letter-spacing:.06em;color:var(--bone-dim);}
+#overlay .log .levels-help .note{border:0;background:transparent;padding:0 14px 14px;border-radius:0;}
+
+/* Trading Post */
+#overlay .log .page-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 16px;}
+#overlay .log .page-title-row h1{margin:0;}
+#overlay .log .purse{font-family:var(--ui-font);font-weight:700;font-size:22px;letter-spacing:.03em;color:var(--gold-hi);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+#overlay .log .shop-tabs{gap:8px;margin:0 0 18px;}
+#overlay .log .tabbtn{
+  font-family:var(--ui-font);font-weight:600;font-size:14px;letter-spacing:.1em;color:var(--bone-dim);
+  background:transparent;border:1px solid var(--line);border-radius:12px;min-height:54px;padding:9px 6px;transition:border-color .16s,background .16s,color .16s;
+}
+#overlay .log .tabbtn:hover{color:var(--bone);border-color:var(--line-strong);background:var(--surface);}
+#overlay .log .tabbtn .ico{width:22px;height:22px;stroke:var(--ico-stroke);}
+#overlay .log .tabbtn.sel{background:var(--gold-hi);border-color:var(--gold-hi);color:#23150a;}
+#overlay .log .tabbtn.sel .ico{stroke:#23150a;}
+#overlay .log .shop-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.75fr);gap:22px;align-items:start;}
+#overlay .log .shop-side{position:sticky;top:64px;}
+#overlay .log .aside-label{font-family:var(--ui-font);font-weight:600;font-size:12px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin:0 0 8px;}
+#overlay .log .shop-main .upg .ds,#overlay .log .shop-main .upg .pvline{display:none;}
+#overlay .log .shop-subhead{font-family:var(--ui-font);font-weight:600;font-size:14px;letter-spacing:.12em;color:var(--bone-dim);display:flex;align-items:center;gap:7px;margin:18px 0 7px;text-transform:uppercase;}
+#overlay .log .shop-subhead:first-child{margin-top:0;}
+#overlay .log .upg{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;margin:6px 0;border-radius:11px;
+  background:var(--surface);border:1px solid var(--line);transition:border-color .16s,background .16s;animation:none;
+}
+#overlay .log .shop-main .upg{padding:9px 12px;margin:5px 0;}
+#overlay .log .upg:hover{border-color:var(--line-strong);transform:none;background:var(--surface-2);}
+#overlay .log .upg .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left;padding:0;min-height:44px;justify-content:center;}
+#overlay .log .upg .nm{font-family:var(--ui-font);font-weight:600;font-size:17px;letter-spacing:.02em;color:var(--bone);display:flex;align-items:center;gap:7px;line-height:1.15;}
+#overlay .log .upg .nm .ico{width:1.35em;height:1.35em;}
+#overlay .log .upg .pips{font-family:var(--ui-font);font-size:12px;letter-spacing:.05em;color:var(--gold);font-weight:600;}
+#overlay .log .upg button:not(.info){
+  font-family:var(--ui-font);font-weight:700;font-size:14px;letter-spacing:.04em;min-width:78px;padding:9px 13px;border-radius:9px;
+  border:1px solid rgba(255,239,200,.65);background:linear-gradient(180deg,#f0c068,#d39838);color:#23150a;box-shadow:none;
+}
+#overlay .log .upg button:not(.info):hover:not(:disabled){filter:brightness(1.06);box-shadow:none;}
+#overlay .log .upg button:not(.info):disabled{opacity:.35;filter:none;}
+#overlay .log .upg button.info.sel .nm{color:var(--gold-hi);}
+#overlay .log .shop-preview{
+  display:flex;align-items:flex-start;gap:13px;margin:0;padding:15px;border:1px solid var(--line);border-radius:14px;
+  background:var(--surface);box-shadow:none;
+}
+#overlay .log .sp-ic{flex:0 0 48px;width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:0;display:flex;align-items:center;justify-content:center;}
+#overlay .log .sp-ic .ico{width:31px;height:31px;}
+#overlay .log .sp-title{font-family:'Bitter',Georgia,serif;font-weight:700;font-size:21px;color:var(--bone);margin-top:3px;line-height:1.15;}
+#overlay .log .sp-kicker{font-family:var(--ui-font);font-weight:600;font-size:12px;letter-spacing:.1em;color:var(--gold);}
+#overlay .log .sp-desc{font-size:13px;line-height:1.5;color:var(--bone-dim);margin-top:5px;}
+#overlay .log .sp-facts{display:flex;flex-direction:column;gap:6px;margin-top:11px;font-size:12px;color:var(--bone);}
+#overlay .log .sp-facts span{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:5px;}
+#overlay .log .sp-facts b{font-family:var(--ui-font);font-weight:600;font-size:11px;letter-spacing:.08em;color:var(--bone-dim);text-transform:uppercase;}
+#overlay .log .sp-status{font-family:var(--ui-font);font-size:12px;letter-spacing:.06em;color:var(--gold-hi);border:1px solid var(--line);border-radius:99px;padding:3px 8px;background:var(--surface);}
+
+/* Outfitter */
+#overlay .log .outfit-layout{grid-template-columns:minmax(270px,.85fr) minmax(0,1.35fr);gap:20px;}
+#overlay .log .outfit-preview{top:54px;}
+#overlay .log .outfit-card{padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);}
+#overlay .log .outfit-kicker{font-family:var(--ui-font);font-weight:600;font-size:12px;letter-spacing:.12em;color:var(--gold);}
+#overlay .log .outfit-card h3{font-family:'Rye',Georgia,serif;font-size:21px;letter-spacing:.03em;color:var(--bone);margin:4px 0 9px;}
+#overlay .log .outfit-stage{margin:0 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,#6e4a2c 0%,#3b2819 58%,#20140c 100%);}
+#overlay .log .outfit-pills{display:none;}
+#overlay .log .outfit-cats h2{font-family:var(--ui-font);font-weight:600;font-size:16px;letter-spacing:.06em;color:var(--bone);margin:16px 0 6px;display:flex;align-items:center;gap:7px;}
+#overlay .log .outfit-cats h2 .ico{width:20px;height:20px;margin:0;}
+#overlay .log .coscur{font-family:'Bitter',Georgia,serif;font-size:12px;font-weight:400;letter-spacing:0;color:var(--bone-dim);margin-left:3px;text-transform:none;}
+#overlay .log .cosrow{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:9px;margin:6px 0;}
+#overlay .log .cos{border-radius:8px;border:2px solid rgba(0,0,0,.35);box-shadow:none;}
+#overlay .log .cos:hover{transform:translateY(-2px);}
+#overlay .log .cos.sel,#overlay .log .cosb.sel{outline:2px solid var(--gold-hi);outline-offset:2px;animation:none;}
+#overlay .log .cosb{
+  border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--bone);font-family:var(--ui-font);font-weight:600;font-size:12px;
+  padding:8px 4px;box-shadow:none;
+}
+#overlay .log .cosb:hover:not(:disabled){transform:translateY(-2px);border-color:var(--line-strong);}
+#overlay .log .cosb .sw{width:18px;height:18px;}
+#overlay .log .outfit-apply{background:transparent;border-top:1px solid var(--line);padding-top:10px;}
+#overlay .log .oa-info{font-size:12px;color:var(--bone-dim);}
+#overlay .log .oa-info b{font-family:var(--ui-font);font-weight:700;font-size:16px;color:var(--bone);}
+#overlay .log .oa-tag{font-family:var(--ui-font);font-weight:600;font-size:11px;letter-spacing:.08em;color:var(--gold);}
+#overlay .log .outfit-apply .setting-btn{min-height:38px;background:var(--gold-hi);color:#23150a;border-color:var(--gold-hi);border-radius:9px;}
+#overlay .log .setting-btn{font-family:var(--ui-font);font-weight:600;font-size:14px;letter-spacing:.03em;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;color:var(--bone);}
+#overlay .log .setting-btn:hover{background:var(--surface-2);border-color:var(--line-strong);}
+
+/* Settings, guide, ledger, muster */
+#overlay .log .settings-intro{display:none;}
+#overlay .log .settings-card,#overlay .log .slot,#overlay .log .gsec,#overlay .log .helpbox,#overlay .log .brief{
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none;
+}
+#overlay .log .settings-card{padding:15px;}
+#overlay .log .settings-card h3,#overlay .log .gsec summary,#overlay .log .slot h4{
+  font-family:var(--ui-font);font-weight:600;font-size:15px;letter-spacing:.1em;color:var(--gold-hi);text-transform:uppercase;
+}
+#overlay .log .settings-card h3{margin-bottom:6px;}
+#overlay .log .setting{border-top:1px solid var(--line);padding:12px 0;gap:10px 16px;}
+#overlay .log .setname{font-family:'Bitter',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0;color:var(--bone);}
+#overlay .log .setdesc{font-size:12.5px;line-height:1.45;color:var(--bone-dim);}
+#overlay .log .setval{font-family:var(--ui-font);font-weight:600;font-size:13px;color:var(--gold);}
+#overlay .log .helpbox{background:transparent;margin-top:16px;}
+#overlay .log .helpbox summary{font-family:var(--ui-font);font-weight:600;font-size:14px;letter-spacing:.06em;color:var(--bone-dim);padding:11px 14px;}
+#overlay .log .guidehint{display:none;}
+#overlay .log .gsec{margin:8px 0;background:var(--surface);}
+#overlay .log .gsec summary{padding:14px 16px;letter-spacing:.05em;font-size:16px;color:var(--bone);}
+#overlay .log .gsec summary::before{color:var(--gold);}
+#overlay .log .gsec-body{margin:0 16px 15px;font-size:13.5px;line-height:1.65;color:var(--bone-dim);}
+#overlay .log .gsec-body b{color:var(--bone);}
+#overlay .log .achgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}
+#overlay .log .ach{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:5px 0;animation:none;}
+#overlay .log .ach .nm{font-family:'Bitter',Georgia,serif;font-weight:700;font-size:15px;color:var(--bone);}
+#overlay .log .ach .ds{font-size:12px;color:var(--bone-dim);line-height:1.4;}
+#overlay .log .ach .rw{font-family:var(--ui-font);font-weight:600;font-size:13px;color:var(--gold);}
+#overlay .log .ach.done{background:var(--surface-2);border-color:var(--line-strong);box-shadow:none;}
+#overlay .log .menu-sec-head{margin:20px 0 8px;padding-bottom:6px;border-bottom-color:var(--line);}
+#overlay .log .menu-sec-head h2{font-size:15px;}
+#overlay .log .menu-sec-head span{font-family:'Bitter',Georgia,serif;font-size:12px;}
+#overlay .log .slots2{gap:0 16px;}
+#overlay .log .slot{padding:14px;}
+#overlay .log .slot h4{font-size:12px;letter-spacing:.14em;color:var(--bone-dim);margin-bottom:8px;}
+#overlay .log .slot.open{box-shadow:inset 0 0 0 1px var(--line-strong);}
+#overlay .log .trade-cur{min-height:58px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;}
+#overlay .log .trade-cur:hover{border-color:var(--line-strong);}
+#overlay .log .trade-cur.open{border-color:var(--gold-dim);background:var(--surface-2);}
+#overlay .log .trade-cur .ic{font-size:0;flex:0 0 36px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;}
+#overlay .log .trade-cur .ic .ico{width:28px;height:28px;}
+#overlay .log .trade-info b{font-family:var(--ui-font);font-weight:700;font-size:16px;color:var(--bone);}
+#overlay .log .trade-info span{font-family:'Bitter',Georgia,serif;font-size:12px;color:var(--bone-dim);line-height:1.35;}
+#overlay .log .trade-cta{font-family:var(--ui-font);font-weight:600;font-size:12px;color:var(--gold);white-space:nowrap;}
+#overlay .log .chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+#overlay .log .chip{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 5px;transition:border-color .16s,background .16s,transform .16s;box-shadow:none;color:var(--bone-dim);}
+#overlay .log .chip:hover{transform:translateY(-1px);border-color:var(--line-strong);box-shadow:none;}
+#overlay .log .chip.sel{border-color:var(--gold-hi);background:var(--accent-soft);color:var(--bone);animation:none;}
+#overlay .log .chip .ic .ico{width:25px;height:25px;}
+#overlay .log .chip b{font-family:var(--ui-font);font-weight:600;font-size:14px;letter-spacing:.02em;color:var(--bone);margin-top:2px;}
+#overlay .log .chip span{display:none;}
+#overlay .log .chip .mstats{display:block;font-family:var(--ui-font);font-size:10px;letter-spacing:.02em;color:var(--gold);opacity:.8;margin-top:2px;}
+#overlay .log .brief{padding:13px 15px;}
+#overlay .log .brief .bh{font-family:var(--ui-font);font-weight:700;font-size:17px;letter-spacing:.04em;color:var(--bone);text-transform:uppercase;margin-bottom:4px;}
+#overlay .log .brief .bl{font-size:13px;line-height:1.5;}
+#overlay .log .synergy{font-family:var(--ui-font);font-weight:600;font-size:15px;letter-spacing:.03em;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface);color:var(--bone);animation:none;padding:12px 14px;}
+#overlay .log .synergy.none{background:transparent;border-color:var(--line);color:var(--bone-dim);font-family:'Bitter',Georgia,serif;font-style:italic;}
+#overlay .log .mdtbtn{font-family:var(--ui-font);font-weight:600;font-size:13px;letter-spacing:.05em;border:1px solid var(--line);background:transparent;color:var(--bone-dim);border-radius:99px;min-height:36px;}
+#overlay .log .mdtbtn.sel{background:var(--gold-hi);border-color:var(--gold-hi);color:#23150a;}
+#overlay .log .modediff{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 12px;}
+#overlay .log .helpbox .note{margin:0 14px 13px;border-left:0;background:transparent;padding:0;border-radius:0;}
+#overlay .log .relic-badge{font-family:var(--ui-font);font-weight:500;font-size:12px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 10px;color:var(--bone-dim);}
+#overlay .log .settings-intro,#overlay .log .guidehint{display:none;}
+#overlay .log .outfit-hint,#overlay .log .shop-hint{display:none;}
+
+/* pause and end screens keep the same language */
+#overlay .log .endstars{gap:10px;margin:14px 0;}
+#overlay .log .endstars .st{font-size:40px;color:var(--line-strong);}
+#overlay .log .endstars .st.on{color:var(--gold-hi);}
+
+@media (max-width:1100px){
+  #overlay .log{width:min(1000px,calc(100vw - 2*clamp(18px,4vw,52px)));}
+  #overlay .log.landing{width:min(820px,calc(100vw - 2*clamp(18px,4vw,52px)));}
+  #overlay .log.splash{width:min(900px,calc(100vw - 2*clamp(18px,4vw,52px)));}
+}
+@media (max-width:900px){
+  #overlay{justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(10,6,3,.55);}
+  #overlay .log,#overlay .log.landing,#overlay .log.splash{width:100%;max-height:96vh;padding:20px 18px;border-radius:16px;}
+  #overlay .log.splash{padding:18px;background:rgba(12,8,5,.58);backdrop-filter:blur(8px);}
+  #overlay .log .screen-top{padding-bottom:12px;margin-bottom:16px;}
+  #overlay .log .brand{font-size:19px;}
+  #overlay .log .topmeta{gap:10px;}
+  #overlay .log .topmeta .buildtag{display:none;}
+  #overlay .log .ride-hero{grid-template-columns:1fr;gap:16px;padding:17px;}
+  #overlay .log .ride-actions .btn{min-height:72px;}
+  #overlay .log .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #overlay .log .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #overlay .log .splashWrap{padding:4vh 0;}
+  #overlay .log .splashTitle{font-size:clamp(44px,12vw,84px);}
+  #overlay .log .shop-layout{grid-template-columns:1fr;gap:14px;}
+  #overlay .log .shop-side{position:static;order:-1;}
+  #overlay .log .page-title-row{align-items:center;}
+  #overlay .log .purse{font-size:20px;}
+  #overlay .log .biome-rail{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #overlay .log .chapter-tabs{display:flex;overflow-x:auto;gap:7px;padding-bottom:3px;}
+  #overlay .log .chapter-tab{flex:0 0 auto;min-width:132px;}
+  #overlay .log .lvls{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));}
+  #overlay .log .outfit-layout{grid-template-columns:1fr;}
+  #overlay .log .outfit-preview{position:static;}
+  #overlay .log .settings-grid{grid-template-columns:1fr;}
+  #overlay .log .setting{grid-template-columns:1fr;}
+  #overlay .log .setting .setctl{justify-content:flex-start;}
+}
+@media (max-width:560px){
+  #overlay .log{padding:17px 14px;}
+  #overlay .log .splashTitle{font-size:clamp(36px,11.5vw,64px);}
+  #overlay .log .splashKicker{font-size:13px;}
+  #overlay .log .screen-top{gap:8px;flex-wrap:wrap;}
+  #overlay .log .topmeta{gap:8px;}
+  #overlay .log .topmeta-item{font-size:14px;}
+  #overlay .log .topmeta-chip{font-size:14px;padding:6px 10px;}
+  #overlay .log .mode-grid,#overlay .log .tool-grid{grid-template-columns:1fr 1fr;}
+  #overlay .log .ride-actions{grid-template-columns:1fr;}
+  #overlay .log .dchip{min-width:118px;}
+  #overlay .log .chapter-tab{min-width:122px;}
+}
+@media (max-width:820px),(max-height:520px){
+  #overlay .log .logback{font-size:13px;}
+  #overlay .log>.modebtns:last-child:not(:has(.btn:nth-child(3))){position:static;bottom:auto;z-index:auto;margin:16px 0 0;padding:0;background:none;}
+  #overlay .log>.modebtns.musterbtns{position:static;bottom:auto;z-index:auto;margin:16px 0 0;padding:0;background:none;}
+}
 </style>
 </head>
 <body>
@@ -701,7 +1178,7 @@ let darkCanvas=null,darkCtx=null;
 let settingsReturnTo='menu';
 let settingsTab='controls';
 let lastCounterMsg='';
-let lvlExpand=0;
+let lvlExpand=0,lvlChunk=0;
 /* BUILD 30 — hand-drawn menu icon set (all currentColor, no emoji) */
 /* Most icons are hand-drawn for this game. The saddle is adapted from the
    Hugeicons "Horse Saddle" icon (https://hugeicons.com), MIT licensed. */
@@ -801,6 +1278,9 @@ return '<button type="button" class="iconbtn theme-toggle" onclick="setTheme()" 
 }
 function mainHeaderHTML(overline){
 return '<div class="main-head"><div class="overline">'+overline+'</div>'+themeButtonHTML()+'</div>';
+}
+function frontierTopbar(meta){
+return '<div class="screen-top"><div class="brand">THE OUTLAW <span>TRAIL</span></div><div class="topmeta">'+(meta||'')+'</div></div>';
 }
 function applyTheme(mode){const m=mode==='light'?'light':'dark';document.documentElement.dataset.theme=m;
 try{const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',m==='light'?'#e9d6b4':'#241a12');}catch(e){}
@@ -1279,7 +1759,7 @@ function mountRecord(){if(!Save.mounts)Save.mounts={};if(!Save.mounts.main)Save.
 function esc(s){s=String(s);return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');}
 
 /* ================= BUILD 26 — PROGRESSION: posse training, the general store, briefings, the tally ================= */
-const BUILD_NO=37;
+const BUILD_NO=38;
 const TRAIN_MAX=5;
 function classLv(cid){return(Save.classLv&&Save.classLv[cid])||0;}
 function trainCost(cid){const lv=classLv(cid);return Math.round(400*Math.pow(lv+1,1.8)/10)*10;}
@@ -3793,8 +4273,8 @@ canvas.addEventListener('lostpointercapture',e=>{if(e.pointerType!=='mouse')hand
 /* B27: keyboard and mouse handlers live with the Build 27 input block */
 
 /* ============ UI SCREENS ============ */
-function showScreen(html,keepScroll){const log=overlay.querySelector('.log');const y=keepScroll?log.scrollTop:0;
-log.className='log'+(themeMode()==='light'&&gameState!==STATE.TOUCHLAYOUT?' light':'');log.innerHTML=html;
+function showScreen(html,keepScroll,extra){const log=overlay.querySelector('.log');const y=keepScroll?log.scrollTop:0;
+log.className='log'+(themeMode()==='light'&&gameState!==STATE.TOUCHLAYOUT?' light':'')+(extra?' '+extra:'');log.innerHTML=html;
 if(gameState!==STATE.TOUCHLAYOUT&&gameState!==STATE.MAIN&&gameState!==STATE.MENU&&gameState!==STATE.PAUSED&&gameState!==STATE.VICTORY&&gameState!==STATE.DEFEAT&&gameState!==STATE.PLAYING){
 const back=[...log.querySelectorAll('button')].some(b=>{const t=(b.textContent||'').trim().toUpperCase();return t==='BACK'||(t.startsWith('BACK')&&!t.startsWith('BACK IN'))||t==='DONE'||t.startsWith('DONE')||t==='KEEP';});
 if(back){const nav=document.createElement('div');nav.className='lognav';nav.innerHTML='<button type="button" class="logback" onclick="menuBack()" aria-label="Back">'+icn('arrowLeft')+' Back</button>';log.insertBefore(nav,log.firstChild);}}
@@ -3804,16 +4284,14 @@ function hideOverlay(){overlay.classList.remove('layoutmode');overlay.classList.
 function showSplash(){
 gameState=STATE.MAIN;Snd.setSection('main');
 showScreen(
-'<div class="splashWrap" onclick="enterFromSplash()">'+
-'<svg class=\"splashIcon\" viewBox=\"-10 -10 220 132\" width=\"460\" height=\"276\"> <defs> <linearGradient id=\"gs\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"0\" stop-color=\"#fbfcfd\"/><stop offset=\"0.16\" stop-color=\"#dfe4e9\"/> <stop offset=\"0.44\" stop-color=\"#8e979f\"/><stop offset=\"0.62\" stop-color=\"#aab2ba\"/> <stop offset=\"0.85\" stop-color=\"#e6eaee\"/><stop offset=\"1\" stop-color=\"#767e86\"/> </linearGradient> <linearGradient id=\"gy\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"0.14\" stop-color=\"#e2e7ec\"/> <stop offset=\"0.40\" stop-color=\"#98a1a9\"/><stop offset=\"0.56\" stop-color=\"#6e767e\"/> <stop offset=\"0.78\" stop-color=\"#b9c1c8\"/><stop offset=\"1\" stop-color=\"#5e666e\"/> </linearGradient> <linearGradient id=\"gd\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"0\" stop-color=\"#b7bfc7\"/><stop offset=\"0.5\" stop-color=\"#6d757d\"/> <stop offset=\"1\" stop-color=\"#3e454c\"/> </linearGradient> <linearGradient id=\"gw\" x1=\"0.1\" y1=\"0\" x2=\"0.7\" y2=\"1\"> <stop offset=\"0\" stop-color=\"#b1794a\"/><stop offset=\"0.22\" stop-color=\"#8e5628\"/> <stop offset=\"0.5\" stop-color=\"#6b3c19\"/><stop offset=\"0.72\" stop-color=\"#8a5326\"/> <stop offset=\"1\" stop-color=\"#40220e\"/> </linearGradient> <clipPath id=\"cg\"><path d=\"M64 44 L46 41 Q33 51 22 68 Q12 84 7 96 Q3 105 13 110 Q29 114 40 106 Q47 88 54 70 Q61 53 64 46 Z\"/></clipPath> </defs> <g stroke=\"#191c20\" stroke-width=\"1.3\" stroke-linejoin=\"round\"> <!-- grip: wide plough handle, behind the frame --> <path d=\"M64 44 L46 41 Q33 51 22 68 Q12 84 7 96 Q3 105 13 110 Q29 114 40 106 Q47 88 54 70 Q61 53 64 46 Z\" fill=\"url(#gw)\"/> </g> <g clip-path=\"url(#cg)\" stroke=\"#3f2210\" stroke-width=\"0.9\" opacity=\"0.34\" fill=\"none\"> <path d=\"M58 46 L30 101\"/><path d=\"M53 45 L25 100\"/><path d=\"M48 45 L20 98\"/> <path d=\"M43 46 L16 96\"/><path d=\"M38 48 L13 93\"/><path d=\"M33 51 L11 89\"/> </g> <g stroke=\"#191c20\" stroke-width=\"1.3\" stroke-linejoin=\"round\"> <!-- backstrap along the rear edge of the grip --> <path d=\"M64 44 Q61 53 54 70 Q47 88 40 106 Q38 107 36 106 Q43 87 49 69 Q56 52 59 43 Z\" fill=\"url(#gd)\"/> <!-- recoil shield / rear of the frame --> <path d=\"M52 6 Q48 14 48 26 Q48 38 52 47 L68 49 L68 4 Z\" fill=\"url(#gs)\"/> <!-- lower frame, under the cylinder --> <path d=\"M56 36 L112 36 L112 48 Q112 51 109 51 L60 51 Q56 51 56 47 Z\" fill=\"url(#gs)\"/> <!-- topstrap over the cylinder --> <path d=\"M56 2 L112 2 L112 10 L104 10 L104 8 L56 8 Z\" fill=\"url(#gs)\"/> <!-- barrel --> <path d=\"M104 10 L197 10 Q200 10 200 13 L200 20 Q200 23 197 23 L104 23 Z\" fill=\"url(#gs)\"/> <!-- ejector rod housing, tucked under the barrel --> <path d=\"M110 22 L184 22 Q187 22 187 25 Q187 28.5 184 28.5 L110 28.5 Q107 28.5 107 25 Q107 22 110 22 Z\" fill=\"url(#gd)\"/> <!-- front sight --> <path d=\"M186 10 Q188 5 193 5 Q196 5 196 10 Z\" fill=\"url(#gd)\"/> <!-- hammer, cocked --> <path d=\"M66 10 L60 4 Q52 -2 44 -4 Q38 -5 37 -1 Q37 3 43 5 Q51 8 55 14 Q57 18 61 19 Z\" fill=\"url(#gs)\"/> <!-- trigger guard --> <path fill-rule=\"evenodd\" fill=\"url(#gs)\" d=\"M62 48 L94 48 Q98 57 94 67 Q88 76 76 77 Q64 76 60 66 Q57 55 62 48 Z M67 53 L90 53 Q92 60 89 65 Q84 71 76 71 Q68 70 65 63 Q64 56 67 53 Z\"/> <!-- trigger -->  <!-- cylinder: stands proud of the frame, top and bottom --> <path d=\"M70 6 L100 6 Q104 6 104 10 L104 38 Q104 42 100 42 L70 42 Q66 42 66 38 L66 10 Q66 6 70 6 Z\" fill=\"url(#gy)\"/> </g> <path d=\"M79 53 L74 53 Q71.5 60 74.5 66 Q77.5 70 80 68 Q76.5 62 77.5 57.5 Q78 55 79 53 Z\" fill=\"url(#gd)\" stroke=\"#191c20\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/> <!-- flutes --> <g fill=\"#79828b\" stroke=\"#2c333a\" stroke-width=\"1\"> <path d=\"M74 10 L98 10 Q101 10 101 13 Q101 16 98 16 L74 16 Q71 16 71 13 Q71 10 74 10 Z\"/> <path d=\"M74 21 L98 21 Q101 21 101 24 Q101 27 98 27 L74 27 Q71 27 71 24 Q71 21 74 21 Z\"/> <path d=\"M74 32 L98 32 Q101 32 101 35 Q101 38 98 38 L74 38 Q71 38 71 35 Q71 32 74 32 Z\"/> </g> <g fill=\"none\" stroke=\"#e8eef4\" stroke-width=\"0.9\" opacity=\"0.55\"> <path d=\"M75 11.4 L97 11.4\"/><path d=\"M75 22.4 L97 22.4\"/><path d=\"M75 33.4 L97 33.4\"/> </g> <path d=\"M70 6 L100 6 Q104 6 104 10 L104 38 Q104 42 100 42 L70 42 Q66 42 66 38 L66 10 Q66 6 70 6 Z\" fill=\"none\" stroke=\"#191c20\" stroke-width=\"1.4\"/> <!-- highlights --> <g fill=\"none\" stroke-linecap=\"round\"> <path d=\"M108 12.5 L196 12.5\" stroke=\"#ffffff\" stroke-width=\"1.4\" opacity=\"0.65\"/> <path d=\"M112 23.5 L184 23.5\" stroke=\"#dfe5eb\" stroke-width=\"1\" opacity=\"0.5\"/> <path d=\"M58 4 L108 4\" stroke=\"#ffffff\" stroke-width=\"1.2\" opacity=\"0.5\"/> </g> <!-- hammer checkering --> <g stroke=\"#525a62\" stroke-width=\"0.9\" fill=\"none\"> <path d=\"M38 -1 L41 -4\"/><path d=\"M40.5 0 L43.5 -3\"/><path d=\"M43 1 L46 -2\"/> <path d=\"M45.5 2 L48.5 -1\"/><path d=\"M48 3.2 L51 0.2\"/> </g> <!-- screws --> <g fill=\"#cdd4db\" stroke=\"#525a62\" stroke-width=\"0.8\"> <circle cx=\"56\" cy=\"30\" r=\"2.1\"/><circle cx=\"108\" cy=\"44\" r=\"1.8\"/><circle cx=\"26\" cy=\"88\" r=\"2.3\"/> </g> <g stroke=\"#41484f\" stroke-width=\"1\" fill=\"none\"> <path d=\"M54.4 30 L57.6 30\"/><path d=\"M106.7 44 L109.3 44\"/><path d=\"M24.4 88 L27.6 88\"/> </g> </svg>'+
-'<div class="splashTitle">THE OUTLAW TRAIL</div>'+
-'<div class="splashRule"><i></i><b>&#9733;</b><i></i></div>'+
-'<div class="splashSub">Mounted Gunfighting on the Open Range</div>'+
-'<button class="splashBtn" onclick="event.stopPropagation();enterFromSplash()">CLICK TO BEGIN</button>'+
-'<div class="splashHint">click, tap, or press Enter</div>'+
-'</div>');
-const log=overlay.querySelector('.log');if(log)log.className='log splash';}
-function drawSplashEmblem(){
+ '<div class="splashWrap" onclick="enterFromSplash()">'+
+ '<div class="splashKicker">Mounted gunfighting on the open range</div>'+
+ '<h1 class="splashTitle">THE OUTLAW<br><span>TRAIL</span></h1>'+
+ '<p class="splashTag">A lone rider. Ten territories. One long trail.</p>'+
+ '<div class="splashActions"><button class="splashBtn" onclick="event.stopPropagation();enterFromSplash()">RIDE OUT</button></div>'+
+ '<div class="splashHint">click, tap, or press Enter</div>'+
+ '</div>');
+const log=overlay.querySelector('.log');if(log)log.className='log splash';}function drawSplashEmblem(){
 const c=document.getElementById('splashEmblem');if(!c)return;
 const g=c.getContext('2d');if(!g)return;
 const w=c.width,h=c.height;g.clearRect(0,0,w,h);
@@ -3862,7 +4340,7 @@ let slotHtml='';
 for(const s of slots){
 const nm=esc(s.name),stars=Math.max(0,Number(s.stars)||0),gold=Math.max(0,Number(s.gold)||0);
 slotHtml+='<div class="rider-card"><div class="rider-main">'+
-'<div class="rider-name">'+icn('flag')+' '+nm+'</div>'+
+'<div class="rider-name">'+nm+'</div>'+
 '<div class="rider-stats"><span>'+icn('star')+' '+stars+' stars</span><span>'+icn('coin')+' $'+gold+'</span><span>'+rankName(stars)+'</span></div></div>'+
 '<div class="rider-actions">'+
 '<button type="button" class="rider-ride" onclick="loadSlot('+s.slot+')">'+icn('horse')+' RIDE</button>'+
@@ -3870,21 +4348,19 @@ slotHtml+='<div class="rider-card"><div class="rider-main">'+
 '<button type="button" class="iconbtn danger" onclick="delSlot('+s.slot+')" aria-label="Delete '+nm+'" title="Delete rider">'+icn('flame')+'</button>'+
 '</div></div>';}
 showScreen(
-mainHeaderHTML('Mounted Gunfighting on the Open Range')+
-'<h1>THE OUTLAW <span>TRAIL</span></h1>'+
-'<div class="rule">'+icn('star')+'</div>'+
-(slots.length?('<div class="menu-sec-head"><h2>SADDLED UP</h2><span>'+slots.length+' rider'+(slots.length===1?'':'s')+'</span></div>'+slotHtml+'<div class="rule">'+icn('ornament')+'</div>'):'')+
-'<div class="modebtns">'+
-'<button class="btn squad big" onclick="showName()"><b>'+icn('horse')+' NEW RIDER</b><span>Start a new legend — your old riders are kept safe</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'main\';showGuide()"><b>'+icn('map')+' THE TRAIL GUIDE</b><span>How everything works</span></button>'+
-'<button class="btn" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT RIDER</b><span>Read a saved legend back off a file</span></button>'+
-'<button class="btn" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT ALL RIDERS</b><span>Write every legend out to a file</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'main\';showSettings()"><b>'+icn('gear')+' SETTINGS</b><span>Sound, controls &amp; display</span></button>'+
-'</div>'+
-(slots.length?'':'<div class="note">No riders yet — start your first legend above.</div>')+
-'<details class="helpbox"><summary>'+icn('sliders')+' HOW TO PLAY — CONTROLS AT A GLANCE</summary>'+
-'<div class="note">On a phone or tablet: left thumb rides, right thumb aims — hold to settle your sights, lift to fire. Buttons ring each stick.<br>On a keyboard: WASD ride · hold SHIFT to spur · hold SPACE / Left-Click to settle your sights · F or Right-Click Cover · G Fan Fire · C change load · WHEEL or − / = zoom · ESC pause.<br>On a controller: left stick rides, right stick aims, RT fires · LT Cover · LB Fan Fire · RB load · START pause. Watch for mustang herds that block your charge, and wolves that make off with unattended money.</div></details>');}
-function loadSlot(i){SlotMgr.load(i);showMenu();}
+frontierTopbar('<span class="buildtag">Build '+BUILD_NO+'</span>'+themeButtonHTML())+
+'<div class="eyebrow-row"><div class="overline">The Riders</div><span class="eyebrow-note">Saved on this device</span></div>'+
+'<h1>YOUR <span>LEGENDS</span></h1>'+
+'<p class="page-lede">'+(slots.length?'Choose a rider and pick up the trail.':'Every legend starts as a name in the dust.')+'</p>'+
+(slots.length?'<div class="rider-list">'+slotHtml+'</div>':'<div class="empty-state"><div class="empty-glyph">'+icn('horse')+'</div><b>No riders yet</b><span>Start your first legend and the trail opens.</span></div>')+
+'<div class="action-row"><button class="btn squad big" onclick="showName()"><b>'+icn('horse')+' NEW RIDER</b><span>Start a new legend — your old riders stay safe</span></button></div>'+
+'<div class="eyebrow-row"><div class="overline">More</div></div>'+
+'<div class="tool-grid">'+
+'<button class="btn tool" onclick="settingsReturnTo=\'main\';showGuide()"><b>'+icn('map')+' TRAIL GUIDE</b></button>'+
+'<button class="btn tool" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT</b></button>'+
+'<button class="btn tool" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT</b></button>'+
+'<button class="btn tool" onclick="settingsReturnTo=\'main\';showSettings()"><b>'+icn('gear')+' SETTINGS</b></button>'+
+'</div>',false,'landing');}function loadSlot(i){SlotMgr.load(i);showMenu();}
 function renameSlot(i){pendingRenameSlot=i;showRename();const ri=document.getElementById('renameInput');const sl=SlotMgr.list().find(s=>s.slot===i);if(ri&&sl)ri.value=sl.name;}
 function delSlot(i){pendingDeleteSlot=i;showConfirmDelete();}
 function showName(){
@@ -3934,43 +4410,39 @@ const nextBi=biomeOf(nextL),NB=BIOMES[CAMPAIGN_BIOMES[nextBi]],NJ=jobOf(nextL);
 const nextBoss=isBossLevel(nextL),nextElite=isEliteLevel(nextL),nextCmdr=isCommanderLevel(nextL);
 const nextStars=starsFor(nextL),finale=nextL===TOTAL_LEVELS&&nextStars>0;
 const nextLabel=nextBoss?('Kingpin · '+BIOME_BOSSES[nextBi].nm):(nextElite?'Enforcer fight':(nextCmdr?'Lieutenant fight':NJ.nm));
-const continueCard='<div class="continue-card"><div class="continue-copy">'+
-'<div class="hero-kicker">THE LONG RIDE · LEVEL '+nextL+' OF '+TOTAL_LEVELS+'</div>'+
-'<div class="hero-title">'+(NJ.ico?icn(NJ.ico)+' ':'')+NB.name+' <span>'+nextLabel+'</span></div>'+
-'<div class="hero-sub">'+DIFF[diffId].name+' difficulty · '+('★'.repeat(nextStars)+'☆'.repeat(3-nextStars))+'</div></div>'+
-'<div class="hero-actions">'+
+const relicHTML=Save.relics.length?'<div class="relic-row">'+Save.relics.map(r=>{const rl=RELIC_POOL.find(x=>x.id===r);return rl?'<span class="relic-badge" title="'+rl.desc+'">'+icn(rl.ico)+' '+rl.nm+'</span>':'';}).join('')+'</div>':'';
+const topMeta='<button type="button" class="topmeta-chip" onclick="showMain()" title="Switch rider">'+icn('hat')+' '+esc(Save.name)+'</button>'+
+'<span class="topmeta-item">'+icn('coin')+' $'+Save.gold+'</span>'+
+'<span class="topmeta-item">'+icn('star')+' '+ts+'</span>'+
+'<span class="buildtag">Build '+BUILD_NO+'</span>'+themeButtonHTML();
+showScreen(
+frontierTopbar(topMeta)+
+'<div class="ride-hero">'+
+'<div class="ride-copy"><div class="overline">The Long Ride · Level '+nextL+' of '+TOTAL_LEVELS+'</div>'+
+'<h1 class="ride-territory">'+NB.name.toUpperCase()+'</h1>'+
+'<div class="hero-meta"><b>'+nextLabel+'</b><span>'+DIFF[diffId].name+' difficulty</span><span class="hero-stars">'+('★'.repeat(nextStars)+'☆'.repeat(3-nextStars))+'</span></div></div>'+
+'<div class="ride-actions">'+
 '<button class="btn squad" onclick="pickLevel('+nextL+')"><b>'+icn(finale?'arrowRight':'play')+(finale?' REPLAY FINALE':' CONTINUE')+'</b><span>'+(finale?'Replay the finale':(nextStars?'Replay for a better ride':'Next ride'))+'</span></button>'+
 '<button class="btn" onclick="openLevels()"><b>'+icn('map')+' LEVEL SELECT</b><span>Replay · change difficulty</span></button>'+
-'</div></div>';
-let relicHTML=Save.relics.length?'<div style="margin:8px 0;">'+Save.relics.map(r=>{const rl=RELIC_POOL.find(x=>x.id===r);return rl?'<span class="relic-badge" title="'+rl.desc+'">'+icn(rl.ico)+' '+rl.nm+'</span>':'';}).join('')+'</div>':'';
-showScreen(
-mainHeaderHTML('Choose your fight · '+esc(Save.name)+' · Build '+BUILD_NO)+
-'<h1>THE OUTLAW <span>TRAIL</span></h1>'+
-'<div class="rule">'+icn('star')+'</div>'+
-'<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>'+icn('star')+' '+ts+' stars</span><span>'+rankName(ts)+'</span></div>'+
-relicHTML+
-'<div class="town-top">'+
-'<div class="town-panel"><div class="menu-sec-head"><h2>THE LONG RIDE</h2><span>500 levels · 10 territories</span></div>'+continueCard+'</div>'+
-'<div class="town-panel"><div class="menu-sec-head"><h2>ENDLESS RIDES</h2><span>No campaign stars — just survival</span></div>'+
-'<div class="modebtns">'+
-'<button class="btn hunt" onclick="startMode(\'hunt\')"><b>'+icn('cactus')+' RANGE WAR</b><span>Endless survival · fight over the medicine wagon</span></button>'+
-'<button class="btn blue" onclick="startMode(\'escort\')"><b>'+icn('wagon')+' THE WAGON TRAIN</b><span>Endless run · every wave harder · haul every dollar you can carry</span></button>'+
+'</div></div>'+relicHTML+
+'<div class="eyebrow-row"><div class="overline">Endless Rides</div><span class="eyebrow-note">No campaign stars — just survival</span></div>'+
+'<div class="mode-grid">'+
+'<button class="btn hunt" onclick="startMode(\'hunt\')"><b>'+icn('cactus')+' RANGE WAR</b><span>Endless survival</span></button>'+
+'<button class="btn blue" onclick="startMode(\'escort\')"><b>'+icn('wagon')+' WAGON TRAIN</b><span>Protect the caravan</span></button>'+
 '<button class="btn purple" onclick="startMode(\'assassin\')"><b>'+icn('skull')+' BOUNTY HUNT</b><span>Bring down the marked man</span></button>'+
-'<button class="btn" onclick="startMode(\'hill\')"><b>'+icn('homestead')+' HOLD THE HOMESTEAD</b><span>Defend the ranch against 8 waves</span></button>'+
-'</div></div>'+
+'<button class="btn" onclick="startMode(\'hill\')"><b>'+icn('homestead')+' HOMESTEAD</b><span>Defend against 8 waves</span></button>'+
 '</div>'+
-'<div class="menu-sec-head"><h2>TOWN &amp; RECORDS</h2><span>Shop, records &amp; settings</span></div>'+
-'<div class="modebtns town-tools">'+
-'<button class="btn" onclick="showShop()"><b>'+icn('store')+' THE TRADING POST</b><span>Guns, upgrades, supplies, posse &amp; outfits</span></button>'+
-'<button class="btn" onclick="showAch()"><b>'+icn('book')+' THE LEDGER</b><span>Deeds & records</span></button>'+
-'<button class="btn" onclick="settingsReturnTo=\'menu\';showGuide()"><b>'+icn('map')+' THE TRAIL GUIDE</b><span>How everything works</span></button>'+
-(isTouchDev()?'<button class="btn" onclick="layoutReturnTo=\'menu\';showTouchLayout()"><b>'+icn('controller')+' TOUCH CONTROLS</b><span>Move, mirror &amp; resize the on-screen buttons</span></button>':'')+
-'<button class="btn" onclick="settingsReturnTo=\'menu\';showSettings()"><b>'+icn('gear')+' SETTINGS</b><span>Sound, fire mode & controls</span></button>'+
-'<button class="btn'+(isTouchDev()?' big':'')+'" onclick="showMain()"><b>'+icn('house')+' MAIN MENU</b><span>Switch / create riders</span></button>'+
-'</div>');}
-function nextCampaignLevel(){for(let L=1;L<=TOTAL_LEVELS;L++){if(unlockedFor(L)&&!starsFor(L))return L;}return TOTAL_LEVELS;}
-function openLevels(){if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;lvlExpand=Math.min(9,biomeOf(nextCampaignLevel()));showLevels();}
-function setLvlBiome(i){lvlExpand=i;showLevels(true);}
+'<div class="eyebrow-row"><div class="overline">Town &amp; Records</div><span class="eyebrow-note">Shop, ledger, guide and settings</span></div>'+
+'<div class="tool-grid town-tools">'+
+'<button class="btn tool" onclick="showShop()"><b>'+icn('store')+' TRADING POST</b></button>'+
+'<button class="btn tool" onclick="showAch()"><b>'+icn('book')+' LEDGER</b></button>'+
+'<button class="btn tool" onclick="settingsReturnTo=\'menu\';showGuide()"><b>'+icn('map')+' TRAIL GUIDE</b></button>'+
+'<button class="btn tool" onclick="settingsReturnTo=\'menu\';showSettings()"><b>'+icn('gear')+' SETTINGS</b></button>'+
+'<button class="btn tool" onclick="showMain()"><b>'+icn('house')+' RIDERS</b></button>'+
+'</div>',false,'landing');}function nextCampaignLevel(){for(let L=1;L<=TOTAL_LEVELS;L++){if(unlockedFor(L)&&!starsFor(L))return L;}return TOTAL_LEVELS;}
+function openLevels(){if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;const nl=nextCampaignLevel();lvlExpand=Math.min(9,biomeOf(nl));lvlChunk=Math.floor(((nl-1)%LEVELS_PER_BIOME)/10);showLevels();}
+function setLvlBiome(i){lvlExpand=i;const nl=nextCampaignLevel();lvlChunk=biomeOf(nl)===i?Math.floor(((nl-1)%LEVELS_PER_BIOME)/10):0;showLevels(true);}
+function setLvlChunk(c){lvlChunk=clamp(c,0,4);showLevels(true);}
 function showLevels(keepScroll){gameState=STATE.LEVELS;Snd.setSection('levels');
 if(Save.lastDiff&&DIFF[Save.lastDiff])difficulty=Save.lastDiff;
 const diffBtns='<div class="diffpick">'+DIFF_META.map(function(d){
@@ -3978,39 +4450,42 @@ return '<button type="button" class="dchip '+d.id+' '+(difficulty===d.id?'sel':'
 '<span class="face">'+icn(d.ico)+'</span><span class="dnm">'+d.nm.toUpperCase()+'</span><span class="mult">×'+DIFF[d.id].reward+'</span></button>';}).join('')+'</div>';
 const cur=DIFF_META.find(d=>d.id===difficulty);
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-let rows='';
-CAMPAIGN_BIOMES.forEach((bi,idx)=>{const b=BIOMES[bi];
-const open=(idx===lvlExpand);
-const firstL=idx*LEVELS_PER_BIOME+1;
-const un=unlockedFor(firstL);
+lvlExpand=clamp(lvlExpand,0,9);lvlChunk=clamp(lvlChunk,0,4);
+const nextL=nextCampaignLevel();
+let rail='';
+CAMPAIGN_BIOMES.forEach((bi,idx)=>{const b=BIOMES[bi],firstL=idx*LEVELS_PER_BIOME+1,un=unlockedFor(firstL);let bs=0;for(let n=0;n<LEVELS_PER_BIOME;n++)bs+=starsFor(firstL+n);
+rail+='<button type="button" class="biome-tab'+(idx===lvlExpand?' sel':'')+(un?'':' locked')+'" onclick="setLvlBiome('+idx+')" aria-pressed="'+(idx===lvlExpand)+'" style="--biome-a:'+b.grass+';--biome-b:'+b.dark+'">'+
+'<span class="biome-tier">Tier '+ROMAN[idx]+'</span><b>'+b.name+'</b><span class="biome-meta">'+bs+'/'+(LEVELS_PER_BIOME*3)+' ★</span></button>';});
+const bi=CAMPAIGN_BIOMES[lvlExpand],b=BIOMES[bi];
+const firstL=lvlExpand*LEVELS_PER_BIOME+1;
 let biomeStars=0;for(let n=0;n<LEVELS_PER_BIOME;n++)biomeStars+=starsFor(firstL+n);
+let chapterTabs='';
+for(let c=0;c<5;c++){let cs=0;for(let n=0;n<10;n++)cs+=starsFor(firstL+c*10+n);const here=nextL>=firstL+c*10&&nextL<firstL+c*10+10;
+chapterTabs+='<button type="button" class="chapter-tab'+(c===lvlChunk?' sel':'')+(here?' next':'')+'" onclick="setLvlChunk('+c+')" aria-pressed="'+(c===lvlChunk)+'"><b>'+(c*10+1)+'–'+(c*10+10)+'</b><span>'+cs+'/30 ★</span></button>';}
 let tiles='';
-if(open){for(let n=1;n<=LEVELS_PER_BIOME;n++){const L=idx*LEVELS_PER_BIOME+n;
+for(let n=0;n<10;n++){const L=firstL+lvlChunk*10+n;
 const u2=unlockedFor(L),st=starsFor(L),boss=isBossLevel(L),elite=isEliteLevel(L),cmdr=isCommanderLevel(L);
 const jb=levelJob(L);
 const mark=boss?'skull':(elite?'diamond':(cmdr?'flag':(jb!=='raid'?JOBS[jb].ico:'')));
 const kind=boss?'Kingpin fight':elite?'Enforcer fight':cmdr?'Lieutenant fight':JOBS[jb].nm;
 const aria='Level '+L+', '+kind+', '+st+' of 3 stars'+(u2?'':' (locked)');
-const next=(L===nextCampaignLevel()&&!st)?' next':'';
+const next=(L===nextL&&!st)?' next':'';
 tiles+='<button type="button" class="lvl '+(boss?'boss':((cmdr||elite)?'commander':''))+next+'" '+(u2?'onclick="pickLevel('+L+')"':'disabled')+' aria-label="'+aria+'" title="'+aria+'">'+
-(mark?'<span class="lmk">'+icn(mark)+'</span>':'')+'<b>'+L+'</b><span class="stars">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</span></button>';}}
-rows+='<div class="biome-row2">'+
-'<button class="biome-head" style="--biome-a:'+b.grass+';--biome-b:'+b.dark+'" onclick="setLvlBiome('+idx+')">'+
-'<b>'+(open?'▾':'▸')+' '+b.name.toUpperCase()+(b.isDark?' '+icn('moon'):'')+'</b>'+
-'<span>Tier '+ROMAN[idx]+' · '+TIER_NAMES[idx]+' · '+biomeStars+'/'+(LEVELS_PER_BIOME*3)+' ★ · '+(un?(open?'expanded':'tap to expand'):(icn('lock')+' locked'))+'</span></button>'+
-(open?'<div class="lvls">'+tiles+'</div>':'')+
-'</div>';});
+(mark?'<span class="lmk">'+icn(mark)+'</span>':'')+'<b>'+L+'</b><span class="stars">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</span></button>';}
+const help='<details class="helpbox levels-help"><summary>'+icn('sliders')+' LEVEL MARKERS &amp; RULES</summary><div class="note"><b>'+DIFF[difficulty].name+'</b> — '+cur.detail+'<br>'+
+icn('flag')+' lieutenant (every 10th) · '+icn('diamond')+' enforcer (every 25th) · '+icn('skull')+' territory kingpin (every 50th)<br>'+
+icn('wagon')+' wagon run · '+icn('skull')+' bounty · '+icn('fort')+' hold the station · '+icn('flame')+' burn them out — each is explained before you ride.</div></details>';
 showScreen(
 '<div class="overline">The Long Ride · '+DIFF[difficulty].name+'</div>'+
-'<h1>CHOOSE YOUR <span>COUNTRY</span></h1><div class="rule">'+icn('flag')+'</div>'+
-diffBtns+
-'<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>Rewards ×'+DIFF[difficulty].reward+'</span><span>Rank: '+rankName(totalStars())+'</span></div>'+
-rows+
-'<div class="note"><b>'+DIFF[difficulty].name+'</b> — '+cur.detail+'</div>'+
-'<div class="note">'+icn('flag')+' lieutenant (every 10th) · '+icn('diamond')+' enforcer (every 25th) · '+icn('skull')+' territory kingpin (every 50th)<br>'+
-icn('wagon')+' wagon run · '+icn('skull')+' bounty · '+icn('fort')+' hold the station · '+icn('flame')+' burn them out — these play by different rules, and each is explained before you ride.</div>'+
-'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button></div>',keepScroll);}
-function setDiff(d){difficulty=d;Save.lastDiff=d;Save.save();showLevels(true);}
+'<h1>CHOOSE YOUR <span>COUNTRY</span></h1>'+
+'<div class="level-toolbar">'+diffBtns+'<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>Rewards ×'+DIFF[difficulty].reward+'</span><span>Rank: '+rankName(totalStars())+'</span></div></div>'+
+'<div class="biome-rail">'+rail+'</div>'+
+'<div class="territory-panel">'+
+'<div class="territory-head"><div><div class="overline">Tier '+ROMAN[lvlExpand]+' · '+TIER_NAMES[lvlExpand]+'</div><h2>'+b.name.toUpperCase()+'</h2></div><span class="territory-stars">'+biomeStars+' / '+(LEVELS_PER_BIOME*3)+' ★</span></div>'+
+'<div class="chapter-tabs">'+chapterTabs+'</div>'+
+'<div class="lvls">'+tiles+'</div>'+
+'</div>'+help+
+'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button></div>',keepScroll);}function setDiff(d){difficulty=d;Save.lastDiff=d;Save.save();showLevels(true);}
 function pickLevel(n){if(!unlockedFor(n))return;pendingMode='campaign';pendingLevel=n;
 if(isBossLevel(n)&&!Save.bossSeen[n]){Save.bossSeen[n]=true;Save.save();showBossCard(n);return;}
 if(levelJob(n)!=='raid'){showJobCard(n);return;}
@@ -4059,10 +4534,9 @@ const modeNames={campaign:'The Long Ride · Level '+pendingLevel+' · '+DIFF[dif
 const modeDiff=pendingMode==='campaign'?'':'<div class="modediff"><span class="lbl">DIFFICULTY</span>'+DIFF_META.map(function(d){
 return '<button type="button" class="mdtbtn '+(difficulty===d.id?'sel':'')+'" onclick="setModeDiff(\''+d.id+'\')" aria-pressed="'+(difficulty===d.id)+'">'+d.nm+'</button>';}).join('')+'</div>';
 showScreen(
-'<div class="overline">Saddling Up — '+modeNames[pendingMode]+'</div>'+
+'<div class="overline">'+modeNames[pendingMode]+'</div>'+
 '<h1>RIDE WITH A <span>POSSE</span></h1><div class="rule">'+icn('flag')+'</div>'+briefingHTML()+modeDiff+slotsHTML+packHTML()+
 '<div class="synergy '+(syn.type==='none'?'none':'')+'">'+(syn.type==='none'?icn('diamond'):icn('flag'))+' '+syn.desc+'</div>'+
-'<div class="note">Your riders hold a ring around you, the wagon or the station. Fallen riders rejoin after about 12 seconds while your camp stands. A bigger posse brings a bigger gang.</div>'+
 '<div class="modebtns musterbtns">'+
 '<button class="btn squad big" onclick="launchBattle()"><b>'+icn('horse')+' RIDE OUT</b><span>'+Save.escortSlots+' riders · '+(syn.type==='regiment'?'Company bonus':syn.type==='versatile'?'Mixed Outfit bonus':syn.type==='tumen'?'Full Complement bonus':'no bonus')+'</span></button>'+
 '<button class="btn" onclick="'+(pendingMode==='campaign'?'showLevels()':'showMenu()')+'"><b>'+icn('arrowLeft')+' BACK</b></button></div>',keepScroll);}
@@ -4248,30 +4722,24 @@ gunRows+='<div class="upg">'+shopInfoBtn('guns',gid,icn(G.ic)+' '+G.nm+(eq?' <sp
 const tabBar='<div class="shop-tabs" role="tablist" aria-label="Trading Post sections">'+SHOP_TABS.map(t=>'<button type="button" role="tab" aria-selected="'+(shopTab===t[0])+'" class="tabbtn'+(shopTab===t[0]?' sel':'')+'" onclick="setShopTab(\''+t[0]+'\')">'+icn(t[2])+'<span class="tabtxt">'+t[1]+'</span></button>').join('')+'</div>';
 let content='';
 if(shopTab==='guns'){
-content='<h2>'+icn('gunCarbine')+' THE GUN RACK</h2><div class="rule">'+icn('gunCarbine')+'</div>'+gunRows+
-'<div class="note">You carry one gun. Reach and rate of fire are the real difference — a Sharps still bites at a distance where a revolver has nothing left.</div>';}
+content=gunRows;}
 else if(shopTab==='upgrades'){
-content='<h2>'+icn('wrench')+' UPGRADES</h2><div class="rule">'+icn('wrench')+'</div>'+rows+
-'<div class="note">Every level makes you and your riders tougher. The costs climb, and there is no cap.</div>';}
+content=rows;}
 else if(shopTab==='supplies'){
-content='<h2>'+icn('bottle')+' THE GENERAL STORE</h2><div class="rule">'+icn('bottle')+'</div>'+shopProvisionsHTML()+
-'<div class="note">Provisions are used up one per job. You choose what to pack when you saddle up.</div>';}
+content=shopProvisionsHTML();}
 else if(shopTab==='posse'){
-content='<h2>'+icn('group')+' POSSE SIZE</h2><div class="rule">'+icn('group')+'</div>'+slotRows+
-'<div class="note">Every extra rider you bring enlarges the gang that comes out to meet you.</div>'+
-'<h2>'+icn('target')+' POSSE TRAINING</h2><div class="rule">'+icn('target')+'</div>'+shopTrainingHTML()+
-'<div class="note">Training belongs to the trade, not the man — every rider of that trade you bring is better for it.</div>';}
+content='<div class="shop-subhead">'+icn('group')+' POSSE SIZE</div>'+slotRows+
+'<div class="shop-subhead">'+icn('target')+' POSSE TRAINING</div>'+shopTrainingHTML();}
 else{
-content='<div class="shop-hint">'+icn('eye')+' Preview any colour on your rider before buying — nothing is charged until you confirm.</div>'+outfitLayoutHTML()+
-'<div class="note">Your outfit changes only how you look — never how you shoot. Horse, saddle blanket and rider coat all preview live.</div>';}
-const previewBlock=shopTab==='outfitter'?'':('<div class="shop-hint">'+icn('eye')+' Tap or focus an item to preview it here.</div>'+shopPreviewHTML());
+content=outfitLayoutHTML();}
+const previewHTML=shopTab==='outfitter'?'':'<aside class="shop-side"><div class="aside-label">Item details</div>'+shopPreviewHTML()+'</aside>';
 showScreen(
-'<div class="overline">Main Street</div><h1>THE TRADING <span>POST</span></h1><div class="rule">'+icn('store')+'</div>'+
-'<div class="goldbar"><span>'+icn('coin')+' $'+Save.gold+'</span><span>Spend it on guns, upgrades, supplies, posse or a new look</span></div>'+tabBar+
-previewBlock+content+
-'<div class="modebtns"><button class="btn" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button></div>',keepScroll);
-if(shopTab==='outfitter')drawOutfitPreview();}
-function setShopTab(t){if(!SHOP_TABS.some(x=>x[0]===t))return;shopTab=t;if(t==='outfitter')cosPreview=null;else shopPreview={tab:t,id:shopDefaultPreview(t)};showShop(false);}
+'<div class="overline">Main Street</div>'+
+'<div class="page-title-row"><h1>THE TRADING <span>POST</span></h1><div class="purse">'+icn('coin')+' $'+Save.gold+'</div></div>'+
+tabBar+
+(shopTab==='outfitter'?content:'<div class="shop-layout"><div class="shop-main">'+content+'</div>'+previewHTML+'</div>')+
+'<div class="modebtns"><button class="btn tool" onclick="showMenu()"><b>'+icn('house')+' BACK TO TOWN</b></button></div>',keepScroll);
+if(shopTab==='outfitter')drawOutfitPreview();}function setShopTab(t){if(!SHOP_TABS.some(x=>x[0]===t))return;shopTab=t;if(t==='outfitter')cosPreview=null;else shopPreview={tab:t,id:shopDefaultPreview(t)};showShop(false);}
 function buyGun(gid){const G=GUNS[gid];if(!G)return;
 const owned=G.cost===0||Save.owned['gun_'+gid];
 if(!owned){if(Save.gold<G.cost)return;Save.gold-=G.cost;Save.owned['gun_'+gid]=true;Snd.coin();}
@@ -6754,8 +7222,69 @@ function outfitPreview3D(spec){
   return url;
  }catch(e){return null;}
 }
+/* ---------- menu backdrop: live 3D silhouettes of the imported rider and horse ---------- */
+let menuLayer=null;
+function _menuInit(){
+ if(menuLayer||!MODELS.ready)return menuLayer;
+ try{
+  const canvas=document.createElement('canvas');canvas.id='menuCanvas';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);
+  const menuRenderer=new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+  menuRenderer.setPixelRatio(1);menuRenderer.setClearColor(0x000000,0);menuRenderer.setClearAlpha(0);
+  menuRenderer.outputColorSpace=T.SRGBColorSpace;menuRenderer.toneMapping=T.NoToneMapping;
+  const menuScene=new T.Scene();menuScene.background=null;
+  const menuCam=new T.OrthographicCamera(-8,8,5,-5,0.1,60);
+  menuCam.position.set(10,4,0);menuCam.lookAt(0,4,0);
+  const silMat=new T.MeshBasicMaterial({color:0x0e0805,fog:false,toneMapped:false});
+  function addSil(scale,pos,rotY,speed,target){
+   const m=_buildMounted(outfitPreviewLook({coat:'#6b4226',armor:'#4e3a24',banner:'#3c5a44',skin:'#c08a5e'}),{includeTorch:false});
+   m.root.traverse(o=>{if(o.isMesh){o.material=silMat;o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;}});
+   m.root.scale.multiplyScalar(scale);m.root.position.set(pos[0],pos[1],pos[2]);m.root.rotation.y=rotY;
+   m.menuSpeed=speed;menuScene.add(m.root);
+   const ha=m.horseAnim;
+   if(ha){for(const n of ['Idle','Walk','Gallop']){const a=ha.actions[n];if(!a)continue;const on=n===target;ha.weights[n]=on?1:0;a.setEffectiveWeight(on?1:0);}ha.mixer.update(0);}
+   return m;
+  }
+  const hero=addSil(1.1,[0,0,-5.4],0,0,'Idle');
+  const far=addSil(0.30,[0,2.75,-3.4],Math.PI,3.2,'Gallop');
+  const far2=addSil(0.24,[0,2.95,-6.7],0,2.6,'Gallop');
+  menuLayer={canvas:canvas,renderer:menuRenderer,scene:menuScene,camera:menuCam,hero:hero,far:far,far2:far2,lastT:0,w:0,h:0};
+  canvas.style.visibility='hidden';
+  return menuLayer;
+ }catch(e){console.warn('Menu silhouette backdrop unavailable',e);menuLayer=null;return null;}
+}
+function _menuResize(){
+ const w=window.innerWidth,h=window.innerHeight;
+ if(menuLayer.w===w&&menuLayer.h===h)return;
+ menuLayer.renderer.setSize(w,h,false);
+ menuLayer.canvas.style.width=w+'px';menuLayer.canvas.style.height=h+'px';
+ const halfH=5,aspect=w/Math.max(1,h);
+ menuLayer.camera.left=-halfH*aspect;menuLayer.camera.right=halfH*aspect;
+ menuLayer.camera.top=halfH;menuLayer.camera.bottom=-halfH;menuLayer.camera.updateProjectionMatrix();
+ const vw=halfH*2*aspect;
+ if(menuLayer.hero)menuLayer.hero.root.position.z=-(0.84-0.5)*vw;
+ if(menuLayer.far)menuLayer.far.root.position.z=-(0.71-0.5)*vw;
+ if(menuLayer.far2)menuLayer.far2.root.position.z=-(0.92-0.5)*vw;
+ menuLayer.w=w;menuLayer.h=h;
+}
+function menuShow(on){
+ if(!on){if(menuLayer)menuLayer.canvas.style.visibility='hidden';return;}
+ if(!MODELS.ready)return;
+ if(!menuLayer)_menuInit();
+ if(menuLayer)menuLayer.canvas.style.visibility='visible';
+}
+function menuFrame(time){
+ if(!menuLayer||menuLayer.canvas.style.visibility!=='visible')return;
+ _menuResize();
+ const dt=menuLayer.lastT?Math.min(0.05,Math.max(0,time-menuLayer.lastT)):0;
+ menuLayer.lastT=time;
+ if(menuLayer.hero)_horseGait(menuLayer.hero,dt,menuLayer.hero.menuSpeed);
+ if(menuLayer.far)_horseGait(menuLayer.far,dt,menuLayer.far.menuSpeed);
+ if(menuLayer.far2)_horseGait(menuLayer.far2,dt,menuLayer.far2.menuSpeed);
+ menuLayer.renderer.render(menuLayer.scene,menuLayer.camera);
+}
 /* ---------- public face ---------- */
 api.frame=frame;api.overlay=overlay;api.proj=(x,y,h)=>{const q=proj(x,y,h);return{x:q.x,y:q.y};};
+api.menuShow=menuShow;api.menuFrame=menuFrame;
 api.outfitPreview=outfitPreview3D;
 api.screenToWorld=screenToWorld;api.gunScreen=()=>{if(!player)return{x:W/2,y:H/2};const q=proj(player.pos.x,player.pos.y,GUN_H*0.6);return{x:q.x,y:q.y};};api.particle=particle;api.newBattle=newBattle;api.resize=resize;api.show=show;
 api.getBlur=()=>Math.round(cfg.blur*100);api.setBlur=v=>{cfg.blur=clamp(v,0,100)/100;lsSet('outlaw_tiltshift',Math.round(cfg.blur*100));};
@@ -7131,16 +7660,10 @@ ctx.globalAlpha=1;}
 function hudS(){return clamp(Math.min(W,H)/820,0.78,1.4);}
 function hudPanel(x,y,w,h,a){
 ctx.save();
-ctx.fillStyle='rgba(26,17,10,'+(a||0.58)+')';
-ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,5);else ctx.rect(x,y,w,h);ctx.fill();
-ctx.strokeStyle='rgba(200,144,31,0.45)';ctx.lineWidth=1.3;ctx.stroke();
-ctx.strokeStyle='rgba(240,228,200,0.13)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
-ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+3.5,y+3.5,w-7,h-7,4);else ctx.rect(x+3.5,y+3.5,w-7,h-7);
-ctx.stroke();ctx.setLineDash([]);
-ctx.fillStyle='rgba(212,160,60,0.7)';
-for(const p of [[x+6,y+6],[x+w-6,y+6],[x+6,y+h-6],[x+w-6,y+h-6]]){
-ctx.beginPath();ctx.arc(p[0],p[1],1.6,0,Math.PI*2);ctx.fill();}
-ctx.restore();}
+ ctx.fillStyle='rgba(18,12,8,'+Math.max(0.48,a||0.58)+')';
+ ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,Math.min(10,h*0.28));else ctx.rect(x,y,w,h);ctx.fill();
+ ctx.strokeStyle='rgba(245,225,190,0.18)';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.restore();}
 function hudBar(x,y,w,h,frac,col,notches){
 ctx.save();
 ctx.fillStyle='rgba(8,5,3,0.72)';
@@ -7467,119 +7990,86 @@ ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-11,-6-flap,-21,-2-flap);ct
 ctx.beginPath();ctx.ellipse(0,1,5.5,2.4,0,0,Math.PI*2);ctx.fill();ctx.restore();}
 function drawMenuAmbient(ts){
 const t=ts*0.001;
-const hz=H*0.62;
+const hz=H*0.64;
 /* ---- sky: indigo down to gold ---- */
 const sky=ctx.createLinearGradient(0,0,0,hz);
-sky.addColorStop(0,'#191331');sky.addColorStop(0.30,'#472a41');sky.addColorStop(0.58,'#96482c');
+sky.addColorStop(0,'#15122b');sky.addColorStop(0.30,'#472a41');sky.addColorStop(0.58,'#96482c');
 sky.addColorStop(0.82,'#d2762d');sky.addColorStop(1,'#f2bc63');
 ctx.fillStyle=sky;ctx.fillRect(0,0,W,hz);
 /* ---- first stars, high only ---- */
-for(const s of menuStars){const fade=Math.max(0,(0.26-s.y)/0.26);
+for(const s of menuStars){const fade=Math.max(0,(0.28-s.y)/0.28);
 if(fade<=0)continue;
 ctx.fillStyle='rgba(255,240,216,'+(fade*(0.2+0.5*Math.abs(Math.sin(t*s.sp+s.tw))))+')';
 ctx.fillRect(s.x*W,s.y*H,s.s,s.s);}
 /* ---- cirrus ---- */
-for(let i=0;i<5;i++){const y=hz*(0.26+i*0.13);const cx=((t*3.4+i*W*0.44)%(W*1.8))-W*0.4;
+for(let i=0;i<5;i++){
+const y=hz*(0.24+i*0.13);const cx=((t*3.4+i*W*0.44)%(W*1.8))-W*0.4;
 ctx.fillStyle='rgba(255,'+(168-i*16)+',126,'+(0.13-i*0.017)+')';
 ctx.beginPath();ctx.ellipse(cx,y,W*(0.30-i*0.032),4+i*2.6,0,0,Math.PI*2);ctx.fill();}
-/* ---- the sun, half sunk ---- */
-const sunX=W*0.62,sunR=Math.min(W,H)*0.155;
-const bloom=ctx.createRadialGradient(sunX,hz,sunR*0.3,sunX,hz,sunR*3.6);
-bloom.addColorStop(0,'rgba(255,208,126,0.50)');bloom.addColorStop(0.42,'rgba(242,142,52,0.17)');bloom.addColorStop(1,'rgba(196,86,28,0)');
-ctx.fillStyle=bloom;ctx.beginPath();ctx.arc(sunX,hz,sunR*3.6,0,Math.PI*2);ctx.fill();
+/* ---- the sun, low on the right, behind the riders ---- */
+const sunX=W*0.80,sunR=Math.min(W,H)*0.158;
+const bloom=ctx.createRadialGradient(sunX,hz,sunR*0.3,sunX,hz,sunR*3.8);
+bloom.addColorStop(0,'rgba(255,208,126,0.52)');bloom.addColorStop(0.42,'rgba(242,142,52,0.18)');bloom.addColorStop(1,'rgba(196,86,28,0)');
+ctx.fillStyle=bloom;ctx.beginPath();ctx.arc(sunX,hz,sunR*3.8,0,Math.PI*2);ctx.fill();
 ctx.save();ctx.beginPath();ctx.rect(0,0,W,hz);ctx.clip();
 ctx.fillStyle='#ffd98c';ctx.beginPath();ctx.arc(sunX,hz,sunR,0,Math.PI*2);ctx.fill();
-/* heat-shimmer bands cutting the disc */
-for(let i=0;i<8;i++){const by=hz-sunR*0.98+i*(sunR/4.2)+Math.sin(t*0.8+i*1.3)*1.4;
+for(let i=0;i<8;i++){
+const by=hz-sunR*0.98+i*(sunR/4.2)+Math.sin(t*0.8+i*1.3)*1.4;
 ctx.fillStyle='rgba(198,92,38,'+(0.13+i*0.045)+')';
 ctx.fillRect(sunX-sunR*1.05,by,sunR*2.1,1.4+i*0.55);}
 ctx.restore();
 /* ---- mesas, two ranges ---- */
-drawMesas(mesasFar,hz,'rgba(104,74,102,0.78)',1.0);
+drawMesas(mesasFar,hz,'rgba(104,74,102,0.72)',1.0);
 drawMesas(mesasMid,hz,'rgba(64,40,52,0.94)',1.75);
 /* haze sitting on the horizon */
 const haze=ctx.createLinearGradient(0,hz-H*0.05,0,hz);
 haze.addColorStop(0,'rgba(255,180,100,0)');haze.addColorStop(1,'rgba(255,186,108,0.22)');
 ctx.fillStyle=haze;ctx.fillRect(0,hz-H*0.05,W,H*0.05);
-/* ---- buzzard, turning high ---- */
-const ep=(t%26)/26;if(ep<0.40)drawEagleSil((ep/0.40)*W*1.2-W*0.1,H*(0.19+Math.sin(ep/0.40*Math.PI)*0.07),t);
 /* ---- ground ---- */
 const gnd=ctx.createLinearGradient(0,hz,0,H);
-gnd.addColorStop(0,'#7a4726');gnd.addColorStop(0.22,'#4d2c18');gnd.addColorStop(1,'#180e07');
+gnd.addColorStop(0,'#7a4726');gnd.addColorStop(0.22,'#4d2c18');gnd.addColorStop(1,'#120a05');
 ctx.fillStyle=gnd;ctx.fillRect(0,hz,W,H-hz);
 /* sun's throw across the dirt */
 const throwG=ctx.createRadialGradient(sunX,hz,10,sunX,hz,W*0.5);
 throwG.addColorStop(0,'rgba(255,178,88,0.30)');throwG.addColorStop(1,'rgba(255,150,60,0)');
 ctx.fillStyle=throwG;ctx.fillRect(0,hz,W,H*0.22);
-/* ---- riders crossing the horizon ---- */
-for(const r of silhouettes){
-const px=((ts*0.000026*r.sp+r.off)%1.3-0.15)*W;
-const u=r.s*Math.min(W,H)*0.0135;
-const ph=ts*0.0042*r.sp+r.off*9;
-const py=r.y*H;
-ctx.save();ctx.translate(px,py);
-ctx.fillStyle='rgba(12,7,4,0.95)';ctx.strokeStyle='rgba(12,7,4,0.95)';
-drawSilRider(ctx,u,ph);
-ctx.restore();}
-/* ---- foreground ridge ---- */
-ctx.fillStyle='#160d06';
-ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,hz+H*0.115);
-for(let i=0;i<=12;i++){const x=i/12*W;ctx.lineTo(x,hz+H*0.115+Math.sin(i*1.63)*H*0.016+Math.sin(i*0.7)*H*0.008);}
-ctx.lineTo(W,H);ctx.closePath();ctx.fill();
-const ridgeY=hz+H*0.128;
-drawSaguaro(W*0.09,ridgeY,H*0.115);
-drawSaguaro(W*0.855,ridgeY+H*0.012,H*0.085);
-drawScrub(W*0.30,ridgeY+H*0.02,H*0.032);
-drawScrub(W*0.70,ridgeY+H*0.026,H*0.026);
-drawScrub(W*0.46,ridgeY+H*0.034,H*0.022);
-/* ---- the fence: leaning posts, sagging wire ---- */
-const posts=[];
-for(let i=0;i<9;i++){const fx=W*0.015+i*W*0.052*(1+i*0.075);
-if(fx>W*1.05)break;
-posts.push([fx,hz+H*0.20+i*H*0.019,H*(0.075-i*0.0055)]);}
-ctx.strokeStyle='rgba(8,5,3,0.96)';ctx.lineCap='round';
-ctx.lineWidth=Math.max(2,H*0.006);
-for(let i=0;i<posts.length;i++){const p=posts[i];
-ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+Math.sin(i*2.1)*p[2]*0.14,p[1]-p[2]);ctx.stroke();}
-ctx.lineWidth=Math.max(1,H*0.0022);
-for(let k=0;k<3;k++){const f=0.86-k*0.27;
-ctx.beginPath();
-for(let i=0;i<posts.length;i++){const p=posts[i],ty=p[1]-p[2]*f;
-if(i===0){ctx.moveTo(p[0],ty);continue;}
-const q=posts[i-1],qy=q[1]-q[2]*f;
-ctx.quadraticCurveTo((p[0]+q[0])/2,(ty+qy)/2+p[2]*0.11,p[0],ty);}
-ctx.stroke();}
-ctx.lineCap='butt';
-/* ---- tumbleweed ---- */
-const tw=((t*0.075)%1.4)-0.16;
-if(tw>-0.12&&tw<1.12){const twx=tw*W,twy=H*0.90-Math.abs(Math.sin(t*3.4))*H*0.045;
-ctx.save();ctx.translate(twx,twy);ctx.rotate(t*4.6);
-ctx.strokeStyle='rgba(26,16,9,0.92)';ctx.lineWidth=1.7;
-const rad=H*0.026;
-for(let i=0;i<8;i++){const a=i*0.8;
-ctx.beginPath();ctx.moveTo(Math.cos(a)*-rad,Math.sin(a)*-rad);ctx.lineTo(Math.cos(a+1.5)*rad,Math.sin(a+1.5)*rad);ctx.stroke();}
-ctx.restore();}
+const mc=document.getElementById('menuCanvas');
+const live=!!(mc&&mc.style.visibility==='visible');
+/* Soft ground shadow belongs only to the live 3D hero. */
+if(live){
+ ctx.fillStyle='rgba(8,5,3,0.38)';
+ ctx.beginPath();ctx.ellipse(W*0.84,H*0.905,Math.max(70,W*0.075),Math.max(9,H*0.021),0,0,Math.PI*2);ctx.fill();}
+/* If WebGL is unavailable, keep the classic drawn riders as a fallback; with WebGL the live 3D silhouettes render on their own canvas. */
+if(!live){
+ for(const r of silhouettes){
+  const px=((ts*0.000026*r.sp+r.off)%1.3-0.15)*W;
+  const u=r.s*Math.min(W,H)*0.0135;
+  const ph=ts*0.0042*r.sp+r.off*9;
+  ctx.save();ctx.translate(px,r.y*H);
+  ctx.fillStyle='rgba(12,7,4,0.95)';ctx.strokeStyle='rgba(12,7,4,0.95)';
+  drawSilRider(ctx,u,ph);
+  ctx.restore();}}
 /* ---- dust rising through the light ---- */
 for(const m of dustMotes){
 m.y-=m.v*0.016;if(m.y<0.58){m.y=1.0;m.x=Math.random();}
-const near=1-Math.min(1,Math.abs(m.x-0.62)*2.2);
+const near=1-Math.min(1,Math.abs(m.x-0.80)*2.2);
 const a=m.a*(0.35+0.65*near)*(0.5+0.5*Math.sin(t*2.4+m.ph));
 ctx.fillStyle='rgba(255,196,128,'+a+')';
 ctx.beginPath();ctx.arc(m.x*W+Math.sin(t*0.9+m.ph)*7,m.y*H,m.s,0,Math.PI*2);ctx.fill();}
-/* ---- film grain ---- */
-ctx.fillStyle='rgba(255,236,200,0.045)';
-for(let i=0;i<220;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1,1);
-ctx.fillStyle='rgba(20,10,4,0.05)';
-for(let i=0;i<140;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1,1);
-ctx.fillStyle=vignetteGrad;ctx.fillRect(0,0,W,H);}
-function draw(ts){
-const time=ts*0.001;
-const inFight=(gameState===STATE.TOUCHLAYOUT&&player&&player.health>0);
-if(gameState===STATE.PLAYING||gameState===STATE.PAUSED||inFight){
-if(v3){G3.show(true);ctx.clearRect(0,0,W,H);G3.frame(time);G3.overlay(ctx,time);}
-else{if(G3.ok)G3.show(false);drawWorld();drawEntities(time);drawEvents2D();}
-if(!inFight)drawHUD(time);}
-else{if(G3.ok)G3.show(false);drawMenuAmbient(ts);}
+/* ---- film grain & vignette ---- */
+ctx.fillStyle='rgba(255,236,200,0.035)';
+for(let i=0;i<180;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1,1);
+ctx.fillStyle='rgba(20,10,4,0.04)';
+for(let i=0;i<120;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1,1);
+ctx.fillStyle=vignetteGrad;ctx.fillRect(0,0,W,H);}function draw(ts){
+ const time=ts*0.001;
+ const inFight=(gameState===STATE.TOUCHLAYOUT&&player&&player.health>0);
+ if(gameState===STATE.PLAYING||gameState===STATE.PAUSED||inFight){
+ if(G3.ok&&G3.menuShow)G3.menuShow(false);
+ if(v3){G3.show(true);ctx.clearRect(0,0,W,H);G3.frame(time);G3.overlay(ctx,time);}
+ else{if(G3.ok)G3.show(false);drawWorld();drawEntities(time);drawEvents2D();}
+ if(!inFight)drawHUD(time);}
+ else{if(G3.ok)G3.show(false);if(G3.ok&&G3.menuShow){G3.menuShow(true);G3.menuFrame(time);}drawMenuAmbient(ts);}
 if(gameState===STATE.TOUCHLAYOUT)drawLayoutEditor();}
 function loop(ts){requestAnimationFrame(loop);pollGamepad();const raw=Math.min(32,ts-lastTime);lastTime=ts;feelTick(raw);perfTick(raw);const dt=raw/16*timeScale;if(!wantsLandscape())update(dt);draw(ts);}
 
