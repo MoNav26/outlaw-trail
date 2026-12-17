@@ -1,4 +1,4 @@
-# The Outlaw Trail — Build 39
+﻿# The Outlaw Trail — Build 39
 
 A single-file mounted Western gunfighting browser game built with embedded Three.js r169 and a complete 2D Canvas fallback. The final Build 39 keeps the **Build 33 flat-shaded low-poly rider/horse models as the source and silhouette**, and renders live riders and the Outfitter preview as **camera-locked stacked-cel sprites**: crisp cel shading, warm ink contour, rim light, baked contact shadows and **live outfit recolouring** through region masks. The original 3D riders remain available from Settings → Rider Style (`3D`) or `?stacks=0`. The world, camp, wagons, wildlife and 2D fallback are unchanged.
 
@@ -11,7 +11,7 @@ A single-file mounted Western gunfighting browser game built with embedded Three
 - **Live Outfit Recolour:** Battle sprites use region masks for horse coat, blanket, rider coat/armour, skin, bandana and hat. Changing coats, saddle/bandana, coat or complexion changes the rider in battle (and in the Outfitter preview) via palette luminance mapping, not fixed team recolours. Hats follow each rider's actual `hatStyle`.
 - **Outfitter Stacked-Cel Preview:** The Trading Post `LIVE PREVIEW` is a live on-demand bake from the current Build 33 model — cel palette, ink/rim, 24-band stack composition, 640×448 — with a `STACK`/`3D` toggle and `?preview=3d` override. 2D preview remains the no-WebGL fallback.
 - **Settings → Rider Style:** `RIDERS: STACK` (default) or `RIDERS: 3D`; `?stacks=0` also forces the original Build 33 3D riders. The 3D path is automatic if the stack atlas has not loaded.
-- **Clean file:** 2,256,346 bytes (~2.26 MB), three inline scripts (Three.js r169, 0.92 MB gameplay stack atlas, game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips. The 200-frame atlas consists of 200 colour frames + 200 region masks (200×200 bake cells, cropped).
+- **Clean file:** 2,256,345 bytes (~2.26 MB), three inline scripts (Three.js r169, 0.92 MB gameplay stack atlas, game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips. The 200-frame atlas consists of 200 colour frames + 200 region masks (200×200 bake cells, cropped).
 - **Kept — Build 34 physics:** surface-aware traction, acceleration/braking, boulder collisions and acceleration body lean/pitch.
 - **Kept — Build 37 pixel-art render:** virtual pixel grid, limited palette and depth-edge outlines.
 - **Kept — Build 38/39 UI:** Frontier field-sheet interface, landscape-only menus, full-width landing/roster with no silhouette column, themes, icons, Aim Lock and tabbed Settings.
@@ -119,3 +119,4 @@ Open `index.html` in any modern desktop or mobile browser (Chrome, Edge, Safari,
 - **Horse Saddle** icon adapted from [Hugeicons](https://hugeicons.com) (MIT).
 - **Historical Builds 36–38 only** — those archived builds imported a ranger/horse from [Quaternius](https://quaternius.com) (CC0 1.0) and a "Cowboy hat"/"Saddle" by **Poly by Google** via [Poly Pizza](https://poly.pizza) (CC BY 3.0). Those packs, their payloads, GLTF loader and derived hair were removed from shipped Build 39; the credits apply only to the retained historical archives.
 - **Superseded prototype art** — the sprite-stacking runtime experiment used the MIT-licensed runtime from [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking); RiderRig and Rider Card were original vector art authored for the interim Build 39. Neither is part of the shipped game; sources remain under `../Prototypes/` and `../Previews/` for history.
+
