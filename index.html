@@ -4130,9 +4130,9 @@ useTouchUI(false);Snd.init();setDevice('kbm');
 if(gameState===STATE.PLAYING){
 if(c==='Space'||c==='Tab'||c.startsWith('Arrow'))e.preventDefault();
 if(MOVE_CODES.has(c))kbAxes();
-if(c==='KeyC'&&!e.repeat)toggleDynamite();
+if(c==='KeyC'&&!e.repeat)cycleWeapon();
 if(c==='Digit1'&&!e.repeat)selectCarriedGun(0);if(c==='Digit2'&&!e.repeat)selectCarriedGun(1);if(c==='Digit3'&&!e.repeat)selectCarriedGun(2);if(c==='Digit4'&&!e.repeat)selectDynamite();
-if(c==='Tab'&&!e.repeat)cycleWeapon();if(c==='KeyZ'&&!e.repeat)selectCarriedGun(0);if(c==='KeyX'&&!e.repeat)selectCarriedGun(1);if(c==='KeyV'&&!e.repeat)selectCarriedGun(2);
+if(c==='KeyZ'&&!e.repeat)selectCarriedGun(0);if(c==='KeyX'&&!e.repeat)selectCarriedGun(1);if(c==='KeyV'&&!e.repeat)selectCarriedGun(2);
 if(c==='KeyF'&&!e.repeat)activateBrace();
 if(c==='KeyG'&&!e.repeat)activateVolley();
 if(c==='Space'&&!e.repeat)startCharge();
@@ -4232,7 +4232,7 @@ if(!input.fire.active)padFiring=false;
 /* cover: left trigger or B · fan fire: LB · load: RB cycles, D-pad picks */
 const lt=val(6)>0.4;if((lt&&!padLT)||edge(1))activateBrace();padLT=lt;
 if(edge(4))activateVolley();
-if(edge(5))toggleDynamite(); if(edge(14))selectCarriedGun(0); if(edge(12))selectCarriedGun(1); if(edge(13))selectCarriedGun(2); if(edge(15))selectDynamite();
+if(edge(5))cycleWeapon(); if(edge(14))selectCarriedGun(0); if(edge(12))selectCarriedGun(1); if(edge(13))selectCarriedGun(2); if(edge(15))selectDynamite();
 if(edge(2)||edge(10))input.sprint=!input.sprint;
 input.lookBack=now[3];
 if(edge(9)||edge(8)){padFireLatch=true;showPause();}}
@@ -5158,7 +5158,7 @@ if(settingsTab==='audio')cards=audioCard;
 else if(settingsTab==='display')cards=display;
 else if(settingsTab==='controls'){cards=controls+feedback;gridClass=' two';}
 else cards=touchCard;
-const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable in Controls) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · Tab cycles weapons · C swaps gun↔Dynamite · Z/X/V belt guns · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB swaps gun↔Dynamite · D-pad left/up/down picks belt guns 1–3, right picks Dynamite · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
+const help='<details class="helpbox"><summary>'+icn('sliders')+' KEYBOARD &amp; CONTROLLER CONTROLS</summary><div class="note">Keyboard: WASD or arrows ride ('+(padOpts.steer==='direct'?'screen-relative direct':'tank steering')+', switchable in Controls) · hold SHIFT to spur · hold SPACE or left-click to settle, release to fire · F or right-click Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · C cycles weapons · Z/X/V belt guns · − / = zoom · ESC pause.<br>Controller: left stick rides, right stick aims, RT or A fires (hold to settle) · LT or B Cover · LB Fan Fire · RB cycles weapons · D-pad left/up/down picks belt guns 1–3, right picks Dynamite · X or L3 spurs · START pauses. In menus D-pad moves, A picks, B goes back.</div></details>';
 showScreen('<div class="overline">Settings</div><h1>SOUND &amp; <span>SADDLE</span></h1><div class="rule">'+icn('gear')+'</div>'+
 '<div class="settings-intro">Changes are saved as you make them. Use the tabs to switch groups.</div>'+tabbar+
 '<div class="settings-grid'+gridClass+'">'+cards+'</div>'+help+
@@ -8088,7 +8088,7 @@ showShop=function(keepScroll){
   '<div class="ux-title-row"><div><div class="ux-kicker">MAIN STREET · EVERYTHING UNDER ONE ROOF</div><div class="ux-h1">THE TRADING <em>POST</em></div></div><div class="ux-note" style="max-width:300px;text-align:right">Gunsmith, outfitter, saddlebags and posse<br>all on one board — buy in place, no tabs.</div></div>'+
   '<div class="ux-main ux-shop">'+
    '<div class="ux-col"><div class="ux-card ux-outfit"><div class="ux-card-head"><span class="ux-kicker">'+icn('hat')+' RIDER &amp; OUTFITTER</span><span class="ux-note">tap a swatch to preview</span></div>'+outfitPreviewHTML()+'<div class="outfit-cats">'+outfitCatsHTML()+'</div></div></div>'+
-   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">3-gun belt · click a slot to equip</span></div><div class="ux-belt">'+belt+'</div><div class="ux-beltfixed">'+icn('dynamite')+' <b>Fixed 4th weapon: Dynamite</b><span>— always available, not counted in the 3-gun limit; sticks are limited.</span></div><div class="ux-grid ux-g2">'+guns+'</div><div class="ux-note" style="margin-top:4px">In a fight: <b>1–3</b> belt guns · <b>4</b> Dynamite (fixed) · <b>Tab</b> cycles all 4 · <b>C</b> swaps gun↔Dynamite · <b>Z/X/V</b> also pick belt guns.</div></div>'+
+   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">3-gun belt · click a slot to equip</span></div><div class="ux-belt">'+belt+'</div><div class="ux-beltfixed">'+icn('dynamite')+' <b>Fixed 4th weapon: Dynamite</b><span>— always available, not counted in the 3-gun limit; sticks are limited.</span></div><div class="ux-grid ux-g2">'+guns+'</div><div class="ux-note" style="margin-top:4px">In a fight: <b>1–3</b> belt guns · <b>4</b> Dynamite (fixed) · <b>C</b> cycles weapons · <b>Z/X/V</b> also pick belt guns.</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('wrench')+' GUNSMITH</span><span class="ux-note">permanent upgrades</span></div><div class="ux-grid ux-g2">'+upgrades+'</div></div></div>'+
    '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('bottle')+' SADDLEBAGS</span><span class="ux-note">pack at the muster</span></div><div class="ux-grid">'+supplies+'</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('group')+' POSSE</span><span class="ux-note">size &amp; training</span></div><div class="ux-grid">'+slotRow+'</div><div class="ux-grid ux-g2">'+training+'</div></div></div>'+
@@ -8128,7 +8128,7 @@ showSettings=function(keepScroll){
   '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="settingsReturnTo=\'settings\';showAlmanac()"><b>'+icn('book')+' DEEDS &amp; GUIDE</b></button>'+
   '<button type="button" class="ux-btn" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT</b></button>'+
   '<button type="button" class="ux-btn" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT</b></button></div>'+
-  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click settle/fire · F Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · TAB cycles weapons · C swaps gun↔Dynamite · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB swaps gun↔Dynamite, D-pad left/up/down picks belt guns 1–3, right picks Dynamite, START pause.</div></div>';
+  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click settle/fire · F Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · C cycles weapons · Z/X/V belt guns · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB swaps gun↔Dynamite, D-pad left/up/down picks belt guns 1–3, right picks Dynamite, START pause.</div></div>';
  let touchCard='';
  if(touch){touchCard='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('sliders')+' TOUCH</span></div>'+
   uxSetBtn('Smart Load','Automatically arm dynamite when you line up on a camp.','setSmartLoad('+(touchCfg().smart?'false':'true')+')','SMART LOAD: '+(touchCfg().smart?'ON':'OFF'))+
@@ -8152,7 +8152,7 @@ function showAlmanac(){
  const guide=[
   ['Riding','<em>WASD / arrows</em> ride; hold <em>SHIFT</em> to spur (or tap-to-toggle). Hills change speed and shot strength. Stamina burns when sprinting — and gives you away at night.'],
   ['Shooting','Aim is separate from steering. <em>Hold &amp; release</em> to settle a truer shot; tap-fire is faster and wilder. <em>Aim Lock</em> snaps to a nearby rider. Watch your reload and reach.'],
-  ['Loads &amp; Guns','Each gun fires its own fixed round: <em>Carbine → Rifle Round</em> · <em>Revolver → Revolver Round</em> · <em>Coach Gun → Buckshot</em> · <em>Sharps → Buffalo Round</em>. <em>Dynamite is the fixed 4th weapon</em> — always available, not counted in the 3-gun belt. Switch weapons with <em>1–4</em> (1–3 belt guns, 4 = Dynamite), <em>Tab</em> cycles all four, <em>C</em> swaps gun ↔ Dynamite, or click the HUD weapons row; <em>Z / X / V</em> also pick belt guns. Dynamite sticks are limited and burn camps and buildings.'],
+  ['Loads &amp; Guns','Each gun fires its own fixed round: <em>Carbine → Rifle Round</em> · <em>Revolver → Revolver Round</em> · <em>Coach Gun → Buckshot</em> · <em>Sharps → Buffalo Round</em>. <em>Dynamite is the fixed 4th weapon</em> — always available, not counted in the 3-gun belt. Switch weapons with <em>1–4</em> (1–3 belt guns, 4 = Dynamite), <em>C</em> cycles weapons, click the HUD weapons row, or <em>Z / X / V</em> pick belt guns. Dynamite sticks are limited and burn camps and buildings.'],
   ['Posse &amp; Saddlebags','Train posse classes at the Trading Post. Same class = Company bonus; mixed = Mixed Outfit. Pack Saddlebags before a job — dynamite, tonic, scout report and a hired gun last one ride.'],
   ['Wagon Run &amp; Jobs','Wagon Run: keep the wagon rolling — only a Sawbones can patch its hull. Bounty Hunt: three camps at night, silence first. Hold the Homestead: eight waves. Range War: endless survival; the medicine wagon heals.'],
   ['Frontier &amp; Controls','<em>F</em> Cover · <em>G</em> Fan Fire · <em>Q</em> over-shoulder · wheel/−= zoom · <em>ESC</em> pause. Controller: sticks ride/aim, RT/A fires, LT/B covers, LB Fan Fire, RB swaps gun↔Dynamite, D-pad left/up/down picks belt guns 1–3, right picks Dynamite, START pauses. Menus: D-pad, A, B.']
