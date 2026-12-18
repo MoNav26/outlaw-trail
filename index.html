@@ -1562,6 +1562,16 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 }
 
 #overlay:has(> .log.ux-shell){justify-content:center!important;}
+
+/* centered splash screen / main title */
+#overlay:has(> .log.splash){justify-content:center!important;}
+#overlay .log.splash{width:min(980px,calc(100vw - 24px))!important;max-height:calc(100dvh - 16px)!important;margin:0 auto!important;padding:clamp(8px,2.2vh,24px) 16px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;overflow:visible!important;left:auto!important;top:auto!important;}
+.log.splash .splashWrap{text-align:center!important;margin:0 auto!important;width:100%!important;max-width:840px!important;padding:clamp(4px,2vh,18px) 0!important;display:flex!important;flex-direction:column!important;align-items:center!important;}
+.log.splash .splashKicker{text-align:center!important;margin:0 auto!important;}
+.log.splash .splashTitle{text-align:center!important;font-size:clamp(38px,min(8.4vw,15vh),94px)!important;line-height:.92!important;margin:clamp(8px,1.9vh,18px) auto clamp(8px,1.7vh,16px)!important;white-space:nowrap!important;}
+.log.splash .splashTag{text-align:center!important;margin:0 auto clamp(12px,2.9vh,28px)!important;max-width:560px!important;font-size:clamp(13px,1.6vw,18px)!important;}
+.log.splash .splashActions{justify-content:center!important;margin:0 auto!important;}
+.log.splash .splashHint{text-align:center!important;margin-top:clamp(8px,1.8vh,16px)!important;}
 </style></head>
 <body>
 <svg id="icoDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -4717,7 +4727,7 @@ showScreen(
  '<div class="splashActions"><button class="splashBtn" onclick="event.stopPropagation();enterFromSplash()">RIDE OUT</button></div>'+
  '<div class="splashHint">click, tap, or press Enter</div>'+
  '</div>');
-const log=overlay.querySelector('.log');if(log)log.className='log splash';}function drawSplashEmblem(){
+const log=overlay.querySelector('.log');if(log)log.className='log splash';overlay.style.justifyContent='center';}function drawSplashEmblem(){
 const c=document.getElementById('splashEmblem');if(!c)return;
 const g=c.getContext('2d');if(!g)return;
 const w=c.width,h=c.height;g.clearRect(0,0,w,h);
@@ -5091,8 +5101,8 @@ h+='<h2>'+icn(cat.icon)+' '+cat.label+' <span class="coscur'+(pend?' prev':'')+'
 if(pend)h+=outfitApplyHTML(true);}return h;}
 function outfitPreviewHTML(){let pills='';for(const cat of OUTFIT_CATS){const shown=cosFind(cat.key,cosShownId(cat.key)),pend=cosPreview&&cosPreview.kind===cat.key;
 pills+='<span class="outfit-pill'+(pend?' pending':'')+'"><i style="background:'+cosShownColor(cat.key)+'"></i><b>'+cat.short+'</b><span>'+(shown?shown.nm:'')+'</span></span>';}
-return '<div class="outfit-card"><div class="outfit-kicker"><span class="outfit-kicker-l">'+icn('eye')+' LIVE PREVIEW</span></div><h3>YOUR RIDER</h3>'+
-'<div class="outfit-stage" id="outfitStage"><img id="outfitPreviewImg" class="outfit-canvas" alt="3D preview of the horse and rider with the selected horse coat, saddle, bandana, rider coat and complexion colours" draggable="false"></div>'+
+return '<div class="outfit-card"><div class="outfit-kicker"><span class="outfit-kicker-l">'+icn('eye')+' '+(view2d?'2D':'3D')+' LIVE PREVIEW</span></div><h3>YOUR RIDER</h3>'+
+'<div class="outfit-stage" id="outfitStage"><img id="outfitPreviewImg" class="outfit-canvas" alt="'+(view2d?'2D vector preview':'3D preview')+' of the horse and rider with the selected horse coat, saddle, bandana, rider coat and complexion colours" draggable="false"></div>'+
 '<div class="outfit-pills">'+pills+'</div>'+outfitApplyHTML(false)+'</div>';}
 function outfitLayoutHTML(){return '<div class="outfit-layout"><div class="outfit-preview">'+outfitPreviewHTML()+'</div><div class="outfit-cats">'+outfitCatsHTML()+'</div></div>';}
 
@@ -5100,8 +5110,12 @@ function outfitPreview2D(spec){
 const c=document.createElement('canvas');c.width=640;c.height=448;const g=c.getContext('2d');if(!g)return null;
 const coat=spec.coat,banner=spec.banner,armor=spec.armor,skinCol=spec.skin;
 g.clearRect(0,0,640,448);
-g.save();g.translate(322,246);g.rotate(-0.035);const s=8.0;g.scale(s,s);
-g.fillStyle='rgba(18,10,6,.34)';g.beginPath();g.ellipse(-4,15,34,5.5,0,0,Math.PI*2);g.fill();
+/* warm 2D vignette + ground shadow so the vector rider fills the preview like the 3D diorama does */
+const glow=g.createRadialGradient(320,208,18,320,230,360);glow.addColorStop(0,'rgba(218,162,86,.24)');glow.addColorStop(.58,'rgba(126,82,42,.11)');glow.addColorStop(1,'rgba(20,12,7,0)');g.fillStyle=glow;g.fillRect(0,0,640,448);
+g.fillStyle='rgba(10,7,4,.36)';g.beginPath();g.ellipse(320,384,286,30,0,0,Math.PI*2);g.fill();
+g.fillStyle='rgba(20,13,8,.26)';g.beginPath();g.ellipse(320,384,286,30,0,0,Math.PI*2);g.fill();
+g.save();g.translate(304,263);g.rotate(-0.26);const s=8.3;g.scale(s,s);
+g.fillStyle='rgba(18,10,6,.38)';g.beginPath();g.ellipse(-4,15,35,5.8,0,0,Math.PI*2);g.fill();
 const phase=0.55,speed=1.4;
 paintHorse(g,coat,phase,speed,0,true);
 const bob=Math.sin(phase*2)*1.2,hy=-bob*0.3;
@@ -5122,7 +5136,8 @@ function drawOutfitPreview(){
 const img=document.getElementById('outfitPreviewImg');if(!img)return;
 const spec={coat:cosShownColor('coat'),banner:cosShownColor('banner'),armor:cosShownColor('armor'),skin:cosShownColor('skin')};
 let url=null;
-if(window.__G3&&window.__G3.ok){try{url=window.__G3.outfitPreview(spec);}catch(e){}}
+/* preview follows the selected view: 3D in 3D view; the original vector rider in 2D view */
+if(!view2d&&window.__G3&&window.__G3.ok){try{url=window.__G3.outfitPreview(spec);}catch(e){}}
 if(!url){try{url=outfitPreview2D(spec);}catch(e){}}
 if(url)img.src=url;
 }
