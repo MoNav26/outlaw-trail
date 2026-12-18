@@ -1574,7 +1574,7 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 .log.splash .splashHint{text-align:center!important;margin-top:clamp(8px,1.8vh,16px)!important;}
 </style><style id="mobile-touch">
 /* ================= MOBILE / TOUCH OPTIMIZATION ================= */
-@media (max-width:820px){
+@media (max-width:820px), (pointer:coarse){
   /* phone frame: more usable width, safe areas, contained scrolling */
   #overlay{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;}
   #overlay .log.ux-shell{width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;padding:12px 12px 20px!important;gap:10px!important;border-radius:16px!important;}
@@ -1747,7 +1747,7 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
 }
 
 /* mobile polish pass 2 — touch-specific specificity, wrapping and dangling grid tracks */
-@media (max-width:820px){
+@media (max-width:820px), (pointer:coarse){
   .ux-ridergrid > *{grid-column:1/-1!important;}
   .ux-classgrid{grid-template-columns:minmax(0,1fr)!important;}
   .ux-class{align-items:flex-start!important;}
@@ -1816,6 +1816,448 @@ svg.ico [fill="currentColor"]:not([fill-opacity]){fill:var(--ico-fill-solid);}
   .ux-hero-actions .ux-btn{flex-basis:100%!important;}
 }
 </style>
+<style id="mobile-ux-v2">
+/* ================= MOBILE UX PASS v2 (19 Dec 2026): compact, tabbed, intuitive ================= */
+:root{--on-gold:#2a1a0a;--stick-bg:#1d140d;}
+.log.light{--on-gold:#fff7e6;--stick-bg:#f1e5cf;}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+
+/* ---- light theme contrast: on-gold text, sticky bar ---- */
+.log.light .ux-buy,.log.light .ux-buy *,
+.log.light .ux-dchip.sel,.log.light .ux-dchip.sel *,
+.log.light .ux-chapter.sel,.log.light .ux-chapter.sel *,
+.log.light .ux-class.sel,.log.light .ux-class.sel *,
+.log.light .ux-viewopt.sel,.log.light .ux-viewopt.sel *,
+.log.light .ux-seg button.sel,.log.light .ux-seg button.sel *,
+.log.light .ux-packchip.sel,.log.light .ux-packchip.sel *{color:var(--on-gold)!important;}
+.log.light .m-tab.on,.log.light .m-tab.on *{color:var(--on-gold)!important;}
+
+/* ---- sticky topbar on every scroll screen (both themes / all pointers) ---- */
+.ux-scroll .ux-top{position:sticky!important;top:0!important;z-index:12;background:var(--stick-bg)!important;border-bottom:1px solid var(--line);margin:0 -4px;padding:2px 4px 8px;}
+
+/* ---- pinch zoom, safe areas, scroll padding ---- */
+#overlay .log.ux-shell.ux-scroll{touch-action:pan-y pinch-zoom!important;max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;scroll-padding-top:calc(var(--m-top,56px) + 56px);}
+#overlay .log.ux-scroll:not(.ux-shell):not(.splash){touch-action:pan-y pinch-zoom!important;max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;}
+@media (min-width:821px){
+  html.m-ia #overlay .log.ux-shell{max-width:920px!important;}
+  html.m-ia .ux-top{max-width:784px;margin-left:auto!important;margin-right:auto!important;}
+}
+.m-ia .ux-main{max-width:760px;margin-left:auto;margin-right:auto;width:100%;}
+.m-ia .ux-top{row-gap:5px!important;gap:5px!important;padding-bottom:6px!important;}
+.m-ia .ux-brand{flex:0 1 auto!important;white-space:nowrap!important;font-size:19px!important;}
+.m-ia .ux-meta{flex:1 1 auto!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:5px!important;row-gap:4px!important;}
+.m-ia .ux-back{font-size:12.5px!important;min-height:44px!important;padding:8px 11px!important;}
+.m-ia .ux-pill{font-size:12px!important;min-height:44px!important;padding:7px 8px!important;}
+.m-ia .ux-pill.gold{font-weight:800!important;}
+
+/* Riders chip: clear RIDERS label in compact UI; rider name on desktop */
+.rider-alt{display:none;}
+.m-ia .riderchip .rider-name{display:none;}
+.m-ia .riderchip .rider-alt{display:inline;}
+.m-ia .ux-title-row{align-items:flex-start!important;gap:4px!important;margin:2px 2px 0!important;}
+.m-ia .ux-title-row .ux-note{display:none!important;}
+.m-ia .ux-title-row .ux-kicker{font-size:10px!important;line-height:1.25!important;}
+.m-ia .ux-h1{font-size:clamp(25px,6.8vw,34px)!important;line-height:1!important;}
+.m-ia .ux-kicker{font-size:10.5px!important;letter-spacing:.06em!important;line-height:1.25!important;}
+.m-ia .ux-note{font-size:11px!important;line-height:1.35!important;}
+.m-ia .ux-sub{font-size:13px!important;line-height:1.35!important;}
+.m-ia .ux-h2{font-size:17px!important;line-height:1.1!important;}
+.m-ia .ux-h3{font-size:14px!important;}
+.m-ia .ux-main{gap:8px!important;}
+.m-ia .ux-card{padding:10px 11px!important;gap:7px!important;border-radius:12px!important;}
+.m-ia .ux-card-head{gap:6px!important;align-items:center!important;}
+.m-ia .ux-card-head .ux-note{font-size:10.5px!important;}
+
+/* ---- buttons / tiles / rows: keep 44px targets, cut mass ---- */
+.m-ia .ux-btn{padding:8px 11px!important;min-height:44px!important;gap:2px!important;border-radius:10px!important;}
+.m-ia .ux-btn b{font-size:13.5px!important;line-height:1.15!important;}
+.m-ia .ux-btn span{font-size:11px!important;line-height:1.25!important;}
+.m-ia .ux-btn.big b{font-size:15px!important;}
+.m-ia .ux-btn.big{padding:9px 12px!important;}
+.m-ia .ux-tile{padding:8px 9px!important;gap:1px!important;min-height:56px!important;border-radius:10px!important;}
+.m-ia .ux-tile b{font-size:13.5px!important;line-height:1.15!important;}
+.m-ia .ux-tile span{font-size:11px!important;line-height:1.25!important;}
+.m-ia .ux-tiles{gap:6px!important;}
+.m-ia .ux-item{min-height:0!important;padding:6px 8px!important;gap:6px!important;border-radius:9px!important;align-items:center!important;}
+.m-ia .ux-item .ux-ii{gap:1px!important;}
+.m-ia .ux-item .ux-ii b{font-size:13px!important;line-height:1.2!important;}
+.m-ia .ux-item .ux-ii span{font-size:11px!important;line-height:1.25!important;}
+.m-ia .ux-buy{min-height:44px!important;min-width:52px!important;padding:6px 9px!important;font-size:12.5px!important;border-radius:8px!important;}
+.m-ia .ux-buy.sm{min-height:44px!important;min-width:50px!important;padding:6px 8px!important;font-size:12px!important;}
+.m-ia .ux-data-row{gap:5px!important;}
+.m-ia .ux-data-row .ux-btn{flex:1 1 auto!important;min-height:44px!important;padding:6px 9px!important;}
+.m-ia .ux-empty{padding:12px!important;font-size:12px!important;}
+.m-ia .ux-stats{gap:5px!important;}
+.m-ia .ux-stat{padding:6px 7px!important;border-radius:8px!important;}
+.m-ia .ux-stat b{font-size:19px!important;}
+.m-ia .ux-stat span{font-size:11px!important;line-height:1.2!important;}
+
+/* ---- mobile section tab bar ---- */
+.m-tabs{display:none;}
+.m-ia .m-tabs{display:flex;flex-wrap:wrap;align-items:stretch;gap:3px;position:sticky;top:var(--m-top,56px);z-index:11;overflow:visible;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pinch-zoom;margin:0 -2px;padding:5px 1px;background:var(--stick-bg);border-bottom:1px solid var(--line);}
+.m-ia .m-tabs::-webkit-scrollbar{display:none;}
+.m-ia .m-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:6px 6px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--bone-dim);font:700 11.5px/1 'Bitter',Georgia,serif;letter-spacing:.02em;white-space:nowrap;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent;}
+.m-ia .m-tab .ico{width:13px;height:13px;flex:0 0 auto;}
+
+.m-ia .m-tab.on{background:var(--gold);color:#29180a;border-color:transparent;}
+.m-ia .m-tab:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
+.m-ia .ms-panel:not(.on){display:none!important;}
+
+/* ---- Camp / menu compact ---- */
+.m-ia .ux-camp .hero{grid-template-columns:minmax(0,1fr)!important;gap:9px!important;padding:11px 12px!important;}
+.m-ia .ux-camp .hero .ux-h1{font-size:clamp(27px,7.5vw,36px)!important;}
+.m-ia .ux-camp .ux-hero-copy{gap:4px!important;}
+.m-ia .ux-camp .ux-hero-actions{display:grid!important;grid-template-columns:1.08fr .92fr!important;gap:6px!important;width:100%!important;}
+.m-ia .ux-camp .ux-hero-actions .ux-btn{flex:none!important;min-width:0!important;min-height:48px!important;padding:7px 9px!important;justify-content:flex-start!important;text-align:left;}
+.m-ia .ux-camp .ux-hero-actions .ux-btn b{font-size:13.5px!important;}
+.m-ia .ux-camp .ux-hero-actions .ux-btn span{font-size:11px!important;}
+.m-ia .ux-camp .ux-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;}
+.m-ia .ux-camp .ux-card-head .ux-note{display:none!important;}
+.m-ia .ux-camp .ux-card{padding:9px 11px!important;gap:5px!important;}
+.m-ia .ux-camp .ux-tile{min-height:52px!important;padding:7px 8px!important;}
+.m-ia .ux-camp .ux-trailcard{display:none!important;}
+.m-ia .ux-relics{gap:4px!important;}
+.m-ia .ux-relic{font-size:10px!important;padding:3px 6px!important;}
+
+/* ---- Trading Post compact + tabs ---- */
+.m-ia .ux-shop{display:block!important;}
+.m-ia .ux-shop>.ux-col{display:block!important;}
+.m-ia .ux-shop>.ux-col>.ux-card{margin:0 0 8px;}
+.m-ia .ux-btn.primary.big[onclick^="openLevels"]{font-size:12px!important;}
+.m-ia .ux-belt{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin-bottom:4px!important;}
+.m-ia .ux-belt .bslot{min-height:46px!important;padding:5px 6px!important;gap:2px!important;border-radius:8px!important;}
+.m-ia .ux-belt .bslot small{font-size:9.5px!important;line-height:1.15!important;}
+.m-ia .ux-belt .bslot b{font-size:12px!important;line-height:1.15!important;white-space:normal!important;}
+.m-ia .ux-beltfixed{font-size:10.5px!important;line-height:1.35!important;}
+.m-ia .ux-outfit .outfit-stage{height:106px!important;min-height:0!important;}
+.m-ia .ux-outfit h3{font-size:16px!important;}
+.m-ia .ux-outfit .outfit-stage-head{gap:4px!important;}
+.m-ia .ux-outfit .cosrow{display:flex!important;gap:6px!important;overflow-x:auto!important;overscroll-behavior:contain;padding:2px 2px 8px!important;margin:0 -2px!important;scrollbar-width:none;touch-action:pan-x pinch-zoom;scroll-snap-type:x proximity;}
+.m-ia .ux-outfit .cosrow::-webkit-scrollbar{display:none;}
+.m-ia .ux-outfit .cosrow>*{flex:0 0 44px!important;width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;min-width:44px!important;aspect-ratio:auto!important;border-radius:9px!important;scroll-snap-align:start;}
+.m-ia .ux-outfit .outfit-cats{gap:5px!important;}
+.m-ia .ux-outfit .coscat{gap:2px!important;}
+.m-ia .ux-outfit .coscat h2,.m-ia .ux-outfit .coscur{font-size:12.5px!important;line-height:1.2!important;}
+.m-ia .outfit-apply{position:sticky!important;bottom:0!important;z-index:8;margin:2px -4px 0!important;padding:7px 9px!important;background:var(--felt2)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:0 -8px 20px rgba(0,0,0,.28);gap:6px!important;}
+.m-ia .outfit-apply .oa-info{font-size:10.8px!important;line-height:1.3!important;}
+.m-ia .outfit-apply .setting-btn{min-height:44px!important;font-size:11.5px!important;}
+
+/* ---- Settings compact rows + tabs ---- */
+.m-ia .ux-settings{display:block!important;}
+.m-ia .ux-settings>.ux-card{margin:0 0 8px;}
+.m-ia .ux-settings .ux-viewgrid{grid-template-columns:1fr 1fr!important;gap:5px!important;}
+.m-ia .ux-settings .ux-viewopt{min-height:48px!important;padding:6px 7px!important;gap:1px!important;}
+.m-ia .ux-settings .ux-viewopt b{font-size:12.5px!important;}
+.m-ia .ux-settings .ux-viewopt small{font-size:10px!important;line-height:1.2!important;}
+.m-ia .ux-settings .ux-set{min-height:0!important;padding:7px 9px!important;gap:4px 8px!important;flex-wrap:wrap!important;align-items:center!important;border-radius:9px!important;}
+.m-ia .ux-settings .ux-set-info{flex:1 1 140px!important;min-width:0!important;gap:1px!important;}
+.m-ia .ux-settings .ux-set-name{font-size:13px!important;line-height:1.2!important;}
+.m-ia .ux-settings .ux-set-desc{font-size:11px!important;line-height:1.3!important;}
+.m-ia .ux-settings .ux-set-ctl{flex:0 0 auto!important;gap:4px!important;}
+.m-ia .ux-settings .ux-toggle{min-height:44px!important;padding:6px 9px!important;font-size:11.5px!important;line-height:1.15!important;}
+.m-ia .ux-settings .ux-range{width:108px!important;height:44px!important;}
+.m-ia .ux-settings .ux-val{font-size:11px!important;min-width:30px!important;}
+.m-ia .ux-settings .ux-data-row .ux-btn{font-size:12px!important;min-height:44px!important;}
+.m-ia .ux-settings .keynote{display:none!important;}
+.m-ia .touchnote{display:block!important;font-size:11.5px!important;line-height:1.4!important;}
+
+/* ---- Almanac: tabs + 2-col deed accordion ---- */
+.m-ia .ux-almanac{display:block!important;}
+.m-ia .ux-almanac>.ux-card,.m-ia .ux-almanac>.ux-summary{margin:0 0 8px;}
+.m-ia .ux-almanac>.ux-summary:not(.on){display:none!important;}
+.m-ia .ux-almanac .ux-summary{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;}
+.m-ia .ux-sumcard{padding:9px 10px!important;font-size:11.5px!important;gap:4px!important;}
+.m-ia .ux-sumcard b{font-size:13px!important;}
+.m-ia .ux-terr-mini{font-size:10.5px!important;gap:4px!important;}
+.m-ia .ux-deeds{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;grid-auto-flow:dense!important;}
+.m-ia .ux-deed{min-height:44px!important;padding:7px 8px!important;gap:5px!important;border-radius:9px!important;align-items:center!important;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.m-ia .ux-deed .ic{flex:0 0 auto!important;}
+.m-ia .ux-deed .nm{font-size:11.8px!important;line-height:1.2!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;word-break:break-word;}
+.m-ia .ux-deed .rw{font-size:11px!important;flex:0 0 auto!important;margin-top:0!important;align-self:center!important;}
+.m-ia .ux-deed .ds{display:none!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;margin-top:2px!important;}
+.m-ia .ux-deed.open{align-items:flex-start!important;grid-column:1/-1!important;background:rgba(232,182,68,.08)!important;border-color:var(--gold-dim)!important;}
+.m-ia .ux-deed.open .ds{display:block!important;}
+.m-ia .ux-deed:focus-visible{outline:2px solid var(--gold-hi)!important;outline-offset:1px;}
+.m-chev{display:none;}
+.m-ia .m-chev{display:inline-block;font-style:normal;font-size:9px;line-height:1;margin-left:2px;opacity:.6;transform:translateY(-1px);}
+.m-ia .ux-deed.open .m-chev{transform:rotate(180deg) translateY(0);}
+.m-ia .ux-guide{gap:5px!important;}
+.m-ia .ux-guidecard{padding:7px 9px!important;gap:2px!important;border-radius:9px!important;}
+.m-ia .ux-guidecard b{font-size:12.5px!important;line-height:1.25!important;}
+.m-ia .ux-guidecard span{font-size:11.2px!important;line-height:1.42!important;}
+
+/* ---- Muster: tabs, compact slots/trades, sticky RIDE OUT ---- */
+.m-ia .ux-muster{display:block!important;}
+.m-ia .ux-muster>.ux-card{margin:0 0 8px;}
+.m-ia .ux-slotgrid{grid-template-columns:repeat(auto-fit,minmax(142px,1fr))!important;gap:5px!important;}
+.m-ia .ux-slot{padding:6px 7px!important;min-height:48px!important;gap:5px!important;border-radius:9px!important;}
+.m-ia .ux-slot .ic .ico{width:18px!important;height:18px!important;}
+.m-ia .ux-slot small{font-size:9.5px!important;line-height:1.15!important;}
+.m-ia .ux-slot b{font-size:12.5px!important;line-height:1.2!important;}
+.m-ia .ux-slot span{font-size:10.5px!important;line-height:1.2!important;}
+.m-ia .ux-classgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;}
+.m-ia .ux-class{padding:6px 8px!important;min-height:52px!important;border-radius:9px!important;gap:1px!important;}
+.m-ia .ux-class b{font-size:12px!important;line-height:1.18!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:flex!important;align-items:flex-start!important;}
+.m-ia .ux-class span{font-size:10.5px!important;line-height:1.28!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;}
+.m-ia .ux-brief{font-size:12px!important;line-height:1.42!important;gap:4px!important;}
+.m-ia .ux-brief .bh{font-size:15px!important;line-height:1.1!important;}
+.m-ia .ux-packrow{gap:5px!important;}
+.m-ia .ux-packchip{min-height:44px!important;padding:6px 9px!important;font-size:11.5px!important;line-height:1.2!important;border-radius:9px!important;}
+.m-ia .ux-syn{font-size:11.5px!important;line-height:1.35!important;}
+.m-ia .ux-diffs{gap:5px!important;}
+.m-ia .ux-dchip{min-height:48px!important;padding:6px 7px!important;border-radius:9px!important;}
+.m-ia .ux-dchip b{font-size:12px!important;}
+.m-ia .ux-dchip span{font-size:10.5px!important;}
+.m-ia .m-ridebar{display:none;}
+.m-ia .m-ridebar{display:block;position:sticky;bottom:0;z-index:8;margin:0 -4px;padding:5px 4px max(6px,env(safe-area-inset-bottom));background:linear-gradient(rgba(30,22,14,0),var(--stick-bg) 32%);}
+.log.light .m-ridebar{background:linear-gradient(rgba(242,228,204,0),var(--stick-bg) 32%);}
+.m-ia .m-ridebar .ux-btn{width:100%;min-height:48px!important;justify-content:center!important;}
+.m-ia .ux-muster[data-mtab="rideout"] .m-ridebar{display:none!important;}
+
+/* ---- Pause: compact tabs (Ride / Options) ---- */
+.m-ia .ux-pause{display:block!important;}
+.m-ia .ux-pause>.ux-card{margin:0 0 8px;}
+.m-ia .ux-pausehero{padding:10px 11px!important;gap:7px!important;flex-direction:column!important;align-items:stretch!important;}
+.m-ia .ux-pausehero .ux-h1{font-size:28px!important;}
+.m-ia .ux-pause .ux-resume{min-height:48px!important;width:100%!important;}
+.m-ia .ux-pause .ux-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+.m-ia .ux-pause .ux-stat b{font-size:18px!important;}
+.m-ia .ux-pause .ux-viewgrid{gap:5px!important;}
+.m-ia .ux-pause .ux-viewopt{min-height:46px!important;padding:6px 7px!important;}
+.m-ia .ux-pause .ux-viewopt b{font-size:12.5px!important;}
+.m-ia .ux-pause .ux-viewopt small{font-size:10.5px!important;line-height:1.2!important;}
+.m-ia .ux-pause .ux-note:last-child{display:none!important;}
+
+/* ---- Roster: 2/3-col grid at larger widths, 44px actions, padding ---- */
+.m-ia .ux-ridergrid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))!important;gap:8px!important;}
+.m-ia .ux-ridergrid>*{grid-column:auto!important;}
+.m-ia .ux-rider{padding:10px!important;gap:5px!important;border-radius:11px!important;}
+.m-ia .ux-rider .nm{font-size:17px!important;}
+.m-ia .ux-rider .st{font-size:11.5px!important;gap:7px!important;}
+.m-ia .ux-rider .acts{gap:7px!important;flex-wrap:wrap!important;}
+.m-ia .ux-rider .acts .iconbtn{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;}
+.m-ia .ux-rider .acts .ux-btn{min-height:44px!important;}
+.m-ia .ux-newrider{min-height:56px!important;padding:8px 11px!important;}
+.m-ia .ux-newrider b{font-size:14px!important;}
+.m-ia .ux-newrider span{font-size:11px!important;}
+
+/* ---- Levels compact (no tabs; easier to scan) ---- */
+.m-ia .ux-levels .ux-card{padding:10px 11px!important;}
+.m-ia .ux-levels .ux-h1{font-size:clamp(23px,6.2vw,30px)!important;}
+.m-ia .ux-diffs{gap:5px!important;}
+.m-ia .ux-biomes{grid-template-columns:1fr 1fr!important;gap:5px!important;}
+.m-ia .ux-biome{padding:5px 7px!important;min-height:44px!important;border-radius:8px!important;}
+.m-ia .ux-biome b{font-size:12px!important;line-height:1.18!important;}
+.m-ia .ux-biome .bmeta,.m-ia .ux-biome span{font-size:10.5px!important;line-height:1.2!important;}
+.m-ia .ux-legend{font-size:10.5px!important;gap:5px 9px!important;}
+.m-ia .ux-territory-head{gap:5px!important;}
+.m-ia .ux-chapters{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;}
+.m-ia .ux-chapter{padding:5px 3px!important;min-height:46px!important;border-radius:8px!important;}
+.m-ia .ux-chapter b{font-size:12px!important;}
+.m-ia .ux-chapter span{font-size:9.5px!important;}
+.m-ia .ux-lvl{min-height:48px!important;}
+
+/* ---- edge / landscape phone and tiny screen tuning ---- */
+@media (orientation:landscape) and (max-height:480px){
+  .m-ia .ux-camp .hero{grid-template-columns:1.08fr .92fr!important;align-items:center!important;gap:8px!important;}
+  .m-ia .ux-camp .hero .ux-h1{font-size:26px!important;}
+  .m-ia .ux-camp .ux-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  .m-ia .ux-camp .ux-card.town .ux-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .m-ia .ux-camp .ux-tile span{display:none!important;}
+  .m-ia .ux-camp .ux-tile{min-height:44px!important;padding:6px 7px!important;}
+  .m-ia .ux-camp .ux-tile b{font-size:12.5px!important;}
+  .m-ia .ux-outfit .outfit-stage{height:96px!important;}
+  .m-ia .ux-title-row .ux-h1{font-size:24px!important;}
+  .m-ia .ux-main{gap:6px!important;}
+  .m-ia .ux-card{padding:8px 10px!important;}
+  .m-ia .ux-top{padding-bottom:4px!important;}
+}
+@media (max-width:360px){
+  .m-ia .ux-brand{font-size:17px!important;}
+  .m-ia .ux-h1{font-size:clamp(23px,6.8vw,28px)!important;}
+  .m-ia .ux-card{padding:9px 9px!important;}
+  .m-ia .ux-classgrid{grid-template-columns:1fr!important;}
+  .m-ia .ux-biomes{grid-template-columns:1fr 1fr!important;}
+  .m-ia .ux-slotgrid{grid-template-columns:1fr!important;}
+  .m-ia .ux-ridergrid{grid-template-columns:1fr!important;}
+}
+
+</style>
+<style id="mobile-ux-v2b">
+/* ================= MOBILE UX PASS v2b: touch HUD/layout/editor refinements ================= */
+html.m-ia #overlay.layoutmode .log{max-width:calc(100vw - 12px)!important;padding:5px 7px!important;}
+html.m-ia #overlay.layoutmode .lbar{gap:5px 7px!important;justify-content:center!important;}
+html.m-ia #overlay.layoutmode .lb-title{font-size:11px!important;letter-spacing:.06em!important;white-space:nowrap!important;}
+html.m-ia #overlay.layoutmode .lb-btn{font-size:11.5px!important;min-height:44px!important;padding:6px 8px!important;border-radius:8px!important;}
+html.m-ia #overlay.layoutmode .lb-size{font-size:11px!important;gap:4px!important;white-space:nowrap!important;}
+html.m-ia #overlay.layoutmode .lb-size input[type="range"]{width:92px!important;height:44px!important;min-height:44px!important;font-size:16px!important;}
+html.m-ia #overlay.layoutmode .lb-size b{font-size:11px!important;width:30px!important;}
+@media (max-width:360px){
+  html.m-ia #overlay.layoutmode .lb-title{display:none!important;}
+  html.m-ia #overlay.layoutmode .lbar{gap:4px 5px!important;}
+  html.m-ia #overlay.layoutmode .lb-btn{font-size:10.5px!important;padding:5px 6px!important;}
+  html.m-ia #overlay.layoutmode .lb-size input[type="range"]{width:72px!important;}
+}
+/* touch pause stays auto-positioned in the editor: keeps its top-right slot clear of the toolbar */
+
+</style>
+<style id="mobile-ux-v2c">
+
+/* ===== MOBILE UX PASS v2c: accessible state + focus styles ===== */
+.ux-biome.locked{opacity:1!important;border-style:dashed!important;filter:saturate(.55);}
+.ux-biome.locked b{color:var(--bone-dim)!important;}
+.ux-biome.locked:disabled{cursor:default!important;opacity:1!important;}
+.ux-biome.locked .bmeta span{color:var(--bone-dim)!important;font-weight:700!important;}
+.ux-h1:focus{outline:none!important;}
+.ux-viewopt.sel small{opacity:.94!important;}
+.log.light .ux-viewopt.sel small{color:var(--on-gold)!important;}
+.ux-deed{outline:none;}
+.ux-lvl:disabled{opacity:.62!important;}
+
+</style>
+<style id="mobile-ux-v2d">
+
+/* top bar must cover the scrollport's top padding so scrolled content never peeks above it */
+html.m-ia #overlay .log.ux-shell.ux-scroll{padding-top:0!important;}
+html.m-ia #overlay .log.ux-shell.ux-scroll>.ux-top{padding-top:8px!important;border-radius:14px 14px 0 0;}
+html.m-ia #overlay .log.ux-shell.ux-scroll>.ux-top{background:var(--stick-bg)!important;}
+
+</style>
+<style id="mobile-ux-v2e">
+
+/* Resume stays one tap away on the Pause Options tab */
+.m-pausebar{display:none;}
+.m-ia .ux-pause[data-mtab="options"] .m-pausebar{display:block;position:sticky;bottom:0;z-index:8;margin:0 -4px;padding:5px 4px max(6px,env(safe-area-inset-bottom));background:linear-gradient(rgba(30,22,14,0),var(--stick-bg) 32%);}
+.log.light .m-ia .ux-pause[data-mtab="options"] .m-pausebar{background:linear-gradient(rgba(242,228,204,0),var(--stick-bg) 32%);}
+.m-ia .m-pausebar .ux-btn{width:100%;min-height:48px!important;justify-content:center!important;}
+
+</style>
+<style id="mobile-ux-v2f">
+
+/* ===== MOBILE UX PASS v2f: small-phone and landscape refinements ===== */
+html.m-ia .ux-top{width:100%!important;}
+@media (min-width:520px){
+  .m-ia .ux-deeds{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+  .m-ia .ux-biomes{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+.m-ia .ux-slot .ic{width:20px!important;height:20px!important;flex:0 0 20px!important;overflow:visible!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;}
+.m-ia .ux-slot .ic .ico{width:18px!important;height:18px!important;}
+.m-ia .ux-levels>.ux-card{padding-bottom:14px!important;}
+@media (max-width:360px){
+  .m-ia .ux-brand{font-size:17px!important;}
+  .m-ia .ux-meta{gap:4px!important;row-gap:4px!important;}
+  .m-ia .ux-pill{font-size:11.5px!important;padding:6px 6px!important;}
+  .m-ia .ux-belt{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .m-ia .ux-belt .bslot small{font-size:9.5px!important;}
+  .m-ia .ux-belt .bslot b{font-size:12.5px!important;}
+  .m-ia .ux-slot .ic{width:18px!important;height:18px!important;flex-basis:18px!important;}
+  .m-ia .ux-slot .ic .ico{width:16px!important;height:16px!important;}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .m-ia .ux-legend{display:none!important;}
+  .m-ia .ux-pausehero .ux-h1{font-size:24px!important;}
+  .m-ia .ux-pausehero{padding:8px 10px!important;gap:4px!important;}
+  .m-ia .ux-pause .ux-resume{min-height:44px!important;}
+}
+
+</style>
+<style id="mobile-ux-v2g">
+
+/* desktop: keep the one-page Almanac height; the new title remains for screen readers / mobile */
+html:not(.m-ia) .ux-almanac-title{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important;}
+
+</style>
+<style id="mobile-ux-v2h">
+
+@media (max-width:360px){
+  .m-ia .ux-meta>.ux-pill:not(.gold):not(.riderchip){display:none!important;}
+}
+
+</style>
+<style id="mobile-ux-v2i">
+
+/* ===== MOBILE UX PASS v2i: landscape-phone density (keep targets 44px) ===== */
+@media (min-width:520px){
+  .m-ia .ux-shop .ux-g2{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .m-ia .ux-shop .ux-g2 .ux-item{min-height:0!important;}
+}
+@media (orientation:landscape) and (max-height:480px) and (min-width:520px){
+  .m-ia .ux-settings .ux-card.on{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 8px!important;align-items:start!important;}
+  .m-ia .ux-settings .ux-card-head,
+  .m-ia .ux-settings .ux-card .ux-viewgrid,
+  .m-ia .ux-settings .ux-card .ux-data-row,
+  .m-ia .ux-settings .ux-card .ux-note{grid-column:1/-1!important;}
+  .m-ia .ux-settings .ux-set{padding:5px 7px!important;}
+  .m-ia .ux-settings .ux-set-info{flex:1 1 100%!important;}
+  .m-ia .ux-settings .ux-set-ctl{width:100%!important;justify-content:space-between!important;}
+  .m-ia .ux-settings .ux-toggle{width:100%!important;}
+  .m-ia .ux-settings .ux-range{width:100%!important;flex:1 1 auto!important;}
+  .m-ia .ux-biomes{grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+  .m-ia .ux-biome{padding:4px 5px!important;}
+  .m-ia .ux-biome b{font-size:11.5px!important;}
+  .m-ia .ux-biome .bmeta,.m-ia .ux-biome span{font-size:10px!important;}
+  .m-ia .ux-outfit .outfit-stage{height:84px!important;}
+  .m-ia .ux-pause .ux-stat b{font-size:16px!important;}
+  .m-ia .ux-pause .ux-data-row .ux-btn{min-height:44px!important;}
+}
+
+</style>
+<style id="mobile-ux-v2j">
+
+/* center the pre-main title row on tablet/landscape so the sticky bar covers it completely */
+.m-ia .ux-title-row{max-width:760px;width:100%;margin-left:auto!important;margin-right:auto!important;padding:0 2px;box-sizing:border-box;}
+
+</style>
+<style id="mobile-ux-v2k">
+
+/* 11px readable floor for compact touch labels (micro-icons stay glyphs) */
+html.m-ia .ux-shell .ux-kicker,
+html.m-ia .ux-shell .ux-note,
+html.m-ia .ux-shell .ux-beltfixed,
+html.m-ia .ux-shell .ux-belt .bslot small,
+html.m-ia .ux-shell .ux-dchip span,
+html.m-ia .ux-shell .ux-biome .bmeta,
+html.m-ia .ux-shell .ux-biome span,
+html.m-ia .ux-shell .ux-legend,
+html.m-ia .ux-shell .ux-chapter span,
+html.m-ia .ux-shell .ux-viewopt small,
+html.m-ia .ux-shell .ux-slot small,
+html.m-ia .ux-shell .ux-slot span,
+html.m-ia .ux-shell .ux-class span,
+html.m-ia .ux-shell .ux-deed .ds,
+html.m-ia .ux-shell .ux-deed .rw,
+html.m-ia .ux-shell .ux-outfit .outfit-apply .oa-info,
+html.m-ia .ux-shell .ux-guidecard span{font-size:11px!important;}
+html.m-ia .ux-title-row .ux-kicker{font-size:11px!important;}
+html.m-ia .ux-card-head .ux-note{font-size:11px!important;}
+@media (orientation:landscape) and (max-height:480px) and (min-width:520px){
+  html.m-ia .ux-shell .ux-biome .bmeta,html.m-ia .ux-shell .ux-biome span{font-size:11px!important;}
+}
+
+</style>
+<style id="mobile-ux-v2l">
+
+@media (max-height:370px){
+  html.m-ia #overlay.layoutmode .lb-title{display:none!important;}
+  html.m-ia #overlay.layoutmode .lbar{gap:4px 5px!important;}
+  html.m-ia #overlay.layoutmode .lb-size input[type="range"]{width:82px!important;}
+}
+
+</style>
+<style id="mobile-ux-v2m">
+
+/* final fit: compact landscape camp + one-row tabs on 320-class phones */
+@media (max-width:360px){
+  .m-ia .m-tab .ico{display:none!important;}
+  .m-ia .m-tab{padding:6px 6px!important;}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .m-ia .ux-camp .hero{padding:7px 9px!important;gap:5px!important;}
+  .m-ia .ux-camp .hero .ux-h1{font-size:24px!important;}
+  .m-ia .ux-camp .ux-card{padding:7px 9px!important;gap:4px!important;}
+}
+
+</style>
 </head>
 <body>
 <svg id="icoDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -1851,6 +2293,7 @@ let W=0,H=0,dpr=1,vignetteGrad=null,shakeMag=0,shakeX=0,shakeY=0,camZoom=1,isDar
 let streakCount=0,streakTimer=0;
 let darkCanvas=null,darkCtx=null;
 let settingsReturnTo='menu';
+let almanacReturnTo='menu';
 let settingsTab='controls';
 let lastCounterMsg='';
 let lvlExpand=0,lvlChunk=0;
@@ -4185,8 +4628,8 @@ say:()=>fireModeIs()==='tap'?(tutTouch()?'Aim with your right thumb. Hold to fir
 sub:()=>fireModeIs()==='tap'?'Hold to fire keeps shooting while you hold. Put three rounds downrange.':'The longer you settle, the harder and truer the shot. Put three rounds downrange.',
 done:()=>tutShots>=3},
 {k:'load',
-say:()=>tutTouch()?'Tap LOAD to change what you are carrying.':(padIsLast()?'Press RB to change your load.':'Press C to change your load.'),
-sub:()=>'Your '+curGun().nm+' loads '+gunAmmoName(Save.gun)+'. Press C to swap to Dynamite — sticks burn camps and buildings.',
+say:()=>tutTouch()?'Tap LOAD to cycle — or hold LOAD and drag to pick a weapon.':(padIsLast()?'Press RB to change your load.':'Press C to change your load.'),
+sub:()=>tutTouch()?('Your '+curGun().nm+' loads '+gunAmmoName(Save.gun)+'. Hold LOAD, drag to the red stick and release to take Dynamite — it burns camps.'):('Your '+curGun().nm+' loads '+gunAmmoName(Save.gun)+'. Press C to swap to Dynamite — sticks burn camps and buildings.'),
 done:()=>input.ammo===2},
 {k:'cover',
 say:()=>tutTouch()?'Tap COVER to drop behind your horse.':(padIsLast()?'Pull LT to take cover behind your horse.':'Press F to take cover behind your horse.'),
@@ -4339,7 +4782,7 @@ const cfg=touchCfg();
 showScreen('<div class="lbar">'+
 '<span class="lb-title">DRAG YOUR CONTROLS</span>'+
 '<button class="lb-btn" onclick="setTouchHand(\''+(cfg.hand==='right'?'left':'right')+'\')">'+(cfg.hand==='right'?'RIGHT':'LEFT')+'-HANDED</button>'+
-'<span class="lb-size">SIZE<input type="range" min="60" max="170" value="'+Math.round(cfg.scale*100)+'" oninput="setTouchScale(this.value,this)"><b>'+Math.round(cfg.scale*100)+'%</b></span>'+
+'<span class="lb-size"><label for="lbSize">SIZE</label><input id="lbSize" aria-label="Button size" type="range" min="60" max="170" value="'+Math.round(cfg.scale*100)+'" oninput="setTouchScale(this.value,this)"><b>'+Math.round(cfg.scale*100)+'%</b></span>'+
 '<button class="lb-btn" onclick="resetTouchLayout()">RESET</button>'+
 '<button class="lb-btn lb-done" onclick="layoutBack()">DONE</button>'+
 '</div>');
@@ -4348,7 +4791,7 @@ function layoutBack(){overlay.classList.remove('layoutmode');
 if(layoutReturnTo==='pause')showPause();else{settingsReturnTo=layoutReturnTo;showSettings();}}
 function setTouchHand(h){Save.touch.hand=h;Save.save();showTouchLayout();}
 function setTouchScale(v,el){Save.touch.scale=clamp(v/100,0.6,1.7);Save.save();
-const sp=el?el.nextElementSibling:null;if(sp)sp.textContent=Math.round(v)+'%';}
+const sp=el?el.nextElementSibling:null;if(sp)sp.textContent=Math.round(v)+'%';if(el)el.setAttribute('aria-valuetext',Math.round(v)+' percent');}
 function setSmartLoad(on){if(!Save.touch)Save.touch={hand:'right',scale:1,auto:true,pos:{}};if(!Save.touch.pos)Save.touch.pos={};Save.touch.smart=!!on;Save.save();
 if(gameState===STATE.TOUCHLAYOUT)showTouchLayout();else showSettings(true);}
 function setStickFire(on){if(!Save.touch)Save.touch={hand:'right',scale:1,auto:true,pos:{}};if(!Save.touch.pos)Save.touch.pos={};
@@ -4360,12 +4803,11 @@ if(gameState===STATE.TOUCHLAYOUT)showTouchLayout();else showSettings(true);}
 function resetTouchLayout(){const prev=Save.touch||{};Save.touch={hand:'right',scale:1,auto:prev.auto!==false,stickFire:prev.stickFire!==false,smart:prev.smart!==false,fireMode:prev.fireMode||'hold',pos:{}};Save.save();
 toast('Layout reset');showTouchLayout();}
 function layoutHitAt(x,y){
-const L=touchLayout();
-for(const b of L.btns){const rr=(b.id==='pause'?L.bs*0.85:L.bs)*1.3;
-if(Math.hypot(x-b.x,y-b.y)<rr)return{id:b.id,x:b.x,y:b.y};}
-if(Math.hypot(x-L.moveC.x,y-L.moveC.y)<L.r)return{id:'__move',x:L.moveC.x,y:L.moveC.y};
-if(Math.hypot(x-L.aimC.x,y-L.aimC.y)<L.r)return{id:'__aim',x:L.aimC.x,y:L.aimC.y};
-return null;}
+const L=touchLayout();let best=null,bd=1e9;
+for(const b of L.btns){if(b.id==='pause')continue;const rr=L.bs*1.3;const d=Math.hypot(x-b.x,y-b.y);if(d<rr&&d<bd){bd=d;best={id:b.id,x:b.x,y:b.y};}}
+const dm=Math.hypot(x-L.moveC.x,y-L.moveC.y);if(dm<L.r&&dm<bd){bd=dm;best={id:'__move',x:L.moveC.x,y:L.moveC.y};}
+const da=Math.hypot(x-L.aimC.x,y-L.aimC.y);if(da<L.r&&da<bd){bd=da;best={id:'__aim',x:L.aimC.x,y:L.aimC.y};}
+return best;}
 function layoutPointerDown(x,y,pid){
 const hit=layoutHitAt(x,y);
 if(!hit)return false;
@@ -4395,12 +4837,12 @@ ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);
 ctx.fillStyle=dragging?'rgba(232,182,68,0.42)':'rgba(30,21,15,0.62)';ctx.fill();
 ctx.strokeStyle=dragging?'rgba(247,232,198,0.95)':'rgba(232,182,68,0.55)';
 ctx.lineWidth=dragging?3:2;ctx.setLineDash(dragging?[]:[5,4]);ctx.stroke();ctx.setLineDash([]);
-ctx.fillStyle='#f7e8c6';ctx.font='700 '+Math.round(rr*0.34)+'px Georgia,serif';
+ctx.fillStyle='#f7e8c6';ctx.font='700 '+Math.max(11,Math.round(rr*0.34))+'px Georgia,serif';
 ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+1);
 ctx.textAlign='left';ctx.textBaseline='alphabetic';};
 ghost(L.moveC.x,L.moveC.y,L.r,'RIDE',layoutDrag.id==='__move');
 ghost(L.aimC.x,L.aimC.y,L.r,'AIM',layoutDrag.id==='__aim');
-for(const b of L.btns)ghost(b.x,b.y,b.id==='pause'?L.bs*0.85:L.bs,b.label,layoutDrag.id===b.id);
+for(const b of L.btns){if(b.id==='pause')continue;ghost(b.x,b.y,L.bs,b.label,layoutDrag.id===b.id);}
 ctx.restore();}
 /* ================= ORIENTATION ================= */
 let rotateHint=0;
@@ -4414,8 +4856,9 @@ if(document.fullscreenElement)go();
 else if(el.requestFullscreen)el.requestFullscreen().then(go).catch(()=>{});
 }catch(e){}}
 function drawRotateHint(){
-if(!wantsLandscape())return;
+if(!wantsLandscape()){window.__rotAnnounced=false;return;}
 rotateHint+=0.03;
+if(!window.__rotAnnounced){window.__rotAnnounced=true;const rs=document.getElementById('rotateStatus');if(rs)rs.textContent='Turn your device sideways to play. Tap to open Pause; Settings is inside Pause.';}
 ctx.save();
 ctx.fillStyle='rgba(20,13,8,0.55)';ctx.fillRect(0,0,W,H);
 const cx=W/2,cy=H*0.42,sz=Math.min(W,H)*0.17;
@@ -4435,7 +4878,7 @@ ctx.fillStyle='rgba(224,199,155,0.8)';
 ctx.fillText('The Outlaw Trail rides wide',W/2,H*0.72);
 ctx.font=Math.round(Math.min(W,H)*0.030)+'px Georgia,serif';
 ctx.fillStyle='rgba(224,199,155,0.5)';
-ctx.fillText('(tap here to open Settings)',W/2,H*0.78);
+ctx.fillText('(tap to open Pause — Settings is inside)',W/2,H*0.78);
 ctx.textAlign='left';}
 /* ================= GAMEPAD ================= */
 let padMode=false;
@@ -4495,6 +4938,7 @@ function kbClear(){keysDown.clear();kbLastV=0;kbLastH=0;shiftHeld=false;}
 function menuBack(){
 if(gameState===STATE.PAUSED){resumeGame();return true;}
 const root=overlay;if(!root||root.classList.contains('hidden'))return false;
+const bk=root.querySelector('.ux-top .ux-back')||root.querySelector('.ux-back');if(bk){bk.click();return true;}
 const bs=[...root.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&!b.classList.contains('logback'));
 const txt=b=>(b.textContent||'').trim().toUpperCase();
 const pick=bs.find(b=>txt(b)==='BACK')||bs.find(b=>txt(b).startsWith('BACK')&&!txt(b).startsWith('BACK IN'))||bs.find(b=>txt(b).startsWith('DONE'))||bs.find(b=>txt(b)==='KEEP');
@@ -4625,8 +5069,9 @@ function padFocusables(){const root=overlay;if(!root||root.classList.contains('h
 return[...root.querySelectorAll('button:not([disabled]),[onclick],input[type=range],input[type=checkbox],select,summary')].filter(el=>{
 if(el.matches('[onclick]')&&el.querySelector('button,[onclick]'))return false;
 const r=el.getBoundingClientRect();return r.width>2&&r.height>2;});}
-function padDefault(list){const pick=sel=>{const el=overlay.querySelector(sel);return(el&&list.includes(el))?el:null;};
-return pick('.splashBtn')||pick('.rider-ride')||pick('.btn.big:not([disabled])')||pick('.btn.squad:not([disabled])')||pick('.tabbtn.sel')||pick('.setting-btn:not([disabled])')||pick('.trade-cur')||pick('.lvl.next')||list.find(el=>!el.classList.contains('logback'))||list[0];}
+function padDefault(list){const pick=sel=>{for(const el of overlay.querySelectorAll(sel)){if(list.includes(el))return el;}return null;};
+if(gameState===STATE.PAUSED)return pick('.ms-panel.on .ux-resume')||pick('.m-pausebar .m-pause-resume')||pick('.ux-resume')||pick('.ux-btn.primary.big')||pick('.ux-btn.primary')||list.find(el=>!el.closest('.ux-top')&&!el.classList.contains('logback'))||list[0];
+return pick('.splashBtn')||pick('.rider-ride')||pick('.ux-btn.primary.big')||pick('.ux-btn.primary')||pick('.ux-tile')||pick('.ux-buy:not([disabled])')||pick('.ux-viewopt.sel')||pick('.ux-viewopt')||pick('.ux-dchip.sel')||pick('.ux-dchip')||pick('.ux-class.sel')||pick('.ux-class')||pick('.ux-btn:not([disabled])')||pick('.setting-btn:not([disabled])')||list.find(el=>!el.closest('.ux-top')&&!el.classList.contains('logback'))||list.find(el=>!el.classList.contains('logback'))||list[0];}
 function padSetSel(el){if(padSel&&padSel!==el)padSel.classList.remove('padfocus');padSel=el;if(!el)return;
 el.classList.add('padfocus');if(el.tabIndex<0&&!/^(BUTTON|INPUT|SELECT)$/.test(el.tagName))el.tabIndex=0;
 try{el.focus({preventScroll:true});}catch(e){}
@@ -4741,6 +5186,7 @@ const baseY=H-pad-r-SAFE.b-(portrait?H*0.02:0);
 let moveC={x:pad+r+SAFE.l,y:baseY};
 let aimC={x:W-pad-r-SAFE.r,y:baseY};
 if(cfg.hand==='left'){const t2=moveC;moveC=aimC;aimC=t2;}
+if(!cfg.stickFire){const sh=bs*0.9;if(cfg.hand==='left')aimC.x=Math.min(W-pad-r-SAFE.r,aimC.x+sh);else aimC.x=Math.max(pad+r+SAFE.l,aimC.x-sh);}
 const arc=(c,deg,d)=>({x:c.x+Math.cos(deg*Math.PI/180)*d,y:c.y+Math.sin(deg*Math.PI/180)*d});
 const d1=r+bs*1.35;
 const mir=cfg.hand==='left';
@@ -4774,10 +5220,9 @@ const L=touchLayout(),c=aimCenter();
 input.mouseX=c.x+dx*L.r*2.6;
 input.mouseY=c.y+dy*L.r*2.6;}
 function touchButtonAt(x,y){
-const L=touchLayout();
-for(const b of L.btns){const rr=(b.id==='pause'?L.bs*0.85:L.bs)*1.25;
-if((x-b.x)*(x-b.x)+(y-b.y)*(y-b.y)<rr*rr)return b;}
-return null;}
+const L=touchLayout();let best=null,bd=1e9;
+for(const b of L.btns){const rr=(b.id==='pause'?L.bs*0.85:L.bs)*1.2;const d2=(x-b.x)*(x-b.x)+(y-b.y)*(y-b.y);if(d2<rr*rr&&d2<bd){bd=d2;best=b;}}
+return best;}
 function pressTouchButton(id){
 if(id==='pause'){__touchClickGuardUntil=performance.now()+500;showPause();return;}
 if(id==='cover'){activateBrace();return;}
@@ -4787,12 +5232,14 @@ if(b){loadRadial={on:true,x:b.x,y:b.y,pid:touchState.press.load,choice:-1,moved:
 return;}
 if(id==='spur'){input.sprint=!input.sprint;return;}
 if(id==='look'){input.lookBack=true;return;}
-if(id==='fire')return;}
+if(id==='fire'){
+if(touchState.aim.id===null){if(fireModeIs()==='tap'&&player&&player.cooldown<=0)player.shootArrow(input.ammo,TAP_CHARGE);input.fire.active=true;input.fire.pressTime=performance.now();input.fire.heldMs=0;}
+return;}}
 function releaseTouchButton(id){if(id==='look')input.lookBack=false;
 if(id==='load'){
 if(loadRadial.on&&loadRadial.choice>=0)applyWeaponChoice(loadRadial.choice);
-else cycleWeapon();
-loadRadial.on=false;loadRadial.choice=-1;}
+else if(!loadRadial.moved) cycleWeapon();
+loadRadial.on=false;loadRadial.choice=-1;loadRadial.moved=false;}
 if(id==='fire'){
 if(touchState.aim.id===null){
 if(fireModeIs()==='hold'&&input.fire.active)releaseCharge(false);
@@ -4827,6 +5274,8 @@ stick(L.moveC,touchState.move);
 stick(L.aimC,touchState.aim);
 if(loadRadial.on){
 const wopts=weaponChoices(),pos=loadRadialPositions(L),rr=Math.max(18,Math.min(Math.ceil(L.bs*2.0)*0.41,30));
+const wcx=pos.reduce((a,p)=>a+p.x,0)/Math.max(1,pos.length),botY=Math.max(...pos.map(p=>p.y))+rr;
+ctx.save();ctx.textAlign='center';ctx.font='700 11px Georgia,serif';ctx.fillStyle='rgba(247,232,198,0.92)';ctx.fillText('SWITCH LOAD',wcx,botY+15);ctx.font='600 9.5px Georgia,serif';ctx.fillStyle='rgba(232,214,178,0.68)';ctx.fillText('drag to pick · release outside to cancel',wcx,botY+27);ctx.restore();
 for(let ci=0;ci<wopts.length;ci++){
 const c=wopts[ci],isDyn=c.kind==='dyn',ox=pos[ci].x,oy=pos[ci].y;
 const sel=loadRadial.choice===ci,usable=weaponChoiceUsable(ci);
@@ -5222,7 +5671,7 @@ showScreen(
 '<button class="btn squad big" onclick="launchBattle()"><b>'+icn('horse')+' RIDE OUT</b><span>'+Save.escortSlots+' riders · '+(syn.type==='regiment'?'Company bonus':syn.type==='versatile'?'Mixed Outfit bonus':syn.type==='tumen'?'Full Complement bonus':'no bonus')+'</span></button>'+
 '<button class="btn" onclick="'+(pendingMode==='campaign'?'showLevels()':'showMenu()')+'"><b>'+icn('arrowLeft')+' BACK</b></button></div>',keepScroll);}
 function toggleEscortSlot(i){escortOpenSlot=(escortOpenSlot===i?-1:i);showEscortSelect(true);}
-function pickEscort(slot,cls){Save.escortLoadout[slot]=cls;Save.save();escortOpenSlot=-1;showEscortSelect(true);}
+function pickEscort(slot,cls){Save.escortLoadout[slot]=cls;Save.save();showEscortSelect(true);}
 function setModeDiff(d){if(!DIFF[d])return;difficulty=d;Save.lastDiff=d;Save.save();showEscortSelect(true);}
 function launchBattle(){if(document.activeElement)document.activeElement.blur();startBattle(pendingMode,pendingMode==='campaign'?pendingLevel:1);}
 let shopTab='upgrades',shopPreview={tab:'upgrades',id:'cannons'},cosPreview=null;
@@ -5339,8 +5788,8 @@ const st=cosItemState(cat.key,c.id),pend=cosPreview&&cosPreview.kind===cat.key&&
 const cls=(cat.key==='armor'?'cosb':'cos')+(st.current?' sel':'')+(pend?' pend':'')+((!st.owned)?' locked':'');
 const title='Preview '+c.nm+(c.cost?(' · '+c.cost+' gold'):(st.owned?' · owned':''))+(pend?' · previewing':'');
 const mark=(!st.owned&&c.cost>0)?'<span class="costmark">'+icn('coin')+'</span>':'';
-if(cat.key==='armor')return '<button type="button" class="'+cls+'" data-oid="'+cat.key+':'+c.id+'" onclick="previewCos(\''+cat.key+'\',\''+c.id+'\')" title="'+title+'" aria-label="Preview '+c.nm+'" aria-pressed="'+!!pend+'"><span class="sw" style="background:'+c.col+'"></span>'+c.nm+mark+'</button>';
-return '<button type="button" class="'+cls+'" data-oid="'+cat.key+':'+c.id+'" style="background:'+c.col+'" onclick="previewCos(\''+cat.key+'\',\''+c.id+'\')" title="'+title+'" aria-label="Preview '+c.nm+'" aria-pressed="'+!!pend+'">'+mark+'</button>';}).join('');}
+if(cat.key==='armor')return '<button type="button" class="'+cls+'" data-oid="'+cat.key+':'+c.id+'" onclick="previewCos(\''+cat.key+'\',\''+c.id+'\')" title="'+title+'" aria-label="Preview '+c.nm+' — '+cat.label+'" aria-pressed="'+!!pend+'"><span class="sw" style="background:'+c.col+'"></span>'+c.nm+mark+'</button>';
+return '<button type="button" class="'+cls+'" data-oid="'+cat.key+':'+c.id+'" style="background:'+c.col+'" onclick="previewCos(\''+cat.key+'\',\''+c.id+'\')" title="'+title+'" aria-label="Preview '+c.nm+' — '+cat.label+'" aria-pressed="'+!!pend+'">'+mark+'</button>';}).join('');}
 function outfitCatsHTML(){let h='';for(const cat of OUTFIT_CATS){const shown=cosFind(cat.key,cosShownId(cat.key)),pend=cosPreview&&cosPreview.kind===cat.key;
 h+='<h2>'+icn(cat.icon)+' '+cat.label+' <span class="coscur'+(pend?' prev':'')+'">'+(pend?'Preview: ':'')+(shown?shown.nm:'')+'</span></h2><div class="cosrow">'+outfitSwatchesHTML(cat)+'</div>';
 if(pend)h+=outfitApplyHTML(true);}return h;}
@@ -7849,7 +8298,7 @@ else if(campaignJob==='raze'){const left=yurts.filter(y=>y.team===1&&y.health>0)
 campObj='Burn them out — '+left+' camp'+(left===1?'':'s')+' still standing';}
 else campObj=(homeCampLost?'Your camp is lost — break the gang AND burn theirs':(hcFrac<0.999?'Raiders on your camp ('+Math.round(hcFrac*100)+'%) — break the gang AND burn theirs':'Break the gang AND burn their camp'));
 let obj={campaign:campObj,tutorial:tutorialLine(),hunt:'Survive the endless riders',escort:'Keep the wagon on the road — haul every dollar you can carry',assassin:'Bring down the marked man',hill:'Defend the homestead — wave '+waveCount+'/8'}[gameMode];
-if(obj){
+if(obj&&!loadRadial.on){
 ctx.font='600 '+Math.round(13*S)+'px Georgia,serif';
 const ow=ctx.measureText(obj).width;
 const oy=tinyHud?(20+Math.round(132*S)+SAFE.t+28):(hudCompact()?(gameMode==='campaign'?54:30)+SAFE.t:104);
@@ -7861,7 +8310,7 @@ ctx.fillText(obj,W/2-ow/2,oy);}
 let condFrac=null,condCol=null;
 if(isEscortRun()&&caravanTarget){condFrac=clamp(caravanTarget.health/caravanTarget.maxHealth,0,1);condCol='#ff9800';}
 else if(isStationJob()&&hillYurt){condFrac=clamp(hillYurt.health/hillYurt.maxHealth,0,1);condCol='#4caf50';}
-if(condFrac!==null){
+if(condFrac!==null&&!loadRadial.on){
 const bw=Math.round(190*S);
 hudBar(W/2-bw/2,hudCompact()?(gameMode==='campaign'?62:38)+SAFE.t:112,bw,Math.round(9*S),condFrac,condFrac<0.3?'rgb(224,'+Math.round(82+pulse*80)+',68)':condCol);}
 
@@ -8354,6 +8803,7 @@ setView=function(){setViewMode(view2d?'3d':'2d');};
 function fitUX(){
  const log=overlay.querySelector('.log');if(!log||log.classList.contains('splash'))return;
  overlay.style.justifyContent=log.classList.contains('ux-shell')?'center':'';
+ const touchLike=!!(touchMode||(window.matchMedia&&window.matchMedia('(any-pointer:coarse)').matches));
  const small=window.innerWidth<1060||window.innerHeight<600;
  log.classList.toggle('ux-scroll',small);
  log.style.transform='';log.style.zoom='';log.style.left='';log.style.top='';log.style.position='';log.classList.remove('ux-zoomed');
@@ -8363,30 +8813,32 @@ function fitUX(){
  const els=[log,...log.querySelectorAll('*')];
  for(const el of els){if(el!==log&&el.offsetParent===null)continue;if(el.classList&&(el.classList.contains('cos')||el.classList.contains('cosb')))continue;const cs=getComputedStyle(el),ch=el.clientHeight,cw=el.clientWidth;if(cs.overflowY!=='visible'&&ch>2&&el.scrollHeight>ch+6)k=Math.min(k,ch/el.scrollHeight);if(cs.overflowX!=='visible'&&cw>2&&el.scrollWidth>cw+6&&cs.textOverflow!=='ellipsis'&&cs.whiteSpace!=='nowrap')k=Math.min(k,cw/el.scrollWidth);}
  if(log.classList.contains('ux-shell')){
-  if(k<0.994){if(k<0.58||touchMode){log.classList.add('ux-scroll');return;}log.classList.add('ux-zoomed');log.style.zoom=Math.max(0.58,k).toFixed(4);try{const rr=log.getBoundingClientRect();const dx=Math.round((window.innerWidth-rr.width)/2-rr.left),dy=Math.round((window.innerHeight-rr.height)/2-rr.top);if(dx||dy){const z=Math.max(0.58,k);log.style.position='relative';log.style.left=(dx/z).toFixed(1)+'px';log.style.top=(dy/z).toFixed(1)+'px';}}catch(e){}}
+  if(k<0.994){if(k<0.84||touchLike){log.classList.add('ux-scroll');return;}log.classList.add('ux-zoomed');log.style.zoom=Math.max(0.84,k).toFixed(4);try{const rr=log.getBoundingClientRect();const dx=Math.round((window.innerWidth-rr.width)/2-rr.left),dy=Math.round((window.innerHeight-rr.height)/2-rr.top);if(dx||dy){const z=Math.max(0.84,k);log.style.position='relative';log.style.left=(dx/z).toFixed(1)+'px';log.style.top=(dy/z).toFixed(1)+'px';}}catch(e){}}
   return;
  }
  if(k<0.994){log.style.transform='scale('+Math.max(0.22,k).toFixed(4)+')';}
 }
 const __uxShowScreen=showScreen;
 showScreen=function(html,keepScroll,extra){
+ const oldLog=overlay.querySelector('.log');const prevY=(keepScroll&&oldLog)?oldLog.scrollTop:0;
  __uxShowScreen(html,keepScroll,extra);
  const log=overlay.querySelector('.log');if(!log)return;
  if(log.querySelector('.ux-top')){const n=log.querySelector('.lognav');if(n)n.remove();}
- fitUX();if(log.classList.contains('ux-scroll'))log.scrollTop=0;
+ fitUX();if(log.classList.contains('ux-scroll'))log.scrollTop=keepScroll?prevY:0;
  requestAnimationFrame(fitUX);setTimeout(fitUX,80);
+ if(keepScroll){requestAnimationFrame(()=>{const l=overlay.querySelector('.log');if(l&&l.classList.contains('ux-scroll'))l.scrollTop=prevY;});}
 };
 window.addEventListener('resize',function(){clearTimeout(window.__uxFitT);window.__uxFitT=setTimeout(fitUX,60);});
 function uxMoney(){return '<span class="ux-pill gold">'+icn('coin')+' $'+Save.gold+'</span>';}
 function uxStars(){return '<span class="ux-pill">'+icn('star')+' '+totalStars()+'</span>';}
-function uxRiderChip(){return '<button type="button" class="ux-pill" onclick="showMain()" title="Switch rider">'+icn('hat')+' '+esc(Save.name)+'</button>';}
+function uxRiderChip(){return '<button type="button" class="ux-pill riderchip" onclick="showMain()" title="Riders &amp; save slots" aria-label="Riders and save slots"><span class="rider-name">'+icn('hat')+' '+esc(Save.name)+'</span><span class="rider-alt">'+icn('hat')+' RIDERS</span></button>';}
 function uxGear(ret){return '<button type="button" class="iconbtn" onclick="settingsReturnTo=\''+ret+'\';showSettings()" title="Settings" aria-label="Settings">'+icn('gear')+'</button>';}
 function uxTopbar(backLabel,backFn,meta,brand){
  return '<div class="ux-top">'+(backLabel?'<button type="button" class="ux-back" onclick="'+backFn+'">'+icn('arrowLeft')+' '+backLabel+'</button>':'')+
   (brand?'<div class="ux-brand">THE OUTLAW <span style="color:var(--gold-hi)">TRAIL</span></div>':'')+
   '<div class="ux-sp"></div><div class="ux-meta">'+(meta||'')+'</div></div>';
 }
-function almanacBack(){if(settingsReturnTo==='pause')showPause();else if(settingsReturnTo==='main')showMain();else if(settingsReturnTo==='settings')showSettings();else showMenu();}
+function almanacBack(){if(almanacReturnTo==='settings')showSettings();else if(almanacReturnTo==='pause')showPause();else if(almanacReturnTo==='main')showMain();else showMenu();}
 
 /* ---------- Roster ---------- */
 showMain=function(){
@@ -8399,9 +8851,9 @@ showMain=function(){
    '<button type="button" class="iconbtn danger" onclick="delSlot('+sl.slot+')" title="Delete rider" aria-label="Delete '+nm+'">'+icn('flame')+'</button></div></div>';}
  if(!slots.length)cards+='<div class="ux-empty"><b>No riders yet</b><span>Every legend starts as a name in the dust.</span></div>';
  cards+='<button type="button" class="ux-btn ux-newrider" onclick="showName()"><b>'+icn('horse')+' NEW RIDER</b><span>Start a new legend — your old riders stay safe</span></button>';
- showScreen(uxTopbar('','','<span class="buildtag">Build '+BUILD_NO+'</span>'+themeButtonHTML()+uxGear('main'),true)+
+ showScreen(uxTopbar('CAMP','showMenu()','<span class="buildtag">Build '+BUILD_NO+'</span>'+themeButtonHTML()+uxGear('main'),false)+
   '<div class="ux-main"><div class="ux-title-row"><div><div class="ux-kicker">THE RIDERS · SAVED ON THIS DEVICE</div><div class="ux-h1">YOUR <em>LEGENDS</em></div></div>'+
-  '<div class="ux-meta"><button type="button" class="ux-btn slim" onclick="settingsReturnTo=\'main\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b></button></div></div>'+
+  '<div class="ux-meta"><button type="button" class="ux-btn slim" onclick="almanacReturnTo=\'main\';settingsReturnTo=\'main\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b></button></div></div>'+
   '<div class="ux-ridergrid">'+cards+'</div></div>',false,'ux-shell ux-roster');
 };
 
@@ -8425,9 +8877,9 @@ showMenu=function(){
     '<button type="button" class="ux-tile" onclick="startMode(\'assassin\')"><b>'+icn('skull')+' BOUNTY HUNT</b><span>Bring down the marked man</span></button>'+
     '<button type="button" class="ux-tile" onclick="startMode(\'hill\')"><b>'+icn('homestead')+' HOMESTEAD</b><span>Defend against 8 waves</span></button></div></div>'+
    '<div class="ux-card town"><div class="ux-card-head"><span class="ux-kicker">'+icn('store')+' TOWN &amp; RECORDS</span><span class="ux-note">All goods · all deeds · one place each</span></div>'+
-    '<div class="ux-tiles"><button type="button" class="ux-tile" onclick="showShop()"><b>'+icn('store')+' TRADING POST</b><span>Guns · gunsmith · saddlebags · posse · outfitter — one till, no tabs</span></button>'+
-    '<button type="button" class="ux-tile" onclick="settingsReturnTo=\'menu\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b><span>Deeds, territories &amp; the field guide</span></button></div></div>'+
-   '<div class="ux-card" style="grid-column:1/-1"><div class="ux-card-head"><span class="ux-kicker">'+icn('star')+' THE TRAIL SO FAR</span><span class="ux-note">Your riders, posse and progress at a glance</span></div><div class="ux-stats"><div class="ux-stat"><b>'+CAMPAIGN_BIOMES.filter(function(_,i){return starsFor((i+1)*LEVELS_PER_BIOME)>0;}).length+' / 10</b><span>territories taken</span></div><div class="ux-stat"><b>'+ts+'</b><span>stars earned</span></div><div class="ux-stat"><b>'+ACH_DEF.filter(function(a){return !!Save.ach[a.id];}).length+' / '+ACH_DEF.length+'</b><span>deeds earned</span></div><div class="ux-stat"><b>'+Save.escortSlots+'</b><span>posse riders</span></div></div></div>'+
+    '<div class="ux-tiles"><button type="button" class="ux-tile" onclick="showShop()"><b>'+icn('store')+' TRADING POST</b><span>Guns · outfit · saddlebags · posse — one stop</span></button>'+
+    '<button type="button" class="ux-tile" onclick="almanacReturnTo=\'menu\';settingsReturnTo=\'menu\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b><span>Deeds, territories &amp; the field guide</span></button></div></div>'+
+   '<div class="ux-card ux-trailcard" style="grid-column:1/-1"><div class="ux-card-head"><span class="ux-kicker">'+icn('star')+' THE TRAIL SO FAR</span><span class="ux-note">Your riders, posse and progress at a glance</span></div><div class="ux-stats"><div class="ux-stat"><b>'+CAMPAIGN_BIOMES.filter(function(_,i){return starsFor((i+1)*LEVELS_PER_BIOME)>0;}).length+' / 10</b><span>territories taken</span></div><div class="ux-stat"><b>'+ts+'</b><span>stars earned</span></div><div class="ux-stat"><b>'+ACH_DEF.filter(function(a){return !!Save.ach[a.id];}).length+' / '+ACH_DEF.length+'</b><span>deeds earned</span></div><div class="ux-stat"><b>'+Save.escortSlots+'</b><span>posse riders</span></div></div></div>'+
   '</div>',false,'ux-shell');
 };
 
@@ -8458,19 +8910,20 @@ showLevels=function(keepScroll){
    '<div class="ux-card"><div class="ux-territory"><div class="ux-territory-head"><div><div class="ux-kicker">TIER '+ROMAN[lvlExpand]+' · '+TIER_NAMES[lvlExpand]+'</div><div class="ux-h2">'+b.name.toUpperCase()+'</div></div><span class="ux-pill gold">'+biomeStars+' / '+(LEVELS_PER_BIOME*3)+' ★</span></div>'+
     '<div class="ux-chapters">'+chapters+'</div><div class="ux-lvls">'+tiles+'</div>'+
     '<div class="ux-levels-foot"><div class="ux-legend"><span>'+icn('wagon')+' Wagon Run</span><span>'+icn('skull')+' Bounty</span><span>'+icn('fort')+' Hold the Station</span><span>'+icn('flame')+' Burn them out</span></div>'+
-    '<button type="button" class="ux-btn slim" onclick="showMenu()"><b>'+icn('house')+' CAMP</b></button></div></div></div></div>',false,'ux-shell');
+    '<button type="button" class="ux-btn slim" onclick="showMenu()"><b>'+icn('house')+' CAMP</b></button></div></div></div></div>',keepScroll,'ux-shell');
 };
 
 /* ---------- Trading Post: one roof, no tabs ---------- */
 showShop=function(keepScroll){
  gameState=STATE.SHOP;Snd.setSection('camp');
+ const tm=!!(touchMode||deviceIsTouch());
  const beltArr=Array.isArray(Save.carried)?Save.carried:[];
- let belt='';for(let i=0;i<3;i++){const gid=beltArr[i];if(gid&&GUNS[gid]){const BG=GUNS[gid],on=Save.gun===gid;belt+='<button type="button" class="bslot'+(on?' sel':'')+'" onclick="selectCarriedGun(\''+gid+'\')" title="Equip '+BG.nm+'"><small>SLOT '+(i+1)+' · '+(on?'IN HAND':'tap to equip')+'</small><b>'+icn(BG.ic)+' '+BG.nm+'</b></button>';}else belt+='<div class="bslot empty"><small>SLOT '+(i+1)+'</small><b>EMPTY</b></div>';}
+ let belt='';for(let i=0;i<3;i++){const gid=beltArr[i];if(gid&&GUNS[gid]){const BG=GUNS[gid],on=Save.gun===gid;belt+='<button type="button" class="bslot'+(on?' sel':'')+'" onclick="selectCarriedGun(\''+gid+'\')" title="Equip '+BG.nm+'"><small>SLOT '+(i+1)+(on?' · IN HAND':'')+'</small><b>'+icn(BG.ic)+' '+BG.nm+'</b></button>';}else belt+='<div class="bslot empty"><small>SLOT '+(i+1)+'</small><b>EMPTY</b></div>';}
  let guns='';for(const gid in GUNS){const G=GUNS[gid],owned=G.cost===0||Save.owned['gun_'+gid],eq=Save.gun===gid,car=beltArr.includes(gid);
   let btn;
   if(!owned)btn='<button type="button" class="ux-buy sm" onclick="buyGun(\''+gid+'\')" '+((Save.gold<G.cost)?'disabled':'')+'>'+icn('coin')+' '+G.cost+'</button>';
-  else if(car)btn='<button type="button" class="ux-buy sm" onclick="dropGun(\''+gid+'\')" title="Drop from gun belt">DROP</button>';
-  else if(beltArr.length<3)btn='<button type="button" class="ux-buy sm" onclick="carryGun(\''+gid+'\')" title="Add to gun belt">CARRY</button>';
+  else if(car)btn='<button type="button" class="ux-buy sm" onclick="dropGun(\''+gid+'\')" title="Unequip from gun belt">UNEQUIP</button>';
+  else if(beltArr.length<3)btn='<button type="button" class="ux-buy sm" onclick="carryGun(\''+gid+'\')" title="Equip on gun belt">EQUIP</button>';
   else btn='<button type="button" class="ux-buy sm" disabled title="3-gun belt is full — drop one">FULL</button>';
   guns+='<div class="ux-item'+(eq?' inhand':'')+'" title="'+G.ds+' · Loads '+gunAmmoName(gid)+' + Dynamite"><div class="ux-ii"><b>'+icn(G.ic)+' '+G.nm+'</b><span>'+(eq?'● IN HAND · ':car?'● ON BELT · ':'')+gunAmmoName(gid)+' · DMG ×'+G.dmg.toFixed(2)+' · Reach '+G.range+' · '+gunRate(G).toFixed(1)+'/s</span></div>'+btn+'</div>';}
  let upgrades='';for(const def of UPG_DEF){const lv=Save.upgLv(def.id),cost=Save.upgCost(def),mx=def.max&&lv>=def.max;
@@ -8483,14 +8936,14 @@ showShop=function(keepScroll){
  const nextSlot=Save.escortSlots+1,nextCost=SHOP_SLOT_COSTS[nextSlot]||0;
  const slotRow=nextSlot<=8?'<div class="ux-item"><div class="ux-ii"><b>'+icn('group')+' Posse size — '+Save.escortSlots+' / 8</b><span>Next: ride with '+nextSlot+' at your back</span></div><button type="button" class="ux-buy" onclick="buySlot('+nextSlot+','+nextCost+')" '+((Save.gold<nextCost)?'disabled':'')+'>'+icn('coin')+' '+nextCost+'</button></div>':'<div class="ux-item"><div class="ux-ii"><b>'+icn('group')+' Full posse — 8 riders</b><span>Every slot unlocked</span></div></div>';
  showScreen(uxTopbar('CAMP','showMenu()',uxMoney()+themeButtonHTML(),false)+
-  '<div class="ux-title-row"><div><div class="ux-kicker">MAIN STREET · EVERYTHING UNDER ONE ROOF</div><div class="ux-h1">THE TRADING <em>POST</em></div></div><div class="ux-note" style="max-width:300px;text-align:right">Gunsmith, outfitter, saddlebags and posse<br>all on one board — buy in place, no tabs.</div></div>'+
+  '<div class="ux-title-row"><div><div class="ux-kicker">MAIN STREET · EVERYTHING UNDER ONE ROOF</div><div class="ux-h1">THE TRADING <em>POST</em></div></div><div class="ux-note" style="max-width:300px;text-align:right">Guns, outfit, saddlebags and posse<br>all here in one place.</div></div>'+
   '<div class="ux-main ux-shop">'+
    '<div class="ux-col"><div class="ux-card ux-outfit"><div class="ux-card-head"><span class="ux-kicker">'+icn('hat')+' RIDER &amp; OUTFITTER</span><span class="ux-note">tap a swatch to preview</span></div>'+outfitPreviewHTML()+'<div class="outfit-cats">'+outfitCatsHTML()+'</div></div></div>'+
-   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">3-gun belt · click a slot to equip</span></div><div class="ux-belt">'+belt+'</div><div class="ux-beltfixed">'+icn('dynamite')+' <b>Fixed 4th weapon: Dynamite</b><span>— always available, not counted in the 3-gun limit; sticks are limited.</span></div><div class="ux-grid ux-g2">'+guns+'</div><div class="ux-note" style="margin-top:4px">In a fight: <b>1–3</b> belt guns · <b>4</b> Dynamite (fixed) · <b>C</b> cycles weapons · <b>Z/X/V</b> also pick belt guns.</div></div>'+
+   '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('gunCarbine')+' ARMORY</span><span class="ux-note">3-gun belt · '+(tm?'tap':'click')+' a slot to equip</span></div><div class="ux-belt">'+belt+'</div><div class="ux-beltfixed">'+icn('dynamite')+' <b>Fixed 4th weapon: Dynamite</b><span>— always available, not counted in the 3-gun limit; sticks are limited.</span></div><div class="ux-grid ux-g2">'+guns+'</div><div class="ux-note" style="margin-top:4px">'+(tm?'In a fight: <b>tap LOAD</b> to cycle guns · <b>hold LOAD</b> and pick from the wheel · Dynamite is the fixed 4th weapon.':'In a fight: <b>1–3</b> belt guns · <b>4</b> Dynamite (fixed) · <b>C</b> cycles weapons · <b>Z/X/V</b> also pick belt guns.')+'</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('wrench')+' GUNSMITH</span><span class="ux-note">permanent upgrades</span></div><div class="ux-grid ux-g2">'+upgrades+'</div></div></div>'+
    '<div class="ux-col"><div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('bottle')+' SADDLEBAGS</span><span class="ux-note">pack at the muster</span></div><div class="ux-grid">'+supplies+'</div></div>'+
     '<div class="ux-card grow"><div class="ux-card-head"><span class="ux-kicker">'+icn('group')+' POSSE</span><span class="ux-note">size &amp; training</span></div><div class="ux-grid">'+slotRow+'</div><div class="ux-grid ux-g2">'+training+'</div></div></div>'+
-  '</div>',false,'ux-shell');
+  '</div>',keepScroll,'ux-shell');
  drawOutfitPreview();
 };
 
@@ -8499,12 +8952,12 @@ function uxSetBtn(name,desc,fn,val){return '<div class="ux-set"><div class="ux-s
 function uxSetRng(id,name,desc,min,max,val,fn){return '<div class="ux-set"><div class="ux-set-info"><div class="ux-set-name"><label for="'+id+'">'+name+'</label></div><div class="ux-set-desc">'+desc+'</div></div><div class="ux-set-ctl"><input class="ux-range" id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+fn+'"><span class="ux-val">'+val+'%</span></div></div>';}
 showSettings=function(keepScroll){
  gameState=STATE.SETTINGS;if(settingsReturnTo!=='pause')Snd.setSection('camp');
- const touch=isTouchDev();const curMode=view2d?'2d':'3d';
+ const touch=!!(touchMode||deviceIsTouch());const tm=touch;const curMode=view2d?'2d':'3d';
  const viewOpts=[['3d','view3d','3D','Original 3D models'],['2d','view2d','2D','Vector models + cel landscape']];
  let vg='';for(const v of viewOpts)vg+='<button type="button" class="ux-viewopt'+(curMode===v[0]?' sel':'')+'" onclick="setViewMode(\''+v[0]+'\')">'+icn(v[1])+'<b>'+v[2]+'</b><small>'+v[3]+'</small></button>';
  let display='<div class="ux-card span2"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW &amp; DISPLAY</span><span class="ux-note">VIEW takes effect from the next battle · 2D = original vector models on the new cel landscape</span></div><div class="ux-viewgrid">'+vg+'</div>';
  if(G3.ok){
-  display+=uxSetRng('set-zoom','Field Zoom','See more of the range. Wheel or −/= also zooms in a fight.',55,150,Math.round(savedZoom()*100),'setZoomSlider(this.value,this)');
+  display+=uxSetRng('set-zoom','Field Zoom',(tm?'See more of the range. Pinch or use +/− in a fight.':'See more of the range. Wheel or −/= also zooms in a fight.'),55,150,Math.round(savedZoom()*100),'setZoomSlider(this.value,this)');
   display+=uxSetRng('set-tilt','Tilt-Shift Strength','Soft focus at the top and bottom of the picture.',0,100,G3.getBlur(),'setTiltShift(this.value,this)');
   display+=uxSetBtn('Graphics','Shadow and scenery detail.','cycleGraphics()','GRAPHICS: '+['LOW','MEDIUM','HIGH'][G3.getQuality()]);
   display+=uxSetBtn('Smooth Frames','Softens the picture briefly when the frame rate drops.','setFx(\'dyn\')','SMOOTH: '+(perf.on?'AUTO':'OFF'));
@@ -8515,7 +8968,7 @@ showSettings=function(keepScroll){
   uxSetRng('set-sfx','Effects','Gunfire, hits, wildlife and menus.',0,100,Math.round(lsNum('horde_sfx',0.75)*100),'setVol(\'sfx\',this.value,this)')+'</div>';
  let controls='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('controller')+' CONTROLS</span></div>'+
   uxSetBtn('Aim Lock','Point near a rider and the sights snap to him, leading the shot. Turn off for precise manual aim.','setInp(\'assist\')','AIM LOCK: '+(aimLockOn()?'ON':'OFF'))+
-  uxSetBtn('Fire Mode',fireModeIs()==='hold'?'Hold to settle for a truer shot, release to fire. H swaps in a fight.':'Hold to fire continuously — faster, wilder, weaker. H swaps in a fight.','setFireMode(\''+(fireModeIs()==='hold'?'tap':'hold')+'\')',fireModeIs()==='hold'?'HOLD &amp; RELEASE':'HOLD TO FIRE')+
+  uxSetBtn('Fire Mode',fireModeIs()==='hold'?('Hold to settle for a truer shot, release to fire.'+(tm?'':' H swaps in a fight.')):('Hold to fire continuously — faster, wilder, weaker.'+(tm?'':' H swaps in a fight.')),'setFireMode(\''+(fireModeIs()==='hold'?'tap':'hold')+'\')',fireModeIs()==='hold'?'HOLD &amp; RELEASE':'HOLD TO FIRE')+
   uxSetBtn('Steering','Screen-relative direct steering, or tank steering.','setInp(\'padsteer\')','STEER: '+(padOpts.steer==='direct'?'DIRECT':'TANK'))+
   uxSetBtn('Spur Key','Hold Shift to spur, or tap to toggle it.','setInp(\'sprint\')','SHIFT: '+(sprintHold?'HOLD TO SPUR':'TAP TO TOGGLE'))+
   uxSetRng('set-vib','Vibration','Rumble strength on a connected controller.',0,100,Math.round(padOpts.vib*100),'setVib(this.value,this)')+'</div>';
@@ -8523,10 +8976,10 @@ showSettings=function(keepScroll){
   uxSetBtn('Slow Motion','Time drags on kingpins, the last man and hot streaks.','setFx(\'slow\')','SLOW MOTION: '+(fxOpts.slow?'ON':'OFF'))+
   uxSetRng('set-shake','Camera Kick','How far shots and hits move the camera.',0,150,Math.round(fxOpts.shake*100),'setShake(this.value,this)')+'</div>';
  let data='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('book')+' ALMANAC &amp; DATA</span></div>'+
-  '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="settingsReturnTo=\'settings\';showAlmanac()"><b>'+icn('book')+' DEEDS &amp; GUIDE</b></button>'+
+  '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="almanacReturnTo=\'settings\';showAlmanac()"><b>'+icn('book')+' DEEDS &amp; GUIDE</b></button>'+
   '<button type="button" class="ux-btn" onclick="importKhan()"><b>'+icn('importFile')+' IMPORT</b></button>'+
   '<button type="button" class="ux-btn" onclick="exportKhan(-1)"><b>'+icn('exportFile')+' EXPORT</b></button></div>'+
-  '<div class="ux-note">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click fire (Hold & release / Hold to fire) · H toggles fire mode · F Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · C cycles weapons · Z/X/V belt guns · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB cycles weapons, D-pad left/up/down picks belt guns 1–3, right picks Dynamite, START pause.</div></div>';
+  '<div class="ux-note keynote">Changes save as you make them. Keyboard: WASD/arrows ride · SHIFT spur · SPACE or click fire (Hold & release / Hold to fire) · H toggles fire mode · F Cover · G Fan Fire · 1–3 belt guns · 4 Dynamite · C cycles weapons · Z/X/V belt guns · −/= zoom · ESC pause. Controller: sticks ride/aim, RT or A fires, LT or B cover, LB Fan Fire, RB cycles weapons, D-pad left/up/down picks belt guns 1–3, right picks Dynamite, START pause.</div>'+'<div class="ux-note touchnote">Changes save as you make them. In a fight: left thumb rides — push to the rim to spur · right thumb aims (lift to fire, or hold for Hold to Fire) · thin buttons: COVER, FAN, LOAD (tap cycles guns; hold for the wheel) · pause. Touch layout is in Controls.</div></div>';
  let touchCard='';
  if(touch){touchCard='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('sliders')+' TOUCH</span></div>'+
   uxSetBtn('Smart Load','Automatically arm dynamite when you line up on a camp.','setSmartLoad('+(touchCfg().smart?'false':'true')+')','SMART LOAD: '+(touchCfg().smart?'ON':'OFF'))+
@@ -8534,8 +8987,8 @@ showSettings=function(keepScroll){
   uxSetBtn('Auto-Landscape','Prefer landscape during fights on touch screens.','setAutoLandscape('+(touchCfg().auto?'false':'true')+')','AUTO-LANDSCAPE: '+(touchCfg().auto?'ON':'OFF'))+
   '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="layoutReturnTo=settingsReturnTo;showTouchLayout()"><b>'+icn('controller')+' OPEN TOUCH EDITOR</b></button></div></div>';}
  showScreen(uxTopbar('BACK','settingsBack()',uxMoney()+themeButtonHTML(),false)+
-  '<div class="ux-title-row"><div><div class="ux-kicker">SETTINGS · ONE BOARD, NO TABS</div><div class="ux-h1">SOUND &amp; <em>SADDLE</em></div></div><div class="ux-note" style="text-align:right;max-width:280px">Everything fits on one grid.<br>Changes save as you make them.</div></div>'+
-  '<div class="ux-main ux-settings">'+display+audio+controls+feedback+data+touchCard+'</div>',false,'ux-shell');
+  '<div class="ux-title-row"><div><div class="ux-kicker">SETTINGS · TWEAK YOUR RIDE</div><div class="ux-h1">TUNE YOUR <em>RIDE</em></div></div><div class="ux-note" style="text-align:right;max-width:280px">Changes save as you make them.</div></div>'+
+  '<div class="ux-main ux-settings">'+display+audio+controls+feedback+data+touchCard+'</div>',keepScroll,'ux-shell');
 };
 
 /* ---------- Almanac: Deeds + Territories + Field Guide in one grid ---------- */
@@ -8556,6 +9009,7 @@ function showAlmanac(){
   ['Frontier &amp; Controls','<em>F</em> Cover · <em>G</em> Fan Fire · <em>Q</em> over-shoulder · wheel/−= zoom · <em>ESC</em> pause. Controller: sticks ride/aim, RT/A fires, LT/B covers, LB Fan Fire, RB swaps gun↔Dynamite, D-pad left/up/down picks belt guns 1–3, right picks Dynamite, START pauses. Menus: D-pad, A, B.']
  ].map(function(g){return '<div class="ux-guidecard"><b>'+g[0]+'</b><span>'+g[1]+'</span></div>';}).join('');
  showScreen(uxTopbar('BACK','almanacBack()',uxMoney()+themeButtonHTML(),false)+
+  '<div class="ux-title-row ux-almanac-title"><div><div class="ux-kicker">TOWN RECORDS · EVERY DEED AND LESSON</div><div class="ux-h1">THE <em>ALMANAC</em></div></div></div>'+
   '<div class="ux-main ux-almanac">'+
    '<div class="ux-summary"><div class="ux-sumcard"><b>Territories</b><div class="ux-terr-mini">'+terr+'</div></div><div class="ux-sumcard"><b>'+esc(R.nm)+' — your horse</b><span>'+mountTxt+'</span><span>'+rankName(totalStars())+' · '+totalStars()+' ★</span></div><div class="ux-sumcard"><b>Deeds — '+earned+' / '+ACH_DEF.length+'</b><span>Every deed pays gold once. Finish the list to complete the ledger.</span></div></div>'+
    '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('book')+' THE LEDGER · DEEDS OF RENOWN</span><span class="ux-note">'+earned+' of '+ACH_DEF.length+' earned</span></div><div class="ux-deeds">'+deedCards+'</div></div>'+
@@ -8580,13 +9034,13 @@ showEscortSelect=function(keepScroll){
  if(!anyPack)packs='<span class="ux-note">Saddlebags empty — buy provisions in the Trading Post.</span>';
  const diff= pendingMode==='campaign'?'':'<div class="ux-diffs">'+DIFF_META.map(function(d){return '<button type="button" class="ux-dchip'+(difficulty===d.id?' sel':'')+'" onclick="setModeDiff(\''+d.id+'\')"><b>'+d.nm.toUpperCase()+'</b><span>Rewards ×'+DIFF[d.id].reward+'</span></button>';}).join('')+'</div>';
  showScreen(uxTopbar((pendingMode==='campaign'?'TRAIL':'CAMP'),(pendingMode==='campaign'?'showLevels()':'showMenu()'),uxMoney()+themeButtonHTML(),false)+
-  '<div class="ux-title-row"><div><div class="ux-kicker">'+modeNames[pendingMode]+'</div><div class="ux-h1">RIDE WITH A <em>POSSE</em></div></div><div class="ux-note" style="text-align:right;max-width:280px">Pick a rider slot, choose a trade on the right,<br>then pack saddlebags and ride out.</div></div>'+
+  '<div class="ux-title-row"><div><div class="ux-kicker">'+modeNames[pendingMode]+'</div><div class="ux-h1">RIDE WITH A <em>POSSE</em></div></div><div class="ux-note" style="text-align:right;max-width:280px">Pick a rider, choose a trade,<br>then pack and ride out.</div></div>'+
   '<div class="ux-main ux-muster">'+
    '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('group')+' YOUR POSSE · '+Save.escortSlots+' RIDERS</span><span class="ux-note">tap a rider to edit</span></div><div class="ux-slotgrid">'+slots+'</div></div>'+
    '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('target')+' RIDE ORDER · RIDER '+(escortOpenSlot+1)+'</span><span class="ux-note">one trade each</span></div><div class="ux-classgrid">'+classes+'</div></div>'+
    '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('flag')+' BRIEFING</span></div><div class="ux-brief">'+briefingHTML()+'</div>'+diff+'<div class="ux-kicker" style="margin-top:2px">SADDLEBAGS</div><div class="ux-packrow">'+packs+'</div><div class="ux-syn">'+(syn.type==='none'?icn('diamond'):icn('flag'))+' '+syn.desc+'</div>'+
     '<div class="ux-launch" style="display:flex;gap:5px"><button type="button" class="ux-btn primary big" onclick="launchBattle()"><b>'+icn('horse')+' RIDE OUT</b><span>'+Save.escortSlots+' riders · '+(syn.type==='regiment'?'Company bonus':syn.type==='versatile'?'Mixed Outfit bonus':syn.type==='tumen'?'Full Complement bonus':'no bonus')+'</span></button></div></div>'+
-  '</div>',false,'ux-shell');
+  '</div>',keepScroll,'ux-shell');
 };
 
 /* ---------- Pause ---------- */
@@ -8599,13 +9053,208 @@ showPause=function(){
   '<div class="ux-main ux-pause">'+
    '<div class="ux-card ux-pausehero"><div><div class="ux-kicker">PAUSED · '+modeLabel+'</div><div class="ux-h1">REINS <em>DOWN</em></div></div><button type="button" class="ux-btn primary big ux-resume" onclick="resumeGame()"><b>'+icn('horse')+' BACK IN THE SADDLE</b><span>Return to the fight</span></button></div>'+
    '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">THIS RIDE</span><span class="ux-note">'+rankName(totalStars())+'</span></div><div class="ux-stats"><div class="ux-stat"><b>$'+runGold+'</b><span>gold this ride</span></div><div class="ux-stat"><b>'+runKills+'</b><span>outlaws down</span></div><div class="ux-stat"><b>'+Math.round(runDamageTaken)+'</b><span>damage taken</span></div></div>'+
-    '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="settingsReturnTo=\'pause\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b></button><button type="button" class="ux-btn" onclick="settingsReturnTo=\'pause\';showSettings()"><b>'+icn('gear')+' SETTINGS</b></button></div>'+
+    '<div class="ux-data-row"><button type="button" class="ux-btn" onclick="almanacReturnTo=\'pause\';settingsReturnTo=\'pause\';showAlmanac()"><b>'+icn('book')+' ALMANAC</b></button><button type="button" class="ux-btn" onclick="settingsReturnTo=\'pause\';showSettings()"><b>'+icn('gear')+' SETTINGS</b></button></div>'+
     '<button type="button" class="ux-btn" onclick="confirmAbandon(this)"><b>'+icn('house')+' RIDE BACK TO TOWN</b><span>Abandon the ride</span></button>'+(gameMode==='tutorial'?'<button type="button" class="ux-btn" onclick="showMenu()"><b>'+icn('arrowRight')+' SKIP THE LESSON</b><span>Leave the tutorial</span></button>':'')+'</div>'+
-   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW</span><span class="ux-note">takes effect next battle</span></div><div class="ux-viewgrid">'+vopt+'</div>'+'<div class="ux-card-head" style="margin-top:3px"><span class="ux-kicker">'+icn('gunCarbine')+' FIRE MODE</span><span class="ux-note">how the trigger behaves · H in a fight</span></div><div class="ux-viewgrid">'+'<button type="button" class="ux-viewopt'+(fireModeIs()==='hold'?' sel':'')+'" onclick="setFireMode(\'hold\')"><b>HOLD &amp; RELEASE</b><small>settle, then release to fire</small></button>'+'<button type="button" class="ux-viewopt'+(fireModeIs()==='tap'?' sel':'')+'" onclick="setFireMode(\'tap\')"><b>HOLD TO FIRE</b><small>keep firing while held</small></button></div>'+
+   '<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('view3d')+' VIEW</span><span class="ux-note">takes effect next battle</span></div><div class="ux-viewgrid">'+vopt+'</div>'+'<div class="ux-card-head" style="margin-top:3px"><span class="ux-kicker">'+icn('gunCarbine')+' FIRE MODE</span><span class="ux-note">how the trigger behaves'+(touchMode?'':' · H in a fight')+'</span></div><div class="ux-viewgrid">'+'<button type="button" class="ux-viewopt'+(fireModeIs()==='hold'?' sel':'')+'" onclick="setFireMode(\'hold\')"><b>HOLD &amp; RELEASE</b><small>settle, then release to fire</small></button>'+'<button type="button" class="ux-viewopt'+(fireModeIs()==='tap'?' sel':'')+'" onclick="setFireMode(\'tap\')"><b>HOLD TO FIRE</b><small>keep firing while held</small></button></div>'+
     (touchMode?'<div class="ux-data-row"><button type="button" class="ux-btn" onclick="layoutReturnTo=\'pause\';showTouchLayout()"><b>'+icn('controller')+' TOUCH CONTROLS</b><span>Move the on-screen buttons</span></button></div>':'')+
     '<div class="ux-note">Resume returns to the fight. 2D is one combined view: original vector models on top of the cel landscape.</div></div>'+
   '</div>',false,'ux-shell');
 };
+
+/* ================= MOBILE UX PASS v2: section tabs, deed accordion, compact branch ================= */
+let mobileSec={shop:'armory',settings:'display',almanac:'deeds',escort:'riders',pause:'pause'};
+function mIsIA(){try{return window.innerWidth<=820||!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);}catch(e){return window.innerWidth<=820;}}
+function mSyncIA(){
+ const on=mIsIA();document.documentElement.classList.toggle('m-ia',on);
+ const log=overlay&&overlay.querySelector('.log');
+ if(log){log.querySelectorAll('.ux-deed').forEach(d=>{
+  if(on){d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-expanded',d.classList.contains('open')?'true':'false');}
+  else{d.removeAttribute('role');d.removeAttribute('tabindex');d.removeAttribute('aria-expanded');d.classList.remove('open');}
+ });}
+ return on;
+}
+function mTabsFor(root){
+ const cls=root.classList, cards=Array.from(root.querySelectorAll(':scope > .ux-card'));
+ if(cls.contains('ux-shop')){
+  const cs=Array.from(root.querySelectorAll('.ux-card'));
+  return {key:'shop',label:'Trading Post sections',tabs:[
+   {id:'armory',label:'Guns',icon:'gunCarbine',cards:[cs[1]]},
+   {id:'gunsmith',label:'Gunsmith',icon:'wrench',cards:[cs[2]]},
+   {id:'supplies',label:'Bags',icon:'bottle',cards:[cs[3]]},
+   {id:'posse',label:'Posse',icon:'group',cards:[cs[4]]},
+   {id:'outfit',label:'Outfit',icon:'hat',cards:[cs[0]]}
+  ]};
+ }
+ if(cls.contains('ux-settings')){
+  const cs=cards, touch=cs.length>=6?cs[5]:null;
+  return {key:'settings',label:'Settings sections',tabs:[
+   {id:'display',label:'Display',icon:'view3d',cards:[cs[0],cs[3]].filter(Boolean)},
+   {id:'controls',label:'Controls',icon:'controller',cards:[cs[2],touch].filter(Boolean)},
+   {id:'audio',label:'Audio',icon:'music',cards:[cs[1]].filter(Boolean)},
+   {id:'data',label:'Data',icon:'book',cards:[cs[4]].filter(Boolean)}
+  ]};
+ }
+ if(cls.contains('ux-almanac')){
+  const sum=root.querySelector(':scope > .ux-summary');
+  return {key:'almanac',label:'Almanac sections',tabs:[
+   {id:'deeds',label:'Deeds',icon:'book',cards:[cards[0]].filter(Boolean)},
+   {id:'guide',label:'Guide',icon:'map',cards:[cards[1]].filter(Boolean)},
+   {id:'record',label:'Record',icon:'star',cards:[sum].filter(Boolean)}
+  ]};
+ }
+ if(cls.contains('ux-muster')){
+  return {key:'escort',label:'Posse sections',tabs:[
+   {id:'riders',label:'Riders',icon:'group',cards:[cards[0]].filter(Boolean)},
+   {id:'trades',label:'Ride order',icon:'target',cards:[cards[1]].filter(Boolean)},
+   {id:'rideout',label:'Ride out',icon:'flag',cards:[cards[2]].filter(Boolean)}
+  ]};
+ }
+ if(cls.contains('ux-pause')){
+  return {key:'pause',label:'Pause sections',tabs:[
+   {id:'pause',label:'Ride',icon:'horse',cards:[cards[0],cards[1]].filter(Boolean)},
+   {id:'options',label:'Options',icon:'gear',cards:[cards[2]].filter(Boolean)}
+  ]};
+ }
+ return null;
+}
+function applyMobileSection(root,cfg,active){
+ root.dataset.mtab=active;
+ root.querySelectorAll('.m-tab').forEach(b=>{if(b.dataset.msec!==cfg.key)return;const on=b.dataset.mtab===active;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});
+ root.querySelectorAll('.ms-panel').forEach(p=>{if(p.dataset.msec!==cfg.key)return;const on=p.dataset.mtab===active;p.classList.toggle('on',on);p.setAttribute('aria-hidden',mIsIA()?(on?'false':'true'):'false');});
+ if(cfg.key==='shop'&&active==='outfit'){try{requestAnimationFrame(()=>{if(typeof drawOutfitPreview==='function')drawOutfitPreview();});}catch(e){}}
+}
+function syncMobileTop(log){if(!log)return;const th=(log.querySelector('.ux-top')||{}).offsetHeight||56;log.style.setProperty('--m-top',th+'px');}
+function initMobileSections(){
+ const log=overlay&&overlay.querySelector('.log');if(!log)return;
+ const root=log.querySelector('.ux-shop,.ux-settings,.ux-almanac,.ux-muster,.ux-pause');if(!root)return;
+ if(root._mcfg)return;
+ const cfg=mTabsFor(root);if(!cfg||!cfg.tabs.length)return;
+ const key=cfg.key;let active=mobileSec[key];if(!cfg.tabs.some(t=>t.id===active))active=cfg.tabs[0].id;mobileSec[key]=active;
+ const tabs=document.createElement('div');tabs.className='m-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',cfg.label);
+ cfg.tabs.forEach(t=>{
+  const b=document.createElement('button');b.type='button';b.className='m-tab';b.setAttribute('role','tab');b.id='mtab-'+key+'-'+t.id;b.dataset.msec=key;b.dataset.mtab=t.id;
+  b.innerHTML=icn(t.icon)+' <b>'+t.label+'</b>';
+  b.addEventListener('click',()=>setMobileSection(key,t.id,true));
+  b.addEventListener('keydown',e=>{
+   const idx=cfg.tabs.findIndex(x=>x.id===t.id);let ni=-1;
+   if(e.key==='ArrowRight'||e.key==='ArrowDown')ni=(idx+1)%cfg.tabs.length;
+   else if(e.key==='ArrowLeft'||e.key==='ArrowUp')ni=(idx-1+cfg.tabs.length)%cfg.tabs.length;
+   else if(e.key==='Home')ni=0;else if(e.key==='End')ni=cfg.tabs.length-1;
+   if(ni>=0&&ni!==idx){e.preventDefault();const nt=tabs.querySelectorAll('.m-tab')[ni];if(nt){nt.focus({preventScroll:true});setMobileSection(key,cfg.tabs[ni].id,true);}}
+  });
+  tabs.appendChild(b);
+ });
+ cfg.tabs.forEach(t=>{t.cards.forEach((card,i)=>{card.classList.add('ms-panel');card.dataset.msec=key;card.dataset.mtab=t.id;card.id='mpanel-'+key+'-'+t.id+(t.cards.length>1?'-'+i:'');card.setAttribute('role','tabpanel');card.setAttribute('aria-labelledby','mtab-'+key+'-'+t.id);});});
+ root.insertBefore(tabs,root.firstChild);
+ cfg.tabs.forEach(t=>{const b=tabs.querySelector('#mtab-'+key+'-'+t.id);if(b)b.setAttribute('aria-controls',t.cards.map(c=>c.id).join(' '));});
+ root._mcfg=cfg;
+ applyMobileSection(root,cfg,active);
+ if(key==='pause'){
+  const bar=document.createElement('div');bar.className='m-pausebar';bar.innerHTML='<button type="button" class="ux-btn primary big m-pause-resume" onclick="resumeGame()"><b>'+icn('horse')+' BACK IN THE SADDLE</b><span>Return to the fight</span></button>';root.appendChild(bar);
+ }
+ if(key==='almanac'){
+  root.querySelectorAll('.ux-deed').forEach(d=>{
+   const rw=d.querySelector('.rw');if(rw&&!rw.querySelector('.m-chev')){const i=document.createElement('i');i.className='m-chev';i.setAttribute('aria-hidden','true');i.textContent='▾';rw.appendChild(i);}
+   if(!d.dataset.mbound){d.dataset.mbound='1';
+    d.addEventListener('click',()=>{if(!mIsIA())return;d.classList.toggle('open');d.setAttribute('aria-expanded',d.classList.contains('open')?'true':'false');});
+    d.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')){if(mIsIA()){e.preventDefault();d.click();}}});
+   }
+  });
+ }
+ syncMobileTop(log);mSyncIA();
+}
+function setMobileSection(key,id,scroll){
+ const log=overlay&&overlay.querySelector('.log');if(!log)return;
+ const root=log.querySelector('.ux-shop,.ux-settings,.ux-almanac,.ux-muster,.ux-pause');if(!root||!root._mcfg)return;
+ const cfg=root._mcfg;if(cfg.key!==key||!cfg.tabs.some(t=>t.id===id))return;
+ mobileSec[key]=id;applyMobileSection(root,cfg,id);
+ const tabs=root.querySelector('.m-tabs');
+ if(scroll&&tabs&&log.classList.contains('ux-scroll')){
+  const topbar=log.querySelector('.ux-top');const th=topbar?topbar.offsetHeight:0;
+  const y=tabs.getBoundingClientRect().top+log.scrollTop-th-2;log.scrollTop=Math.max(0,y);
+ }
+ try{fitUX();}catch(e){}
+}
+function mSyncResize(){
+ mSyncIA();const log=overlay&&overlay.querySelector('.log');if(!log)return;
+ syncMobileTop(log);
+ const root=log.querySelector('.ux-shop,.ux-settings,.ux-almanac,.ux-muster,.ux-pause');
+ if(root&&root._mcfg)applyMobileSection(root,root._mcfg,root.dataset.mtab||mobileSec[root._mcfg.key]);
+ try{mA11y(log);}catch(e){}
+ try{fitUX();}catch(e){}
+}
+if(!document.getElementById('rotateStatus')){const rs=document.createElement('div');rs.id='rotateStatus';rs.className='sr-only';rs.setAttribute('role','status');rs.setAttribute('aria-live','polite');document.body.appendChild(rs);}
+if(!document.getElementById('screenStatus')){const ss=document.createElement('div');ss.id='screenStatus';ss.className='sr-only';ss.setAttribute('role','status');ss.setAttribute('aria-live','polite');document.body.appendChild(ss);}
+window.addEventListener('resize',()=>{clearTimeout(window.__mSyncT);window.__mSyncT=setTimeout(mSyncResize,90);});
+window.addEventListener('orientationchange',()=>{setTimeout(mSyncResize,160);});
+const __mShowScreen=showScreen;
+showScreen=function(html,keepScroll,extra){
+ const oldLog=overlay.querySelector('.log');const y=(keepScroll&&oldLog)?oldLog.scrollTop:0;
+ let mFocus=null;const ael=document.activeElement;if(keepScroll&&ael&&oldLog&&oldLog.contains(ael)){mFocus={id:ael.id||'',oc:ael.getAttribute('onclick')||'',aria:ael.getAttribute('aria-label')||'',txt:(ael.textContent||'').trim().slice(0,40)};}
+ __mShowScreen(html,keepScroll,extra);
+ const log=overlay.querySelector('.log');if(!log)return;
+ initMobileSections();
+ if(gameState===STATE.PAUSED){try{padSel=null;}catch(e){}}
+ mA11y(log);
+ if(cosPreview&&log.querySelector('.ux-outfit')){setTimeout(()=>{const a=[...overlay.querySelectorAll('.outfit-apply')].find(e=>e.offsetParent!==null);if(a){try{a.scrollIntoView({block:'nearest'});}catch(e){}}},70);}
+ if(mFocus&&keepScroll){let fr=null;if(mFocus.id){try{fr=log.querySelector('#'+CSS.escape(mFocus.id));}catch(e){}}if(!fr&&mFocus.oc){for(const c of log.querySelectorAll('[onclick]')){if(c.getAttribute('onclick')===mFocus.oc){fr=c;break;}}}if(!fr&&mFocus.aria){for(const c of log.querySelectorAll('[aria-label]')){if(c.getAttribute('aria-label')===mFocus.aria&&(c.textContent||'').trim().slice(0,40)===mFocus.txt){fr=c;break;}}}if(fr){try{fr.focus({preventScroll:true});}catch(e){}}}
+ if(!keepScroll){
+  if(mIsIA()){const h=log.querySelector('.ux-h1');if(h){h.tabIndex=-1;try{h.focus({preventScroll:true});}catch(e){}}}
+  else{const p=log.querySelector('.ux-resume')||log.querySelector('.ux-btn.primary.big');if(p){try{p.focus({preventScroll:true});}catch(e){}}}
+ }
+ try{fitUX();}catch(e){}
+ if(log.classList.contains('ux-scroll'))log.scrollTop=y;
+ requestAnimationFrame(()=>{const l=overlay.querySelector('.log');if(l&&l.classList.contains('ux-scroll'))l.scrollTop=y;});
+};
+mSyncIA();
+
+
+/* ===== MOBILE UX PASS v2c: semantics, accessible names, state, touch guide ===== */
+function mA11y(log){
+ if(!log)return;
+ const h1s=log.querySelectorAll('.ux-h1');
+ h1s.forEach(h=>{h.setAttribute('role','heading');h.setAttribute('aria-level','1');});
+ log.querySelectorAll('.ux-h2').forEach(h=>{h.setAttribute('role','heading');h.setAttribute('aria-level','2');});
+ const main=log.querySelector('.ux-main');const h1=log.querySelector('.ux-h1');
+ if(main){main.setAttribute('role','main');if(h1){if(!h1.id)h1.id='uxPageTitle';main.setAttribute('aria-labelledby','uxPageTitle');}}
+ const bk=log.querySelector('.ux-back');if(bk&&!bk.getAttribute('aria-label')){const t=bk.textContent.trim().replace(/^[^\w]+/,'');bk.setAttribute('aria-label','Back to '+(t||'previous screen').toLowerCase());}
+ if(h1){const ss=document.getElementById('screenStatus');if(ss){const t=h1.textContent.replace(/\s+/g,' ').trim();if(t&&ss.textContent!==t)ss.textContent=t;}}
+ // levels: pressed states, locked territories, level names
+ log.querySelectorAll('.ux-dchip').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false'));
+ log.querySelectorAll('.ux-biome').forEach(b=>{b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false');
+  if(b.classList.contains('locked')){b.disabled=true;b.setAttribute('aria-disabled','true');b.title='Locked — clear the previous tier first';const sp=b.querySelectorAll('.bmeta span');if(sp.length)sp[sp.length-1].textContent='LOCKED';}
+ });
+ log.querySelectorAll('.ux-chapter').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false'));
+ log.querySelectorAll('.ux-lvl').forEach(b=>{const t=b.getAttribute('title')||'';let lab=t.replace(/ · /g,', ');if(b.disabled)lab+=' — locked';if(lab)b.setAttribute('aria-label',lab);});
+ // settings / pause view + fire mode pressed states
+ log.querySelectorAll('.ux-viewopt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('sel')?'true':'false'));
+ // shop: contextual buy labels + category-qualified swatches
+ log.querySelectorAll('.ux-outfit .coscat').forEach(cat=>{const hh=cat.querySelector('h2');if(!hh)return;const label=hh.textContent.replace(/\s+/g,' ').trim();cat.querySelectorAll('.cos,.cosb').forEach(sw=>{let a=sw.getAttribute('aria-label')||'Preview';if(label&&!a.includes(label))sw.setAttribute('aria-label',a+' — '+label);});});
+ log.querySelectorAll('.ux-item').forEach(it=>{const b=it.querySelector('.ux-buy');if(!b)return;const nm=((it.querySelector('.ux-ii b')||{}).textContent||'').replace(/\s+/g,' ').trim();const oc=b.getAttribute('onclick')||'';const txt=(b.textContent||'').replace(/\s+/g,' ').trim();let act='';
+  if(oc.indexOf('dropGun')>=0)act='Unequip '+nm+' from belt';
+  else if(oc.indexOf('carryGun')>=0)act='Equip '+nm+' on belt';
+  else if(oc.indexOf('buyTraining')>=0)act='Train '+nm+(txt?' — '+txt:'');
+  else if(oc.indexOf('buySlot')>=0)act='Expand posse — '+txt;
+  else if(oc.indexOf('buyGun')>=0||oc.indexOf('buyUpg')>=0||oc.indexOf('buyProv')>=0)act='Buy '+nm+(txt?' — '+txt:'');
+  else if(b.disabled){if(/FULL/i.test(txt))act='Belt full — unequip a gun to carry '+nm;else if(/MAX/i.test(txt))act='Maximum — '+nm;else act=(txt||'Unavailable')+' — '+nm;}
+  if(act)b.setAttribute('aria-label',act);
+ });
+ // roster: distinct ride action names
+ log.querySelectorAll('.ux-rider').forEach(c=>{const nm=((c.querySelector('.nm')||{}).textContent||'').trim();const b=c.querySelector('.acts .ux-btn');if(b&&nm)b.setAttribute('aria-label','Play as '+nm);});
+ // touch guide text (keyboard guide stays on desktop)
+ if(mIsIA()&&log.querySelector('.ux-almanac')){
+  const gt=[
+   ['Riding','<em>Left thumb</em> rides; push it to the rim to spur. Right thumb aims. Hills change speed and shot strength. Stamina burns when sprinting — and gives you away at night.'],
+   ['Shooting','<em>Right thumb</em> aims. Lift to fire in <em>Hold &amp; release</em>; hold to keep firing in <em>Hold to fire</em> (faster, wilder, weaker). Set <em>Fire Mode</em> in Pause → Options or Settings → Controls. <em>Aim Lock</em> snaps to a nearby rider. Watch reload and reach.'],
+   ['Loads &amp; Guns','Each gun fires its own fixed round: <em>Carbine → Rifle Round</em> · <em>Revolver → Revolver Round</em> · <em>Coach Gun → Buckshot</em> · <em>Sharps → Buffalo Round</em>. <em>Dynamite is the fixed 4th weapon</em> — always available, not counted in the 3-gun belt. <em>Tap LOAD</em> to cycle guns; <em>hold LOAD</em> and drag to a weapon (release outside to cancel). Dynamite sticks are limited and burn camps and buildings.'],
+   ['Posse &amp; Saddlebags','Train posse classes at the Trading Post. Same class = Company bonus; mixed = Mixed Outfit. Pack Saddlebags before a job — dynamite, tonic, scout report and a hired gun last one ride.'],
+   ['Wagon Run &amp; Jobs','Wagon Run: keep the wagon rolling — only a Sawbones can patch its hull. Bounty Hunt: three camps at night, silence first. Hold the Homestead: eight waves. Range War: endless survival; the medicine wagon heals.'],
+   ['Frontier &amp; Controls','<em>COVER</em> · <em>FAN</em> · <em>LOAD</em> · pause. Settings → Controls holds Aim Lock, Fire Mode and the touch layout. Portrait fights ask you to turn your device; tap to open Pause.']
+  ];
+  log.querySelectorAll('.ux-guidecard').forEach((gc,i)=>{if(gt[i])gc.innerHTML='<b>'+gt[i][0]+'</b><span>'+gt[i][1]+'</span>';});
+ }
+}
+
 </script>
 </body>
 </html>
