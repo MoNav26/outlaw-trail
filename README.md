@@ -30,6 +30,13 @@ A single-file mounted Western gunfighting browser game built with embedded Three
 - **Trading Post Armory:** 3 belt slots above the gun rows (click = in hand), **CARRY / DROP** on owned guns, **FULL** at 3; buying a fourth stores it until a slot frees. A **Fixed 4th weapon: Dynamite** line sits under the belt; each gun row names its native round. Last gun protected; dropping the active gun falls back to the first carried.
 - **Verified:** 1–3 gun picks, 4 Dynamite, Tab all four, C swap, HUD 4th-slot click; last-stick auto-return and no-stick guard; Coach fires Buckshot (type 1), others native (type 0); damage values Sharps 41.6 · Coach 32 · Carbine 16 · Revolver 9.92; 3D mesh swap; touch LOAD cycle 0→1→2 and tap board→3 (Dynamite). Shop fit 1.00 at 1280×800; 0.828 at 1024×640; no scroll. No page errors or warnings in tests. See `Previews/Build_39_Weapon_Options/README.md`.
 
+### Multi-agent bugcheck & optimization (18 Dec 2026)
+Four independent read-only audits ran in parallel — cross-platform/input, gameplay/save/weapons, UI/HUD/visual/accessibility and performance/load/memory. Reports: `Notes/MULTI_AGENT_AUDIT_2026-12-18/` (`CROSS_PLATFORM.md`, `GAMEPLAY_SAVE.md`, `UI_VISUAL.md`, `PERF_OPTIMIZATION.md`, `SUMMARY.md`).
+- **Fixed — cross-platform:** legacy 1.28× large-screen zoom no longer clips new menus at ≥1700×950; compact viewports no longer shrink menus to 1.5–2 px — a readable **contained scroll fallback** activates below 1120 px width or 700 px height (document still never scrolls; ≥1280×800 stays 1.00 scale, no scrolling); 1920 HUD belt labels no longer collide (`CARB/REV/COACH/DYN`); touch 4-weapon wheel is now a clamped 2×2 grid with underlying buttons hidden while open; portrait auto-landscape tap opens Pause → Settings instead of dead-ending; gamepad D-pad down now reaches belt gun 3; viewport pinch-zoom enabled; toast `aria-live`, canvas labels.
+- **Fixed — gameplay:** `Tab`/cycle skips Dynamite when out of sticks (no dead-end); tutorial burn step restocks Dynamite so the lesson can always be finished; updated stale controller/help docs.
+- **Optimized:** removed unused base/cel model textures (base keeps `tile` + `road`; cel keeps 6 landscape images) = −445 KB; converted the 6 cel PNGs to WebP q85 = −75 KB; removed 12 unreferenced cel-model helpers + helpers = −~14 KB. Final **1,538,466 B / gzip9 505,008 B** (was 2,070,052 B / 901,253 B gzip); decoded images 30→8, image bytes 528,316→195,007; local image-ready time ~1,069→~600 ms and first rAF ~890→~430 ms (perf report). No leaks found over 20 battles; 2D mean ~56 fps software GL.
+- **Verified after fixes:** menu sweep 844×390 to 1920×1080; no document scroll; 3D/2D battles; touch wheel/release; Tab at 0 sticks; tutorial restock; portrait tap→Pause; no page errors or warnings. Full evidence in the reports.
+
 ## Highlights
 - **Per-gun ammo + fixed Dynamite 4th weapon (18 Dec 2026):** every gun has its own fixed round (Rifle / Revolver / Buckshot / Buffalo); Dynamite is the always-available, fixed 4th weapon — not an ammo type and not counted in the 3-gun belt. Switch with 1–3 (guns), 4 (Dynamite), Tab, C (swap), HUD click/tap or touch wheel. `Previews/Build_39_Weapon_Options/weapon-options-board.png`.
 - **Combined 2D + 3-gun belt (18 Dec 2026):** 2D is one view — original vector riders/horses/enemies/wagons/camps/wildlife/shrine/props/pickups, scaled to fit, over the cel landscape (textured grass, road, trees, rocks, bushes, cover). View = **3D / 2D only**. Carry up to **3 guns**. Full notes: `Previews/Build_39_Combined_2D_and_Gunbelt/README.md` (2D/landscape; weapon details now in the newer preview above).
@@ -38,7 +45,7 @@ A single-file mounted Western gunfighting browser game built with embedded Three
 - **Original 3D riders restored (18 Dec 2026):** the 3D view and Trading Post `LIVE PREVIEW` use the original Build 33 3D models — low-poly riders, gaits, hats, guns, wagons and oxen. The camera-locked stacked-cel rider layer (200-frame atlas, region recolour, `Rider Style` setting, `?stacks=0`) and the stacked-cel Outfitter preview were removed; no stacked-rider atlas is shipped.
 - **New/next battle starts on the gun in hand** (gun belt, 18 Dec): each `startBattle` sets the load to that gun's native round; Dynamite is a separate fixed 4th weapon and never carries over armed.
 - **Textures are world-sticky:** the 2D ground tile is anchored to world coordinates (`screen = z·world + offset`; tile edges at `ox + k·tile`), and the Wagon Run road strip is anchored to world distance along the road — the camera moving no longer slides the ground texture under the player.
-- **Clean file:** 2,070,052 bytes (~2.06 MB), four inline scripts (Three.js r169; 2D art base assets; 2D cel assets; game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips, no stacked-rider atlas.
+- **Clean file:** 1,538,466 bytes (~1.54 MB; gzip9 505,008 B), four inline scripts (Three.js r169; 2D base landscape art — tile + road WebP; 2D cel landscape art — 6 WebP images; game). No imported GLTF/GLB model payloads, no GLTFLoader, no RiderRig/sprite-hull strips, no stacked-rider atlas. Unused 2D model/stack art and dead helpers were removed in the 18 Dec 2026 audit trim.
 - **Kept — Build 34 physics:** surface-aware traction, acceleration/braking, boulder collisions and acceleration body lean/pitch.
 - **Kept — Build 37 pixel-art render:** virtual pixel grid, limited palette and depth-edge outlines.
 - **Kept — Build 38/39 UI:** Frontier field-sheet interface, landscape-only menus, full-width landing/roster with no silhouette column, themes, icons, Aim Lock and tabbed Settings.
@@ -50,15 +57,16 @@ Final Build 39 uses the requested Build 33 procedural model set. The 3D view and
 
 **Restored / kept from Build 33 (3D):** `horseParts`, `hatParts`, `gunGeo`, `weaponKind`, `riderLook`, `riderBodyGeo`, `riderLowerGeo`, `riderUpperGeo`, `makeRider3`, `makeTorch`, `makeHorse3`, `legGeo`; Build 33 single-pivot leg gait/timing; `setGhost`, `riderGone`, `animDead`; `makeShrine3`/`syncShrine`, `syncHerdHorse`; `outfitPreviewLook`/`outfitPreviewModel`/`ensureOutfitPV`/`outfitPreview3D`.
 
-**Removed 18 Dec 2026 (reverted):** the camera-locked stacked-cel gameplay rider layer (200-frame colour + region-mask atlas, live region recolour, 8-heading stacks, `Rider Style` setting, `?stacks=0`, `OutlawGameplayStacks`) and the stacked-cel Outfitter runtime preview (`STACK`/`3D` toggle, `?preview=3d`). The original 3D riders and 3D Outfitter preview are back; no Rider Style setting exists. The 2D view's own `?flat=stack` top-down stacks are unrelated and remain supported.
+**Removed 18 Dec 2026 (reverted):** the camera-locked stacked-cel gameplay rider layer (200-frame colour + region-mask atlas, live region recolour, 8-heading stacks, `Rider Style` setting, `?stacks=0`, `OutlawGameplayStacks`) and the stacked-cel Outfitter runtime preview (`STACK`/`3D` toggle, `?preview=3d`). The original 3D riders and 3D Outfitter preview are back; no Rider Style setting exists. The old 2D `?flat=...` styles did not return: 2D is now the combined vector-model + cel-landscape view.
 
-**2D view (final):**
+**2D view (historical — superseded by combined 2D on 18 Dec 2026):**
+> The cel/stack 2D details below are kept for record. Current behavior: View = **3D / 2D combined** — original vector models on the cel landscape; no `?flat` style switching. See the combined-2D section near the top.
 - Cel-shaded top-down default (`?flat=cel`), top-down stacks via `?flat=stack`, legacy 2D via `?flat=old`. All sizes in the `ART2D` table × camZoom; 1 HL = horse+rider 58 px @ zoom 1; 1.55× vehicle readability factor; oxen are real Build 33 `oxGeo` in a 123 px wagon+oxen rig. Scale audit: `Previews/2D_View_Refinement/SCALE_AUDIT.md`.
 - Terrain: world-sticky 512² biome-tinted grass tile (periodic mottling, blades, flowers); tileable cel road strip (112 px wide, ruts at ±14 px = 28 px wagon wheel gauge, pebbles, grass verge) world-anchored under the rig; stamped camp clearing, ruts/hoofprints, fire and flag.
 - Models: cel/stack riders, full wagon 90 px, defence rig 123 px, camp wagons 54 px (0.60× full), wild horses 52, wolves 38, foxes 28, shrine 150 px, boulders, trees, bushes, tall-grass cover, all six prop types, gold coins and powerup crates. See `Previews/2D_View_Refinement/final-board.png`.
 - **Main gun default:** every new/next battle resets the ammunition load to Rifle Round; **textures stick to the world** while the camera moves.
 
-**Verified:** 3D campaign + original 3D Outfitter preview; settings without Rider Style; 2D campaign/cel + stack, Wagon Run cel + stack; legacy 2D; no-WebGL boot; main-gun reset across `startBattle` calls; sticky ground/road anchor invariants across camera moves — no page errors or console warnings; all four inline scripts pass `node --check`. Local file: 2,070,052 bytes.
+**Verified:** 3D campaign + original 3D Outfitter preview; settings without Rider Style; 2D campaign/cel + stack, Wagon Run cel + stack; legacy 2D; no-WebGL boot; main-gun reset across `startBattle` calls; sticky ground/road anchor invariants across camera moves — no page errors or console warnings; all four inline scripts pass `node --check`. Local file: 1,538,466 bytes.
 
 ![Original Build 33 3D riders — campaign battle](screenshots/build39-gameplay.jpg)
 
@@ -102,7 +110,7 @@ The flat 2D Canvas view was rebuilt as a cel top-down frontier while the 3D view
 - **Models from Build 33:** cel top-down players/allies/enemies with heading and health bars; full wagon 90 px; defence rig 123 px (wagon + yoke + two real `oxGeo` oxen, 32-slice stack option); camp wagons 54 px (0.60× full, matching `makeCamp3`); wild horses, wolves, foxes, medicine-wagon shrine, boulders, broadleaf/pine, bushes and tall-grass cover; lone-tree/shrub props and redrawn firepit/wheel/bones/ovoo; cel gold coins and powerup crates.
 - **Scale & congruence:** 1 HL = horse+rider top-view length = 58 px @ camZoom 1; every item has a documented px size in the `ART2D` table and is multiplied by `camZoom` (0.82 in battle). Uniform 1.55× vehicle readability factor over raw 3D lengths; oxen keep the rig's model scale; camp wagons 0.60× full; rider heading offset exact; cel and stack use the same boxes. Full table: `Previews/2D_View_Refinement/SCALE_AUDIT.md`.
 - **Switches:** View is 3D or 2D combined (Settings/Pause). `?flat` flags and `outlaw_2d_style` no longer select a style. 3D uses the restored original Build 33 3D models.
-- **Files:** 2D assets are embedded inline; local build 2,070,052 bytes / four inline scripts. `node --check` passes all scripts; campaign, Wagon Run, showcase, legacy 2D, 3D and no-WebGL boot produce no page errors or console warnings.
+- **Files:** 2D assets are embedded inline; local build 1,538,466 bytes / four inline scripts. `node --check` passes all scripts; campaign, Wagon Run, showcase, legacy 2D, 3D and no-WebGL boot produce no page errors or console warnings.
 - **Known limits:** eagle remains a soft shadow silhouette; projectiles/arrows/HUD unchanged; 2D view stacks are static top-down poses (no multi-frame gait); the 2D map's special pickups/powerups use redrawn cel icons, not 3D models. The 3D view's own limits above still apply.
 
 ## Build 38 — Frontier UI Redesign & Model Silhouette Backdrop
@@ -164,18 +172,18 @@ A realism and simplification pass on Build 34's models, with the Build 34 **phys
 
 | Input | Controls |
 |---|---|
-| **Keyboard & Mouse** | `WASD` / Arrows ride · `Shift` spur · Aim with mouse, hold `Space` or Left-click to settle, release to fire · `F` / Right-click Cover · `G` Fan Fire · `C` or `1–3` load · `-` / `=` or wheel zoom · `Esc` pause |
-| **Gamepad** | Left stick rides · Right stick aims · `RT` / `A` fires · `LT` / `B` Cover · `LB` Fan Fire · `RB` / D-pad load · `X` / `L3` spurs · `Y` looks back · `Start` pauses |
+| **Keyboard & Mouse** | `WASD` / Arrows ride · `Shift` spur · Aim with mouse, hold `Space` or Left-click to settle, release to fire · `F` / Right-click Cover · `G` Fan Fire · `1–3` belt guns · `4` Dynamite (fixed) · `Tab` cycles · `C` swaps gun ↔ Dynamite · `-` / `=` or wheel zoom · `Esc` pause |
+| **Gamepad** | Left stick rides · Right stick aims · `RT` / `A` fires · `LT` / `B` Cover · `LB` Fan Fire · `RB` swaps gun ↔ Dynamite · D-pad left/up/down belt guns 1–3, right Dynamite · `X` / `L3` spurs · `Y` looks back · `Start` pauses |
 | **Touch** | Left stick rides · Right stick aims, hold to settle and lift to fire · Dedicated `COVER`, `FAN` and load buttons (customizable in Settings) |
 
 **Aim Lock** is on by default for mouse, touch and gamepad; turn it off in Settings → Controls for precise manual aim.
 
 ## Play Locally
-Open `index.html` in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, the 0.92 MB stacked-cel atlas, all textures, Web Audio synthesis and game logic live inside the single HTML file (about 2.26 MB). No model or texture assets are fetched at runtime; only optional Google Fonts load externally. Saves use local browser storage with JSON export/import. The no-WebGL 2D fallback is built in.
+Open `index.html` in any modern desktop or mobile browser (Chrome, Edge, Safari, or Firefox). Three.js r169, the active 3D/2D art and audio assets, Web Audio synthesis and game logic live inside the single HTML file (about 1.54 MB after the 18 Dec 2026 audit trim). No model or texture assets are fetched at runtime; only optional Google Fonts load externally. Saves use local browser storage with JSON export/import. The no-WebGL 2D fallback is built in.
 
 ## Credits
 - **Three.js r169** — embedded for offline 3D rendering (MIT).
-- **Build 33 procedural models + derived stacked-cel frames** — original flat-shaded low-poly horse/rider/tack/hat/gun code created for The Outlaw Trail; all stacked-cel frames and region masks are derived from those models. No external sprite sheet or character model is used.
+- **Build 33 procedural models + retained 2D landscape art** — original flat-shaded low-poly horse/rider/tack/hat/gun code created for The Outlaw Trail; the remaining cel landscape images are derived from those models. No external sprite sheet or character model is used.
 - **Typography** — Rye, Bitter and Barlow Condensed via Google Fonts (SIL Open Font License 1.1).
 - **Horse Saddle** icon adapted from [Hugeicons](https://hugeicons.com) (MIT).
 - **Historical Builds 36–38 only** — those archived builds imported a ranger/horse from [Quaternius](https://quaternius.com) (CC0 1.0) and a "Cowboy hat"/"Saddle" by **Poly by Google** via [Poly Pizza](https://poly.pizza) (CC BY 3.0). Those packs, their payloads, GLTF loader and derived hair were removed from shipped Build 39; the credits apply only to the retained historical archives.
