@@ -3731,8 +3731,8 @@ if(!caravanTarget||caravanTarget.health<=0)return;
 const s=levelStats(currentL());const n=allies.length;const dm=diffM(),js=jobScale(),pk=gameMode==='campaign'?0.4:1,counter=counterOf(),spdM=Math.min(1.5,dm);
 /* B27: on a wagon run the posse guards the wagon, so a bigger posse toughens the gang less */
 const hpM=(1+n*0.12*pk)*dm,dmgM=(1+n*0.05*pk)*dm;
-/* B27: posse size no longer adds riders to a wagon wave */
-const count=Math.max(2,Math.round(Math.min(12,3+Math.floor(waveCount*0.8))*js));
+/* posse size adds riders; waveCount raises the gang and currentL() raises its level */
+const count=Math.max(3,Math.round(Math.min(16,3+Math.floor(waveCount*0.72)+Math.max(0,n-2))*js));
 const heavyCh=(s.tier>=4?0.4:0.25)*(js<1?0.6:1);
 for(let k=0;k<count;k++){
 const ang=Math.random()*Math.PI*2;
@@ -3746,7 +3746,8 @@ enemies.push(new HorseRider(caravanTarget.pos.x+Math.cos(ca)*820*FIELD_SCALE,car
 function spawnAssassinEnemies(){const s=levelStats(currentL());const n=allies.length;const dm=diffM(),spdM=Math.min(1.5,dm);const hpM=(1+n*0.12)*dm,dmgM=(1+n*0.05)*dm,counter=counterOf();
 const bx=(gameMode==='campaign')?campFoe.x:0, by=(gameMode==='campaign')?campFoe.y:350;
 enemies.push(new HorseRider(bx,by,false,1,{health:s.hp*4*hpM,damage:s.dmg*1.5*dmgM,speed:s.spd*spdM*0.85,arrowSpd:s.arrowSpd,coolBase:s.cooldown-10,aiTier:s.tier,type:'heavy',isCommander:true,isAssassinTarget:true,aiCounter:counter}));
-for(let i=0;i<13;i++){const ang=Math.random()*Math.PI*2,dist=(250+Math.random()*650)*FIELD_SCALE;
+const guardN=Math.min(24,13+Math.max(0,n-2)*2+Math.floor(Math.max(0,currentL()-50)/140));
+for(let i=0;i<guardN;i++){const ang=Math.random()*Math.PI*2,dist=(250+Math.random()*650)*FIELD_SCALE;
 const hv=Math.random()<0.3;
 enemies.push(new HorseRider(bx+Math.cos(ang)*dist,by+Math.sin(ang)*dist,false,1,makeStats(s,hpM,dmgM,spdM,hv,counter,!hv&&Math.random()<0.3)));}
 bountyLive=true;}
@@ -5450,14 +5451,14 @@ if(currentBiome.name.includes('Big Open'))spawnParticle(px,py,'snow');
 else if(currentBiome.name.includes('Burnt')||currentBiome.name.includes('Comanche'))spawnParticle(px,py,'ash');
 else if(currentBiome.hazard==='sand')spawnParticle(px,py,'dust');}
 if(isDarkBiome&&Math.random()<0.08)spawnParticle(player.pos.x,player.pos.y-15,'fire');
-if(gameMode==='hunt'){waveTimer-=dt;if(waveTimer<=0){waveCount++;waveTimer=1100;spawnHuntWave();toast('Wave '+waveCount);Snd.horn();}
+if(gameMode==='hunt'){if(enemies.length===0)waveTimer=Math.min(waveTimer,120);waveTimer-=dt;if(waveTimer<=0){waveCount++;waveTimer=1100;spawnHuntWave();toast('Wave '+waveCount);Snd.horn();}
 shrineTimer-=dt;if(shrineTimer<=0&&shrines.length<1){shrines.push(new HealingShrine());shrineTimer=2400+Math.random()*1800;}}
-if(gameMode==='campaign'&&campaignJob==='station'&&waveCount<5){waveTimer-=dt;
+if(gameMode==='campaign'&&campaignJob==='station'&&waveCount<5){if(enemies.length===0)waveTimer=Math.min(waveTimer,120);waveTimer-=dt;
 if(waveTimer<=0){waveCount++;waveTimer=1250;spawnHillWave();toast('Wave '+waveCount+' of 5');Snd.horn();}}
-if(gameMode==='campaign'&&campaignJob==='escort'){escortTimer-=dt;
-if(escortTimer<=0&&caravanTarget&&caravanTarget.health>0&&waveCount<escortWaveCap()){waveCount++;escortTimer=Math.max(300,560-waveCount*15);spawnEscortWave();toast('Riders on the trail — wave '+waveCount);Snd.horn();}}
-if(gameMode==='hill'&&waveCount<8){waveTimer-=dt;if(waveTimer<=0){waveCount++;waveTimer=1300;spawnHillWave();toast('Wave '+waveCount+' of 8 on the homestead');Snd.horn();}}
-if(gameMode==='escort'){escortTimer-=dt;
+if(gameMode==='campaign'&&campaignJob==='escort'){if(enemies.length===0)escortTimer=Math.min(escortTimer,90);escortTimer-=dt;
+if(escortTimer<=0&&caravanTarget&&caravanTarget.health>0){waveCount++;escortTimer=Math.max(300,560-waveCount*15);spawnEscortWave();toast('Riders on the trail — wave '+waveCount);Snd.horn();}}
+if(gameMode==='hill'&&waveCount<8){if(enemies.length===0)waveTimer=Math.min(waveTimer,120);waveTimer-=dt;if(waveTimer<=0){waveCount++;waveTimer=1300;spawnHillWave();toast('Wave '+waveCount+' of 8 on the homestead');Snd.horn();}}
+if(gameMode==='escort'){if(enemies.length===0)escortTimer=Math.min(escortTimer,90);escortTimer-=dt;
 if(escortTimer<=0&&caravanTarget&&caravanTarget.health>0){waveCount++;escortTimer=Math.max(260,520-waveCount*15);spawnEscortWave();toast('Riders crest the ridge — wave '+waveCount);Snd.horn();}}
 eventsTick(dt);provisionsTick();trickScan-=dt;if(trickScan<=0){trickScan=30;assignTricks();}
 player.update(dt,null,enemies,mapObjects);
@@ -7594,6 +7595,10 @@ enemies.forEach(e=>{if(!e.isHidden||runRelics.includes('eagle')||e.pos.sub(playe
 ctx.fillStyle=e.isAssassinTarget?'#ffd54f':(e.isBoss?'#ff2222':(e.isCommander?'#ff8a3d':'#f44336'));
 ctx.beginPath();ctx.arc(tmx(e.pos.x),tmy(e.pos.y),e.isBoss?6:(e.isCommander||e.isAssassinTarget?4.5:3),0,Math.PI*2);ctx.fill();}});
 allies.forEach(a=>{if(a.health>0){ctx.fillStyle='#6ee7a0';ctx.beginPath();ctx.arc(tmx(a.pos.x),tmy(a.pos.y),2.5,0,Math.PI*2);ctx.fill();}});
+/* items on the ground: dropped coins & powerups — gold coins, colored diamonds for consumables */
+const mmPC={med:'#6a9f4a',powder:'#d8542e',gust:'#9ab6d8',hotshot:'#ff8a3d',reinforced:'#9ab0c0',gold:'#e8be40',escort:'#e8b644'};
+goldPickups.forEach(g=>{if(g.collected||g.life<=0)return;const x=tmx(g.pos.x),y=tmy(g.pos.y);ctx.fillStyle='#ffd54f';ctx.strokeStyle='rgba(22,13,7,0.95)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();ctx.stroke();});
+powerups.forEach(pw=>{if(pw.life<=0)return;const x=tmx(pw.pos.x),y=tmy(pw.pos.y);ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=mmPC[pw.type]||'#e8be40';ctx.strokeStyle='rgba(22,13,7,0.95)';ctx.lineWidth=1.2;ctx.fillRect(-2.7,-2.7,5.4,5.4);ctx.strokeRect(-2.7,-2.7,5.4,5.4);ctx.restore();});
 ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(tmx(player.pos.x),tmy(player.pos.y),4,0,Math.PI*2);ctx.fill();
 ctx.restore();
 
