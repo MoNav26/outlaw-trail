@@ -3198,8 +3198,8 @@ function markFightStart(t){if(fightOn||fightDone)return;if(!t||t.team!==1||gameS
 let timeScale=1,slowMoT=0,slowMoK=1,hitStopT=0,camKickX=0,camKickY=0,zoomPunch=0,zoomPunchV=0;
 let hitMark={t:0,x:0,y:0,kill:false};
 let runShots=0,runHits=0,runBestStreak=0,runPosseLost=0,runStreakGold=0,runBossKills=0;
-let fxOpts={slow:true,shake:1};
-try{fxOpts.slow=localStorage.getItem('outlaw_slowmo')!=='0';const sv=parseFloat(localStorage.getItem('outlaw_shake'));if(isFinite(sv))fxOpts.shake=clamp(sv,0,1.5);}catch(e){}
+let fxOpts={slow:true,shake:1,gi:true};
+try{fxOpts.slow=localStorage.getItem('outlaw_slowmo')!=='0';fxOpts.gi=localStorage.getItem('outlaw_gi')!=='0';const sv=parseFloat(localStorage.getItem('outlaw_shake'));if(isFinite(sv))fxOpts.shake=clamp(sv,0,1.5);}catch(e){}
 function slowMo(sec,k){if(!fxOpts.slow)return;if(slowMoT<=0){Snd.slowmo();slowMoK=k||0.3;}else slowMoK=Math.min(slowMoK,k||0.3);slowMoT=Math.max(slowMoT,sec*1000);}
 function hitStop(ms){hitStopT=Math.max(hitStopT,ms);}
 function camKick(ang,mag){mag*=fxOpts.shake;camKickX-=Math.cos(ang)*mag;camKickY-=Math.sin(ang)*mag;}
@@ -6052,6 +6052,7 @@ showScreen('<div class="overline">Settings</div><h1>SOUND &amp; <span>SADDLE</sp
 document.querySelectorAll('.settings-grid input[type=range]').forEach(inp=>{const v=inp.nextElementSibling;if(v)v.textContent=inp.value+'%';});}
 function setSettingsTab(tab){settingsTab=tab;showSettings();}
 function setFx(k){try{if(k==='slow'){fxOpts.slow=!fxOpts.slow;localStorage.setItem('outlaw_slowmo',fxOpts.slow?'1':'0');}
+else if(k==='gi'){fxOpts.gi=!fxOpts.gi;localStorage.setItem('outlaw_gi',fxOpts.gi?'1':'0');}
 else if(k==='dyn'){perf.on=!perf.on;localStorage.setItem('outlaw_dynres',perf.on?'1':'0');if(!perf.on&&G3.ok){perf.scale=1;G3.setDyn(1);}}
 else if(k==='fps'){perf.show=!perf.show;localStorage.setItem('outlaw_fps',perf.show?'1':'0');}}catch(e){}showSettings(true);}
 function setShake(v,el){fxOpts.shake=clamp(v/100,0,1.5);try{localStorage.setItem('outlaw_shake',String(fxOpts.shake));}catch(e){}if(el&&el.nextElementSibling)el.nextElementSibling.textContent=v+'%';}
@@ -6555,6 +6556,302 @@ showEnd('victory','VICTORY!','#f2c14e','Eight waves broken against the homestead
    The game's rules are untouched: this layer only reads where things are
    and paints them. If 3D can't start, the game keeps its flat drawing.
    ===================================================================== */
+/* =====================================================================
+   RHRC — Reciprocal Holographic Radiance Cascades (2D GI via WebGL2)
+   Exact-transpose upward/downward passes across 4 cardinal quadrants.
+   Feeds both 2D Combined View lighting and 3D ground-glow sampling.
+   ===================================================================== */
+const RHRC=(function(){
+const N=128,LOGN=7;
+const api={ok:false,canvas:null,lastMs:0,update:()=>null,debug:()=>({ok:false,n:N,hasHalfFloat:false,lastMs:0,active:false})};
+const outCanvas=document.createElement('canvas');outCanvas.width=outCanvas.height=N;
+let gl=null;
+try{gl=outCanvas.getContext('webgl2',{alpha:false,premultipliedAlpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true});}catch(e){gl=null;}
+if(!gl)return api;
+const extF=gl.getExtension('EXT_color_buffer_float');
+const extHF=gl.getExtension('EXT_color_buffer_half_float');
+const hasHalf=!!(extF||extHF);
+const iFmt=hasHalf?gl.RGBA16F:gl.RGBA8;
+const tType=hasHalf?gl.HALF_FLOAT:gl.UNSIGNED_BYTE;
+if(hasHalf){/* probe renderability */
+ const pt=gl.createTexture(),pf=gl.createFramebuffer();
+ gl.bindTexture(gl.TEXTURE_2D,pt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,4,4,0,gl.RGBA,gl.HALF_FLOAT,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,pf);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,pt,0);
+ const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(pf);gl.deleteTexture(pt);
+ if(!ok){api.ok=false;return api;}
+}
+const vsSrc=`#version 300 es
+precision highp float;
+out vec2 vUv;
+void main(){
+ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ vUv=p;gl_Position=vec4(p*2.0-1.0,0.0,1.0);
+}`;
+function mkProg(fsSrc){
+ const vs=gl.createShader(gl.VERTEX_SHADER);gl.shaderSource(vs,vsSrc);gl.compileShader(vs);
+ if(!gl.getShaderParameter(vs,gl.COMPILE_STATUS)){console.warn('RHRC VS:',gl.getShaderInfoLog(vs));return null;}
+ const fs=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(fs,fsSrc);gl.compileShader(fs);
+ if(!gl.getShaderParameter(fs,gl.COMPILE_STATUS)){console.warn('RHRC FS:',gl.getShaderInfoLog(fs));return null;}
+ const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
+ gl.deleteShader(vs);gl.deleteShader(fs);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.warn('RHRC Link:',gl.getProgramInfoLog(p));return null;}
+ return p;
+}
+/* rotate cardinal quadrant uDir (0=+X,1=-X,2=+Y,3=-Y) between rotated grid and world grid */
+const rotFn=`ivec2 rotToWorld(ivec2 rc,int dir,int n){
+ if(dir==0)return rc;
+ if(dir==1)return ivec2(n-1-rc.x,rc.y);
+ if(dir==2)return ivec2(rc.y,rc.x);
+ return ivec2(rc.y,n-1-rc.x);
+}`;
+const initProg=mkProg(`#version 300 es
+precision highp float;
+uniform sampler2D uEmit;uniform sampler2D uOcc;uniform int uDir;uniform int uN;
+out vec4 fragColor;
+${rotFn}
+void main(){
+ ivec2 wc=rotToWorld(ivec2(gl_FragCoord.xy),uDir,uN);
+ vec3 em=texelFetch(uEmit,wc,0).rgb;
+ float op=texelFetch(uOcc,wc,0).a;
+ fragColor=vec4(em,clamp(1.0-op,0.0,1.0));
+}`);
+const upProg=mkProg(`#version 300 es
+precision highp float;
+uniform sampler2D uPrev;uniform int uC;uniform int uN;
+out vec4 fragColor;
+vec4 fetchY(int col,float yf){
+ if(col<0||col>=uN)return vec4(0.0,0.0,0.0,1.0);
+ int y0=int(floor(yf));float fy=yf-float(y0);
+ vec4 a=(y0<0||y0>=uN)?vec4(0.0,0.0,0.0,1.0):texelFetch(uPrev,ivec2(col,y0),0);
+ vec4 b=(y0+1<0||y0+1>=uN)?vec4(0.0,0.0,0.0,1.0):texelFetch(uPrev,ivec2(col,y0+1),0);
+ return mix(a,b,fy);
+}
+void main(){
+ ivec2 ic=ivec2(gl_FragCoord.xy);
+ int stepC=1<<uC;
+ int ints=stepC<<1;
+ int p=ic.x>>(uC+1);
+ int a=ic.x&(ints-1);
+ int ha=a>>1;
+ int nX=(p<<1)*stepC+ha;
+ int fX=((p<<1)+1)*stepC+ha;
+ float slope=((float(a)+0.5)/float(ints))*2.0-1.0;
+ float dy=slope*float(stepC);
+ vec4 nearS=texelFetch(uPrev,ivec2(nX,ic.y),0);
+ vec4 farS=fetchY(fX,float(ic.y)+dy);
+ float dAtt=exp(-0.042*float(stepC));
+ fragColor=vec4(nearS.rgb+nearS.a*dAtt*farS.rgb,nearS.a*farS.a);
+}`);
+const dnProg=mkProg(`#version 300 es
+precision highp float;
+uniform sampler2D uLocal;uniform sampler2D uParent;uniform int uC;uniform int uN;uniform int uTop;uniform vec3 uSky;
+out vec4 fragColor;
+vec3 fetchParentY(int col,float yf){
+ if(col<0||col>=uN)return uSky;
+ int y0=int(floor(yf));float fy=yf-float(y0);
+ vec3 a=(y0<0||y0>=uN)?uSky:texelFetch(uParent,ivec2(col,y0),0).rgb;
+ vec3 b=(y0+1<0||y0+1>=uN)?uSky:texelFetch(uParent,ivec2(col,y0+1),0).rgb;
+ return mix(a,b,fy);
+}
+void main(){
+ ivec2 ic=ivec2(gl_FragCoord.xy);
+ int stepC=1<<uC;
+ int ints=stepC;
+ int p=ic.x>>uC;
+ int a=ic.x&(ints-1);
+ int pp=p>>1;
+ int pBase=pp*(ints<<1);
+ int a0=a<<1;
+ int a1=a0+1;
+ float s0=((float(a0)+0.5)/float(ints<<1))*2.0-1.0;
+ float s1=((float(a1)+0.5)/float(ints<<1))*2.0-1.0;
+ float fy0=float(ic.y)+s0*float(stepC);
+ float fy1=float(ic.y)+s1*float(stepC);
+ vec3 f0=(uTop==1)?uSky:fetchParentY(pBase+a0,(p&1)==1?float(ic.y):fy0);
+ vec3 f1=(uTop==1)?uSky:fetchParentY(pBase+a1,(p&1)==1?float(ic.y):fy1);
+ vec3 farRad=0.5*(f0+f1);
+ float dAtt=exp(-0.042*float(stepC));
+ if((p&1)==1){
+  fragColor=vec4(farRad,1.0);
+ }else{
+  vec4 sib=texelFetch(uLocal,ivec2((p+1)*stepC+a,ic.y),0);
+  fragColor=vec4(sib.rgb+sib.a*dAtt*farRad,1.0);
+ }
+}`);
+const accumProg=mkProg(`#version 300 es
+precision highp float;
+uniform sampler2D uAcc;uniform sampler2D uDirRad;uniform int uDir;uniform int uN;uniform int uFirst;
+out vec4 fragColor;
+${rotFn}
+void main(){
+ ivec2 wc=ivec2(gl_FragCoord.xy);
+ ivec2 rc=rotToWorld(wc,uDir,uN);
+ vec3 prev=(uFirst==1)?vec3(0.0):texelFetch(uAcc,wc,0).rgb;
+ vec3 rad=texelFetch(uDirRad,rc,0).rgb;
+ fragColor=vec4(prev+rad*0.25,1.0);
+}`);
+const resolveProg=mkProg(`#version 300 es
+precision highp float;
+uniform sampler2D uAcc;uniform sampler2D uEmit;uniform vec2 uInv;
+in vec2 vUv;out vec4 fragColor;
+void main(){
+ vec2 uv=vec2(vUv.x,1.0-vUv.y);
+ vec3 c=texture(uAcc,uv).rgb*0.25;
+ c+=texture(uAcc,uv+vec2(uInv.x,0.0)).rgb*0.125;
+ c+=texture(uAcc,uv-vec2(uInv.x,0.0)).rgb*0.125;
+ c+=texture(uAcc,uv+vec2(0.0,uInv.y)).rgb*0.125;
+ c+=texture(uAcc,uv-vec2(0.0,uInv.y)).rgb*0.125;
+ c+=texture(uAcc,uv+vec2(uInv.x,uInv.y)).rgb*0.0625;
+ c+=texture(uAcc,uv+vec2(-uInv.x,uInv.y)).rgb*0.0625;
+ c+=texture(uAcc,uv+vec2(uInv.x,-uInv.y)).rgb*0.0625;
+ c+=texture(uAcc,uv+vec2(-uInv.x,-uInv.y)).rgb*0.0625;
+ vec3 em=texture(uEmit,uv).rgb;
+ vec3 hdr=max(c+em*0.32,vec3(0.0));
+ vec3 outC=clamp(hdr/(vec3(1.0)+hdr*0.55),0.0,1.0);
+ fragColor=vec4(outC,1.0);
+}`);
+if(!initProg||!upProg||!dnProg||!accumProg||!resolveProg)return api;
+function mkTex(internal,type,filter){
+ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texImage2D(gl.TEXTURE_2D,0,internal,N,N,0,gl.RGBA,type,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ return t;
+}
+function mkFbo(tex){
+ const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+ return f;
+}
+const emitTex=mkTex(gl.RGBA8,gl.UNSIGNED_BYTE,gl.LINEAR);
+const occTex=mkTex(gl.RGBA8,gl.UNSIGNED_BYTE,gl.NEAREST);
+const upTex=[],upFbo=[];
+for(let c=0;c<=LOGN;c++){const t=mkTex(iFmt,tType,gl.NEAREST);upTex.push(t);upFbo.push(mkFbo(t));}
+const dnTex=[mkTex(iFmt,tType,gl.NEAREST),mkTex(iFmt,tType,gl.NEAREST)];
+const dnFbo=[mkFbo(dnTex[0]),mkFbo(dnTex[1])];
+const accTex=[mkTex(iFmt,tType,gl.LINEAR),mkTex(iFmt,tType,gl.LINEAR)];
+const accFbo=[mkFbo(accTex[0]),mkFbo(accTex[1])];
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+const vao=gl.createVertexArray();
+const emitC=document.createElement('canvas');emitC.width=emitC.height=N;const eCtx=emitC.getContext('2d');
+const occC=document.createElement('canvas');occC.width=occC.height=N;const oCtx=occC.getContext('2d');
+if(!eCtx||!oCtx)return api;
+const U={
+ initEmit:gl.getUniformLocation(initProg,'uEmit'),initOcc:gl.getUniformLocation(initProg,'uOcc'),
+ initDir:gl.getUniformLocation(initProg,'uDir'),initN:gl.getUniformLocation(initProg,'uN'),
+ upPrev:gl.getUniformLocation(upProg,'uPrev'),upC:gl.getUniformLocation(upProg,'uC'),upN:gl.getUniformLocation(upProg,'uN'),
+ dnLoc:gl.getUniformLocation(dnProg,'uLocal'),dnPar:gl.getUniformLocation(dnProg,'uParent'),
+ dnC:gl.getUniformLocation(dnProg,'uC'),dnN:gl.getUniformLocation(dnProg,'uN'),
+ dnTop:gl.getUniformLocation(dnProg,'uTop'),dnSky:gl.getUniformLocation(dnProg,'uSky'),
+ accPrev:gl.getUniformLocation(accumProg,'uAcc'),accDirRad:gl.getUniformLocation(accumProg,'uDirRad'),
+ accDir:gl.getUniformLocation(accumProg,'uDir'),accN:gl.getUniformLocation(accumProg,'uN'),accFirst:gl.getUniformLocation(accumProg,'uFirst'),
+ resAcc:gl.getUniformLocation(resolveProg,'uAcc'),resEmit:gl.getUniformLocation(resolveProg,'uEmit'),resInv:gl.getUniformLocation(resolveProg,'uInv')
+};
+function drawLight(x,y,r,r0,g0,b0,a0){
+ if(r<0.8||x+r<0||x-r>N||y+r<0||y-r>N)return;
+ const gr=eCtx.createRadialGradient(x,y,0,x,y,r);
+ gr.addColorStop(0,'rgba('+r0+','+g0+','+b0+','+a0+')');
+ gr.addColorStop(0.45,'rgba('+r0+','+g0+','+b0+','+(a0*0.42)+')');
+ gr.addColorStop(1,'rgba('+r0+','+g0+','+b0+',0)');
+ eCtx.fillStyle=gr;eCtx.beginPath();eCtx.arc(x,y,r,0,Math.PI*2);eCtx.fill();
+}
+function rasterizeScene(cx,cy,halfSpan,night,time){
+ const sc=N/(2*halfSpan),ox=cx-halfSpan,oy=cy-halfSpan;
+ const gx=wx=>(wx-ox)*sc,gy=wy=>(wy-oy)*sc;
+ oCtx.clearRect(0,0,N,N);
+ oCtx.fillStyle='rgba(0,0,0,0.95)';
+ if(typeof mapObjects!=='undefined'){for(const o of mapObjects){if(o.type!=='boulder')continue;const x=gx(o.pos.x),y=gy(o.pos.y),r=Math.max(1.2,o.radius*0.85*sc);if(x+r<0||x-r>N||y+r<0||y-r>N)continue;oCtx.beginPath();oCtx.arc(x,y,r,0,Math.PI*2);oCtx.fill();}}
+ oCtx.fillStyle='rgba(0,0,0,0.90)';
+ if(typeof wagons!=='undefined'){for(const w of wagons){if(w.health<=0)continue;const x=gx(w.pos.x),y=gy(w.pos.y),r=Math.max(1.8,36*sc);if(x+r<0||x-r>N||y+r<0||y-r>N)continue;oCtx.beginPath();oCtx.arc(x,y,r,0,Math.PI*2);oCtx.fill();}}
+ oCtx.strokeStyle='rgba(0,0,0,0.58)';oCtx.lineWidth=Math.max(1.5,14*sc);
+ if(typeof yurts!=='undefined'){for(const y of yurts){if(y.health<=0)continue;const cx0=gx(y.pos.x),cy0=gy(y.pos.y),rr=Math.max(2.5,y.radius*0.72*sc);if(cx0+rr<0||cx0-rr>N||cy0+rr<0||cy0-rr>N)continue;oCtx.beginPath();oCtx.arc(cx0,cy0,rr,0,Math.PI*2);oCtx.stroke();}}
+ oCtx.fillStyle='rgba(0,0,0,0.55)';
+ if(typeof props!=='undefined'){for(const p of props){if(p.type!=='tree')continue;const x=gx(p.x),y=gy(p.y),r=Math.max(1.2,22*sc);if(x+r<0||x-r>N||y+r<0||y-r>N)continue;oCtx.beginPath();oCtx.arc(x,y,r,0,Math.PI*2);oCtx.fill();}}
+ eCtx.clearRect(0,0,N,N);
+ eCtx.globalCompositeOperation='lighter';
+ const now=performance.now();
+ if(typeof yurts!=='undefined'){for(const y of yurts){if(y.health<=0)continue;
+  const fl=0.86+0.14*Math.sin(time*11+(y.smokeT||0))+0.08*Math.sin(time*27);
+  const burn=y.burning>0;
+  drawLight(gx(y.pos.x),gy(y.pos.y),(burn?64:40)*sc*(0.92+0.1*fl),255,burn?96:158,burn?26:68,burn?0.98:(night?0.95:0.72));}}
+ if(typeof mapObjects!=='undefined'){for(const o of mapObjects){if(!(o.burning>0))continue;
+  drawLight(gx(o.pos.x),gy(o.pos.y),Math.max(28,o.radius*1.15)*sc,255,100,30,0.92);}}
+ if(typeof shrines!=='undefined'){for(const s of shrines){
+  drawLight(gx(s.pos.x),gy(s.pos.y),(night?58:38)*sc,255,224,154,night?0.85:0.42);}}
+ if(typeof hazards!=='undefined'){for(const h of hazards){
+  drawLight(gx(h.x),gy(h.y),56*sc,255,96,24,0.95);}}
+ if(typeof pool!=='undefined'){for(const p of pool){if(!p.a||(p.type!=='fire'&&p.type!=='spark'))continue;
+  drawLight(gx(p.x),gy(p.y),(p.type==='fire'?24:14)*sc,255,p.type==='fire'?122:208,p.type==='fire'?40:112,p.type==='fire'?0.7:0.85);}}
+ if(typeof projectiles!=='undefined'){for(const p of projectiles){
+  const dyn=p.type===2;
+  drawLight(gx(p.pos.x),gy(p.pos.y),(dyn?28:15)*sc,255,dyn?112:224,dyn?32:144,dyn?0.95:0.65);}}
+ const muzzle=r=>{if(!r||r.health<=0)return;const dt=now-(r.lastShot||0);if(dt>=0&&dt<110){const k=1-dt/110;const ang=r.aimAngle||r.angle||0;drawLight(gx(r.pos.x+Math.cos(ang)*22),gy(r.pos.y+Math.sin(ang)*22),34*sc,255,208,112,k*0.95);}};
+ if(typeof player!=='undefined'&&player){muzzle(player);if(night&&player.health>0)drawLight(gx(player.pos.x),gy(player.pos.y),48*sc,255,190,104,0.88);}
+ if(typeof allies!=='undefined'){for(const a of allies){muzzle(a);if(night&&a.health>0)drawLight(gx(a.pos.x),gy(a.pos.y),38*sc,255,170,80,0.72);}}
+ if(typeof enemies!=='undefined'){for(const e of enemies){muzzle(e);if(night&&e.health>0)drawLight(gx(e.pos.x),gy(e.pos.y),36*sc,255,88,40,0.68);}}
+ eCtx.globalCompositeOperation='source-over';
+}
+function update(cx,cy,halfSpan,night,time){
+ if(!fxOpts.gi)return null;
+ const t0=performance.now();
+ rasterizeScene(cx,cy,halfSpan,night,time);
+ gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.viewport(0,0,N,N);gl.bindVertexArray(vao);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,emitTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,emitC);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,occTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,occC);
+ const skyR=night?0.03:0.0,skyG=night?0.04:0.0,skyB=night?0.08:0.0;
+ let accIdx=0;
+ for(let dir=0;dir<4;dir++){
+  /* init upTex[0] */
+  gl.useProgram(initProg);
+  gl.uniform1i(U.initEmit,0);gl.uniform1i(U.initOcc,1);gl.uniform1i(U.initDir,dir);gl.uniform1i(U.initN,N);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,emitTex);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,occTex);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,upFbo[0]);gl.drawArrays(gl.TRIANGLES,0,3);
+  /* upward extension c = 0..LOGN-1 */
+  gl.useProgram(upProg);gl.uniform1i(U.upPrev,0);gl.uniform1i(U.upN,N);
+  for(let c=0;c<LOGN;c++){
+   gl.uniform1i(U.upC,c);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,upTex[c]);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,upFbo[c+1]);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  /* downward exact transpose c = LOGN-1..0 */
+  gl.useProgram(dnProg);gl.uniform1i(U.dnLoc,0);gl.uniform1i(U.dnPar,1);gl.uniform1i(U.dnN,N);gl.uniform3f(U.dnSky,skyR,skyG,skyB);
+  let dp=0;
+  for(let c=LOGN-1;c>=0;c--){
+   const top=(c===LOGN-1)?1:0;
+   gl.uniform1i(U.dnC,c);gl.uniform1i(U.dnTop,top);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,upTex[c]);
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dnTex[dp]);
+   dp=1-dp;
+   gl.bindFramebuffer(gl.FRAMEBUFFER,dnFbo[dp]);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  /* accumulate rotated result into world-space accTex */
+  const nxt=1-accIdx;
+  gl.useProgram(accumProg);
+  gl.uniform1i(U.accPrev,0);gl.uniform1i(U.accDirRad,1);gl.uniform1i(U.accDir,dir);gl.uniform1i(U.accN,N);gl.uniform1i(U.accFirst,dir===0?1:0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,accTex[accIdx]);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dnTex[dp]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,accFbo[nxt]);gl.drawArrays(gl.TRIANGLES,0,3);
+  accIdx=nxt;
+ }
+ /* resolve with gentle 3x3 tent smoothing to default framebuffer (outCanvas) */
+ gl.useProgram(resolveProg);
+ gl.uniform1i(U.resAcc,0);gl.uniform1i(U.resEmit,1);gl.uniform2f(U.resInv,1/N,1/N);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,accTex[accIdx]);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,emitTex);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.drawArrays(gl.TRIANGLES,0,3);
+ api.lastMs=performance.now()-t0;
+ return outCanvas;
+}
+api.ok=true;api.canvas=outCanvas;api.update=update;
+api.debug=()=>({ok:true,n:N,hasHalfFloat:hasHalf,lastMs:Math.round(api.lastMs*100)/100,active:!!fxOpts.gi});
+window.__RHRC=api;
+return api;
+})();
 const G3=(function(){
 const T=window.THREE;
 const api={ok:false};
@@ -6748,7 +7045,15 @@ let v=0.86+n*0.2+(sp>0.985?-0.12:0)+(sp<0.012?0.08:0);v=clamp(v,0,1)*255;
 const i=(y*256+x)*4;im.data[i]=v;im.data[i+1]=v;im.data[i+2]=v*0.98;im.data[i+3]=255;}
 g.putImageData(im,0,0);}
 const mottleTex=new T.CanvasTexture(mottleCanvas);mottleTex.wrapS=mottleTex.wrapT=T.RepeatWrapping;mottleTex.colorSpace=T.SRGBColorSpace;
+const giTex=RHRC.ok?new T.CanvasTexture(RHRC.canvas):null;
+if(giTex){giTex.flipY=false;giTex.minFilter=giTex.magFilter=T.LinearFilter;giTex.generateMipmaps=false;giTex.colorSpace=T.SRGBColorSpace;}
+const giUniforms={uGiTex:{value:giTex},uGiBounds:{value:new T.Vector4(0,0,0.01,0)}};
 const groundMat=new T.MeshStandardMaterial({vertexColors:true,map:mottleTex,bumpMap:bumpTex,bumpScale:1.4,roughness:1,metalness:0});
+if(giTex){groundMat.onBeforeCompile=sh=>{
+ sh.uniforms.uGiTex=giUniforms.uGiTex;sh.uniforms.uGiBounds=giUniforms.uGiBounds;
+ sh.vertexShader='varying vec2 vGiXZ;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvGiXZ=(modelMatrix*vec4(transformed,1.0)).xz;');
+ sh.fragmentShader='uniform sampler2D uGiTex;uniform vec4 uGiBounds;varying vec2 vGiXZ;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uGiBounds.w>0.001){vec2 giUv=(vGiXZ-uGiBounds.xy)*uGiBounds.z+0.5;vec2 ge=smoothstep(0.0,0.10,giUv)*smoothstep(1.0,0.90,giUv);vec3 giC=texture2D(uGiTex,clamp(giUv,0.0,1.0)).rgb;totalEmissiveRadiance+=giC*(0.35+0.65*diffuseColor.rgb)*uGiBounds.w*ge.x*ge.y;}');
+};}
 function buildGround(){
 if(groundMesh){scene.remove(groundMesh);groundMesh.geometry.dispose();}
 const span=(WORLD_HALF+EXT)*2,seg=cfg.q===0?150:200;
@@ -7595,6 +7900,7 @@ if(live){animDead(dt);weatherFx(dt);puffs.update(dt);glows.update(dt);
 for(let i=flashes.length-1;i>=0;i--){flashes[i].t-=dt;if(flashes[i].t<=0)flashes.splice(i,1);}
 if(look.night&&Math.random()<dt*2&&player){const a=Math.random()*6.28,d=R(4,16);glows.spawn(camTarget.x+Math.cos(a)*d,camTarget.y+R(0.2,1),camTarget.z+Math.sin(a)*d,R(-0.2,0.2),R(0.1,0.4),R(-0.2,0.2),0.12,0,R(1.5,3),new T.Color(1.4,1.6,0.4),0.7,0,0);}}
 assignLights();
+if(RHRC.ok&&fxOpts.gi&&giTex){const gcx=camTarget.x/S,gcy=camTarget.z/S,ghs=920;RHRC.update(gcx,gcy,ghs,!!look.night,time);giTex.needsUpdate=true;giUniforms.uGiBounds.value.set(gcx*S,gcy*S,1/(2*ghs*S),look.night?0.46:0.14);}else{giUniforms.uGiBounds.value.w=0;}
 renderFrame(time);}
 
 /* ---------- screen <-> world ---------- */
@@ -8191,7 +8497,28 @@ if(player&&player.iframe>0&&Math.floor(player.iframe/6)%2===0){
 ctx.strokeStyle='rgba(255,229,180,0.8)';ctx.lineWidth=2.5;
 ctx.beginPath();ctx.arc(toSX(player.pos.x),toSY(player.pos.y),34*camZoom,0,Math.PI*2);ctx.stroke();}
 if(didShake)ctx.restore();
-if(isDarkBiome){
+if(RHRC.ok&&fxOpts.gi){
+ const gcx=camX+W/2,gcy=camY+H/2,ghs=Math.max(W,H)/(2*camZoom)*1.18;
+ const giC=RHRC.update(gcx,gcy,ghs,isDarkBiome,time);
+ if(giC){
+  const sx0=toSX(gcx-ghs),sy0=toSY(gcy-ghs),sw=2*ghs*camZoom;
+  if(isDarkBiome){
+   darkCtx.setTransform(dpr,0,0,dpr,0,0);
+   darkCtx.globalCompositeOperation='source-over';
+   darkCtx.fillStyle='rgb(40,48,74)';darkCtx.fillRect(0,0,W,H);
+   darkCtx.globalCompositeOperation='lighter';
+   darkCtx.drawImage(giC,sx0,sy0,sw,sw);
+   darkCtx.globalCompositeOperation='source-over';
+   ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(darkCanvas,0,0,W,H);ctx.restore();
+   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.24;ctx.drawImage(giC,sx0,sy0,sw,sw);ctx.restore();
+   if(player&&player.health>0)drawTorchFlame(toSX(player.pos.x),toSY(player.pos.y)-20*camZoom,player.pref,1.15,false);
+   allies.forEach(a=>{if(a.health>0)drawTorchFlame(toSX(a.pos.x),toSY(a.pos.y)-20*camZoom,a.pref,0.9,false);});
+   enemies.forEach(e=>{drawTorchFlame(toSX(e.pos.x),toSY(e.pos.y)-20*camZoom,e.pref,e.isBoss?1.2:(e.isCommander?1.1:0.85),true);});
+  }else{
+   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.34;ctx.drawImage(giC,sx0,sy0,sw,sw);ctx.restore();
+  }
+ }
+}else if(isDarkBiome){
 darkCtx.setTransform(dpr,0,0,dpr,0,0);
 darkCtx.clearRect(0,0,W,H);
 darkCtx.fillStyle='rgba(6,10,24,0.85)';darkCtx.fillRect(0,0,W,H);
@@ -9037,6 +9364,7 @@ showSettings=function(keepScroll){
   display+=uxSetRng('set-tilt','Tilt-Shift Strength','Soft focus at the top and bottom of the picture.',0,100,G3.getBlur(),'setTiltShift(this.value,this)');
   display+=uxSetBtn('Graphics','Shadow and scenery detail.','cycleGraphics()','GRAPHICS: '+['LOW','MEDIUM','HIGH'][G3.getQuality()]);
   display+=uxSetBtn('Smooth Frames','Softens the picture briefly when the frame rate drops.','setFx(\'dyn\')','SMOOTH: '+(perf.on?'AUTO':'OFF'));
+  display+=uxSetBtn('Radiance GI','Real-time 2D shadowed firelight and 3D ground glow (Reciprocal HRC).','setFx(\'gi\')','RADIANCE GI: '+(fxOpts.gi?'ON':'OFF'));
  }
  display+=uxSetBtn('Frame Counter','Shows frames per second during a fight.','setFx(\'fps\')','FPS: '+(perf.show?'ON':'OFF'))+'</div>';
  let audio='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('music')+' AUDIO</span></div>'+
