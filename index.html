@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Outlaw Trail Build 40 — Realistic Sculpted Mustang & Gunslinger Rig (MOUNTED_RIG era:'western') -->
 <!-- MOS-SEC -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://abacus.jasoncameron.dev blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -3312,12 +3313,13 @@ Snd.gunshot('fan',1,0);triggerShake(5);camKick(player.aimAngle,9);rumble(0.6,0.8
 function drawLeg(g,hx,hy,ph,amp,liftA,col){
 const sw=Math.cos(ph)*amp;
 const lift=Math.max(0,Math.sin(ph))*liftA;
-const fx=hx+sw;
-const fy=hy*(1-lift*0.05);
-const kx=hx+sw*0.45,ky=hy+(hy>0?2.5:-2.5);
-g.strokeStyle=col;g.lineWidth=3;g.lineCap='round';
-g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo(kx,ky,fx,fy);g.stroke();
-g.fillStyle='#16100a';g.fillRect(fx-1.8,fy-1.8,3.6,3.6);g.lineCap='butt';}
+const fx=hx+sw*1.12,fy=hy*(1-lift*0.065);
+const kx=hx+sw*0.52,ky=hy+(hy>0?3.1:-3.1);
+g.strokeStyle=col;g.lineWidth=3.4;g.lineCap='round';
+g.beginPath();g.moveTo(hx,hy);g.lineTo(kx,ky);g.stroke();
+g.lineWidth=2.5;
+g.beginPath();g.moveTo(kx,ky);g.lineTo(fx,fy);g.stroke();
+g.fillStyle='#17110c';g.beginPath();g.ellipse(fx,fy,2.3,1.8,0,0,Math.PI*2);g.fill();g.lineCap='butt';}
 /* paints a full horse facing +x at local origin. coat=body color. */
 function paintHorse(g,coat,phase,speed,pitch,withRiderBob){
 const dark=shade(coat,-38),mane=shade(coat,-60);
@@ -3327,9 +3329,10 @@ const ph=phase*cad;
 const stretch=1+(gait===2?Math.max(0,Math.sin(ph))*0.07:0);
 const blen=22*stretch*(1-Math.abs(pitch)*0.2);
 /* tail */
-g.strokeStyle=mane;g.lineWidth=3.4;g.lineCap='round';
-const tw=Math.sin(phase*0.8)*4,tw2=Math.sin(phase*0.8+1.2)*6;
-g.beginPath();g.moveTo(-blen*0.68,0);g.quadraticCurveTo(-blen-3,tw*0.5,-blen-8-Math.min(speed,4),tw2);g.stroke();g.lineCap='butt';
+g.strokeStyle=mane;g.lineCap='round';
+const tw=Math.sin(phase*0.9)*4.2,tw2=Math.sin(phase*0.9+1.3)*6.8;
+g.lineWidth=3.8;g.beginPath();g.moveTo(-blen*0.72,0);g.quadraticCurveTo(-blen-4,tw*0.55,-blen-10-Math.min(speed,5),tw2);g.stroke();
+g.lineWidth=1.9;g.strokeStyle=shade(mane,18);g.beginPath();g.moveTo(-blen*0.74,0.8);g.quadraticCurveTo(-blen-3,tw*0.4+2,-blen-8-Math.min(speed,4),tw2+2.4);g.stroke();g.lineCap='butt';
 /* far legs (darker) */
 drawLeg(g,blen*0.45,-7,ph,amp,liftA,dark);
 drawLeg(g,-blen*0.5,-7,ph+Math.PI*1.05,amp,liftA,dark);
@@ -4214,9 +4217,11 @@ ctx.beginPath();ctx.ellipse(9,7.5,2.1,1.5,0,0,Math.PI*2);ctx.fill();}
 /* rider */
 const bob=Math.sin(this.gallopPhase*2)*1.2;
 const armor=this.isPlayer?playerArmor():(this.team===0?(this.type==='heavy'?'#4a3826':'#5a4128'):(this.isBoss?'#e02a1c':(this.isCommander?'#cf281c':'#c0241a')));
-/* shoulders across the back */
+/* shoulders across the back (aim torso twist) */
+const _twist2=clamp(deltaAngle(this.angle,this.aimAngle),-1.55,1.55);
+ctx.save();ctx.translate(-2,-bob*0.3);ctx.rotate(_twist2*0.48);ctx.translate(2,bob*0.3);
 ctx.fillStyle=armor;
-ctx.beginPath();ctx.ellipse(-2,-bob*0.3,this.team===1?5.0:4.5,this.team===1?7.5:7,0,0,Math.PI*2);ctx.fill();
+ctx.beginPath();ctx.ellipse(-2,-bob*0.3,this.team===1?5.0:4.5,this.team===1?7.8:7.2,0,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle=shade(armor,this.team===1?-48:-30);ctx.lineWidth=this.team===1?1.3:1;ctx.stroke();
 if(this.team===1){/* red sash across the chest — the gang's colours */
 ctx.strokeStyle='#f2453a';ctx.lineWidth=2.2;ctx.lineCap='round';
@@ -4238,6 +4243,7 @@ if(this.team===1){/* red hatband */
 ctx.fillStyle='#f2453a';ctx.beginPath();ctx.ellipse(-2.2,hy-0.9,4.1,1.2,0,0,Math.PI*2);ctx.fill();}
 if(this.isBoss||this.isCommander){/* hatband feather */
 ctx.strokeStyle='#d8c088';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-2,hy-3);ctx.quadraticCurveTo(-6,hy-7,-9,hy-5);ctx.stroke();}
+ctx.restore();/* end aim torso twist */
 /* saddle blanket — outlaws all ride red tack */
 const blanket=this.isPlayer?playerBanner():(this.team===0?(this.classId?ESCORT_CLASSES[this.classId].color:'#2b5c3b'):'#e02a1c');
 ctx.fillStyle=blanket;
@@ -7083,7 +7089,12 @@ vcMat.onBeforeCompile=sh=>{
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+giEmPart+
     '\nif(uSssAmt>0.001){vec3 _vD=normalize(cameraPosition-vGiW);float _bl=pow(clamp(dot(_vD,-uSunDir),0.0,1.0),3.0);float _hMask=smoothstep(0.2,2.2,vGiW.y);float _warm=clamp((diffuseColor.r+diffuseColor.g)*0.55,0.0,1.0);totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*(_bl*0.42+_hMask*0.06)*_warm*uSssAmt;}');
 };
+const smoothVcMat=new T.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:0.54,metalness:0.15});
+smoothVcMat.customProgramCacheKey=()=>'outlaw-smooth-vc-rhrc-sss';
+smoothVcMat.onBeforeCompile=vcMat.onBeforeCompile;
 const ghostMat=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.88,metalness:0,transparent:true,opacity:0.22,depthWrite:false});
+const ghostSmoothMat=new T.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:0.65,metalness:0.08,transparent:true,opacity:0.22,depthWrite:false});
+const sharedGeoSet=new Set();
 const _q=new T.Quaternion(),_e=new T.Euler(),_v=new T.Vector3(),_v2=new T.Vector3(),_s=new T.Vector3(),_m=new T.Matrix4(),_c=new T.Color(),_c2=new T.Color();
 function col(h){return new T.Color(h);}
 function shadeHex(hex,amt){_c.set(hex);const hsl={};_c.getHSL(hsl);_c.setHSL(hsl.h,hsl.s,clamp(hsl.l+amt,0,1));return '#'+_c.getHexString();}
@@ -7105,7 +7116,7 @@ out.computeBoundingSphere();return out;}
 const G={box:new T.BoxGeometry(1,1,1),sph:new T.SphereGeometry(1,8,6),sph10:new T.SphereGeometry(1,10,8),sph14:new T.SphereGeometry(1,14,10),ico:new T.IcosahedronGeometry(1,0),ico1:new T.IcosahedronGeometry(1,1),
 dode:new T.DodecahedronGeometry(1,0),cone4:new T.ConeGeometry(1,1,4),cone5:new T.ConeGeometry(1,1,5),cone6:new T.ConeGeometry(1,1,6),cone8:new T.ConeGeometry(1,1,8)};
 const cylCache={};
-function cyl(rt,rb,h,s){const k=rt+'|'+rb+'|'+h+'|'+(s||8);return cylCache[k]||(cylCache[k]=new T.CylinderGeometry(rt,rb,h,s||8));}
+function cyl(rt,rb,h,s){const k=rt+'|'+rb+'|'+h+'|'+(s||8);let g=cylCache[k];if(!g){g=new T.CylinderGeometry(rt,rb,h,s||8);cylCache[k]=g;sharedGeoSet.add(g);}return g;}
 function cap(r,l,s){return new T.CapsuleGeometry(r,l,3,s||8);}
 function torus(r,t,a){return new T.TorusGeometry(r,t,4,12,a||Math.PI*2);}
 function mesh(geo,mat,cast,recv){const m=new T.Mesh(geo,mat||vcMat);m.castShadow=cast!==false;m.receiveShadow=recv!==false;return m;}
@@ -7341,7 +7352,7 @@ if(giTex){
 }
 function buildGround(){
 if(groundMesh){scene.remove(groundMesh);groundMesh.geometry.dispose();}
-const span=(WORLD_HALF+EXT)*2,seg=cfg.q===0?150:200;
+const span=(WORLD_HALF+EXT)*2,seg=cfg.q===0?110:(cfg.q===1?150:180);
 const geo=new T.PlaneGeometry(span*S,span*S,seg,seg);geo.rotateX(-Math.PI/2);
 const p=geo.attributes.position,n=p.count;const cols=new Float32Array(n*3);
 const B=currentBiome;
@@ -7540,7 +7551,7 @@ else if(kind==='dead')g=merge([part(cyl(0.12,0.22,2.4,5),'#2c241e',0,1.2,0,0.05,
 else if(kind==='spire')g=merge([part(G.cone5,'#ffffff',0,2.4,0,0,0.3,0,1.3,4.8,1.2),part(G.dode,'#ffffff',0.6,0.5,0.3,0,0,0,0.9,0.7,0.8),part(G.cone5,'#ffffff',-0.7,1.3,-0.2,0.12,0,0.1,0.7,2.6,0.7)]);
 else if(kind==='tuft'){g=merge([part(G.cone4,'#ffffff',0,0.26,0,0.25,0,0.1,0.08,0.52,0.08),part(G.cone4,'#ffffff',0.1,0.2,0.05,-0.2,0,-0.35,0.07,0.44,0.07),
 part(G.cone4,'#ffffff',-0.09,0.2,-0.06,0.3,0,0.4,0.07,0.42,0.07),part(G.cone4,'#ffffff',0.03,0.18,-0.11,-0.4,0,0.1,0.06,0.38,0.06),part(G.cone4,'#ffffff',-0.05,0.18,0.1,0.35,0,-0.2,0.06,0.36,0.06)]);}
-DECOR_GEO[kind]=g;return g;}
+DECOR_GEO[kind]=g;sharedGeoSet.add(g);return g;}
 let decorItems=[],decorMeshes=[],ringMeshes=[];
 function decorColor(kind){const B=currentBiome;
 if(kind==='bush'){const base=col(B.grass).lerp(col('#556b3a'),0.45);if(flavor.snow)base.lerp(col('#a8b4a8'),0.3);if(flavor.ash)base.lerp(col('#3a3028'),0.6);return base;}
@@ -7554,7 +7565,7 @@ return [a,b,c,d,e].map(x=>'#'+x.getHexString());}
 function clearDecor(){for(const m of decorMeshes.concat(ringMeshes)){scene.remove(m);if(m.isInstancedMesh){m.dispose();if(m.material!==vcMat)m.material.dispose();}else if(m.geometry)m.geometry.dispose();}decorMeshes=[];ringMeshes=[];decorItems=[];}
 function scatterDecor(){
 seed=Math.floor(Math.random()*100000)+1;
-const fl=flavor,mul=(cfg.q===0?0.55:1)*FIELD_SCALE*FIELD_SCALE;
+const fl=flavor,mul=(cfg.q===0?0.45:(cfg.q===1?0.80:1.0))*FIELD_SCALE*FIELD_SCALE;
 const clears=[[campHome.x,campHome.y,260],[campFoe.x,campFoe.y,260],[0,0,170]];
 for(const y of yurts)clears.push([y.pos.x,y.pos.y,220]);
 function ok(x,y,c){for(const k of clears)if(Math.hypot(x-k[0],y-k[1])<k[2]+(c||0))return false;
@@ -7638,7 +7649,7 @@ m.castShadow=true;m.receiveShadow=true;scene.add(m);ringMeshes.push(m);}}
 let tuftMesh=null;
 function buildTufts(){
 if(tuftMesh){scene.remove(tuftMesh);tuftMesh.dispose();tuftMesh.material.dispose();tuftMesh=null;}
-const per=cfg.q===0?2:(cfg.q===1?5:6);const n=tufts.length*per;if(!n)return;
+const per=cfg.q===0?1:(cfg.q===1?3:4);const n=tufts.length*per;if(!n)return;
 const mat=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
 tuftMesh=new T.InstancedMesh(decorGeo('tuft'),mat,n);
 const base=decorColor('tuft'),wf=col('#efe2a8');let i=0;seed=1234;
@@ -7652,122 +7663,663 @@ tuftMesh.instanceColor.needsUpdate=true;tuftMesh.receiveShadow=true;tuftMesh.cas
    (forward is +z in model space; game angle a faces yaw = PI/2 - a)
    ===================================================================== */
 const geoCache=new Map();
-function cached(key,fn){let g=geoCache.get(key);if(!g){g=fn();geoCache.set(key,g);}return g;}
+function cached(key,fn){let g=geoCache.get(key);if(!g){g=fn();geoCache.set(key,g);sharedGeoSet.add(g);}return g;}
 const yawOf=a=>Math.PI/2-a;
 
-/* ---------- horse & rider ---------- */
-function legGeo(coat,sock){return cached('leg|'+coat+'|'+sock,()=>merge([
-part(cyl(0.075,0.06,0.55,6),coat,0,-0.27,0),part(cyl(0.055,0.045,0.45,6),sock?'#ece6da':shadeHex(coat,-0.05),0,-0.72,0),part(cyl(0.06,0.068,0.09,6),'#1e1814',0,-0.96,0)]));}
-function horseParts(coat,mane,pinto){
-const p=[
-part(cap(0.3,0.85,9),coat,0,1.05,0,Math.PI/2,0,0,1,1,0.95),
-part(G.sph,coat,0,1.08,0.45,0,0,0,0.31,0.33,0.3),
-part(G.sph,coat,0,1.1,-0.42,0,0,0,0.32,0.32,0.33),
-part(cyl(0.13,0.2,0.78,7),coat,0,1.42,0.72,0.65,0,0),
-part(G.box,coat,0,1.74,1.04,0.6,0,0,0.2,0.22,0.5),
-part(G.box,shadeHex(coat,-0.1),0,1.6,1.27,0.6,0,0,0.17,0.17,0.16),
-part(G.cone4,coat,0.06,1.92,0.88,-0.2,0,0,0.045,0.13,0.045),part(G.cone4,coat,-0.06,1.92,0.88,-0.2,0,0,0.045,0.13,0.045),
-part(G.box,mane,0,1.6,0.64,0.65,0,0,0.06,0.13,0.62),
-part(G.box,mane,0,1.90,0.98,0.4,0,0,0.07,0.08,0.18),
-part(G.box,'#3a2416',0,1.66,1.22,0.6,0,0,0.22,0.03,0.06),
-part(G.box,'#3a2416',0.11,1.60,1.02,0.5,0.1,0,0.025,0.03,0.55),
-part(G.box,'#3a2416',-0.11,1.60,1.02,0.5,-0.1,0,0.025,0.03,0.55),
-part(G.cone5,mane,0,0.98,-0.83,-2.45,0,0,0.1,0.65,0.1)];
-if(pinto)p.push(part(G.sph,'#ece6da',0.12,1.12,0.1,0,0,0,0.22,0.24,0.35),part(G.sph,'#ece6da',-0.1,1.05,-0.35,0,0,0,0.24,0.22,0.25));
-return p;}
-function hatParts(style,hat,band,y0){
-const y=y0;const p=[];
-if(style==='bare'){p.push(part(G.sph,'#1c140d',0,y-0.07,-0.02,0,0,0,0.145,0.12,0.15));return p;}
-if(style==='wide'){p.push(part(cyl(0.42,0.42,0.03,16),hat,0,y,0),part(cyl(0.1,0.16,0.26,10),hat,0,y+0.14,0),part(cyl(0.165,0.165,0.04,10),band,0,y+0.04,0));return p;}
-if(style==='bowler'){p.push(part(cyl(0.22,0.22,0.025,14),hat,0,y,0),part(G.sph10,hat,0,y+0.06,0,0,0,0,0.155,0.15,0.16),part(cyl(0.158,0.158,0.035,10),band,0,y+0.03,0));return p;}
-p.push(part(cyl(0.3,0.3,0.03,14),hat,0,y,0),part(cyl(0.13,0.16,0.19,9),hat,0,y+0.1,0),part(cyl(0.163,0.163,0.04,9),band,0,y+0.03,0));return p;}
-function gunGeo(kind){return cached('gun|'+kind,()=>{
-const steel='#3a3c42',wood='#5a3a22';
-if(kind==='pistol')return merge([part(G.box,steel,0,0.02,0.1,0,0,0,0.05,0.06,0.2),part(G.box,wood,0,-0.04,0,0.4,0,0,0.05,0.11,0.06)]);
-if(kind==='shotgun')return merge([part(G.box,steel,0.025,0,0.22,0,0,0,0.035,0.045,0.42),part(G.box,steel,-0.025,0,0.22,0,0,0,0.035,0.045,0.42),part(G.box,wood,0,-0.03,-0.05,0.25,0,0,0.08,0.1,0.32)]);
-if(kind==='dynamite')return merge([part(cyl(0.045,0.045,0.26,8),'#b8321e',0,0.05,0.12,Math.PI/2.4,0,0),part(G.box,'#e8d5a0',0,0.13,0.24,0,0,0,0.015,0.015,0.08)]);
-if(kind==='club')return merge([part(cyl(0.035,0.05,0.62,6),'#6a4a2c',0,0.26,0.12,-0.5,0,0),part(G.box,'#9a9ea6',0,0.5,0.28,-0.5,0,0,0.04,0.16,0.12)]);
-if(kind==='longrifle')return merge([part(G.box,steel,0,0.02,0.42,0,0,0,0.04,0.05,0.86),part(G.box,wood,0,-0.03,-0.02,0.15,0,0,0.07,0.1,0.38),part(cyl(0.03,0.03,0.22,8),'#20222a',0,0.08,0.3,Math.PI/2,0,0)]);
-if(kind==='revolver')return merge([part(G.box,'#5a5e66',0,0.02,0.12,0,0,0,0.05,0.06,0.24),part(G.box,wood,0,-0.04,0,0.4,0,0,0.05,0.12,0.06),part(cyl(0.04,0.04,0.06,8),'#4a4e56',0,0.02,0.04,Math.PI/2,0,0)]);
-if(kind==='coach')return merge([part(G.box,'#5a5e66',0.028,0,0.24,0,0,0,0.038,0.05,0.44),part(G.box,'#5a5e66',-0.028,0,0.24,0,0,0,0.038,0.05,0.44),part(G.box,wood,0,-0.03,-0.06,0.22,0,0,0.085,0.11,0.34)]);
-/* carbine / rifle */
-return merge([part(G.box,steel,0,0.02,0.32,0,0,0,0.04,0.05,0.64),part(G.box,wood,0,-0.03,-0.04,0.15,0,0,0.07,0.1,0.36),part(G.box,wood,0,0,0.3,0,0,0,0.05,0.04,0.3)]);});}
+/* ---------- MOUNTED_RIG: procedural sculpted horse & gunslinger engine (era: 'western') ----------
+   Shared architectural base with Horde of the Steppe v4 ('mongol').
+   Coordinate space: +z = forward, +y = up (hooves rest at y = 0.0), +x = horse's LEFT side. */
+const RIG_CFG={era:'western',lod0MaxDist:520,lod0MaxCount:10};
+let lod0Used=0;
+
+function _toIndexedColored(geo,hex,tintBot){
+  const g=geo.clone();
+  const pos=g.attributes.position,cnt=pos.count;
+  const cols=new Float32Array(cnt*3);
+  const cTop=new T.Color(hex),cBot=tintBot?new T.Color(tintBot):cTop;
+  let minY=Infinity,maxY=-Infinity;
+  if(tintBot){for(let i=0;i<cnt;i++){const y=pos.getY(i);if(y<minY)minY=y;if(y>maxY)maxY=y;}}
+  const span=Math.max(0.001,maxY-minY);
+  const tmp=new T.Color();
+  for(let i=0;i<cnt;i++){
+    if(tintBot){const k=clamp((pos.getY(i)-minY)/span,0,1);tmp.copy(cBot).lerp(cTop,k);}
+    else tmp.copy(cTop);
+    cols[i*3]=tmp.r;cols[i*3+1]=tmp.g;cols[i*3+2]=tmp.b;
+  }
+  g.setAttribute('color',new T.BufferAttribute(cols,3));
+  if(!g.index){const idx=new Uint32Array(cnt);for(let i=0;i<cnt;i++)idx[i]=i;g.setIndex(new T.BufferAttribute(idx,1));}
+  if(!g.attributes.normal)g.computeVertexNormals();
+  return g;
+}
+
+function solidPart(geo,hex,x,y,z,rx,ry,rz,sx,sy,sz,tintBot){
+  const g=_toIndexedColored(geo,hex,tintBot);
+  _e.set(rx||0,ry||0,rz||0);_q.setFromEuler(_e);
+  _m.compose(_v.set(x||0,y||0,z||0),_q,_s.set(sx||1,sy||sx||1,sz||sx||1));
+  g.applyMatrix4(_m);
+  g.computeVertexNormals();
+  return g;
+}
+
+/* Indexed smooth-shaded loft along anatomical spine stations.
+   axis='z': cross-sections in (x,y) plane along spine z (horse torso/head)
+   axis='y': cross-sections in (x,z) plane along spine y (legs, tail, rider torso) */
+function loftTube(stations,segs,capA,capB,axis){
+  const ax=axis||'z';
+  const sN=segs||10,rN=stations.length;
+  const ringPts=sN+1;
+  const vertCount=rN*ringPts+(capA?1:0)+(capB?1:0);
+  const pos=new Float32Array(vertCount*3);
+  const colArr=new Float32Array(vertCount*3);
+  const cTop=new T.Color(),cBel=new T.Color(),cMix=new T.Color();
+  let vi=0;
+  for(let r=0;r<rN;r++){
+    const st=stations[r];
+    const rx=st.rx,ry=st.ry,rxTop=st.rxTop!==undefined?st.rxTop:rx;
+    const tx=st.tiltX||0,ct=Math.cos(tx),sn=Math.sin(tx);
+    cTop.set(st.col||'#6b4423');
+    cBel.set(st.belly||st.col||'#6b4423');
+    for(let s=0;s<=sN;s++){
+      const th=(s/sN)*Math.PI*2;
+      const cx=Math.cos(th),sy=Math.sin(th);
+      if(ax==='y'){
+        const wx=(st.x||0)+cx*rx;
+        const wz=(st.z||0)+sy*ry;
+        pos[vi*3]=wx;pos[vi*3+1]=(st.y||0);pos[vi*3+2]=wz;
+        const shadeK=clamp(0.5+0.5*sy,0,1);
+        cMix.copy(cBel).lerp(cTop,shadeK);
+      }else{
+        const rxh=sy>0?lerp(rx,rxTop,sy):rx;
+        const lx=cx*rxh,ly=sy*ry;
+        pos[vi*3]=(st.x||0)+lx;
+        pos[vi*3+1]=(st.y||0)+ly*ct;
+        pos[vi*3+2]=(st.z||0)+ly*sn;
+        const shadeK=clamp(0.5+0.5*sy,0,1);
+        cMix.copy(cBel).lerp(cTop,shadeK);
+      }
+      colArr[vi*3]=cMix.r;colArr[vi*3+1]=cMix.g;colArr[vi*3+2]=cMix.b;
+      vi++;
+    }
+  }
+  const flip=(ax!=='y');
+  const indices=[];
+  for(let r=0;r<rN-1;r++){
+    for(let s=0;s<sN;s++){
+      const a=r*ringPts+s,b=a+1,c=(r+1)*ringPts+s,d=c+1;
+      if(flip)indices.push(a,b,c, b,d,c);
+      else indices.push(a,c,b, b,c,d);
+    }
+  }
+  if(capA){
+    const s0=stations[0],ci=vi++;
+    pos[ci*3]=s0.x||0;pos[ci*3+1]=s0.y||0;pos[ci*3+2]=s0.z||0;
+    cTop.set(s0.col||'#6b4423');colArr[ci*3]=cTop.r;colArr[ci*3+1]=cTop.g;colArr[ci*3+2]=cTop.b;
+    for(let s=0;s<sN;s++){if(flip)indices.push(ci,s,s+1);else indices.push(ci,s+1,s);}
+  }
+  if(capB){
+    const s1=stations[rN-1],ci=vi++,base=(rN-1)*ringPts;
+    pos[ci*3]=s1.x||0;pos[ci*3+1]=s1.y||0;pos[ci*3+2]=s1.z||0;
+    cTop.set(s1.col||'#6b4423');colArr[ci*3]=cTop.r;colArr[ci*3+1]=cTop.g;colArr[ci*3+2]=cTop.b;
+    for(let s=0;s<sN;s++){if(flip)indices.push(ci,base+s+1,base+s);else indices.push(ci,base+s,base+s+1);}
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(pos,3));
+  g.setAttribute('color',new T.BufferAttribute(colArr,3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
+function mergeSmooth(geoms){
+  let vTot=0,iTot=0;
+  for(const g of geoms){vTot+=g.attributes.position.count;iTot+=g.index?g.index.count:g.attributes.position.count;}
+  const pos=new Float32Array(vTot*3),nor=new Float32Array(vTot*3),colA=new Float32Array(vTot*3);
+  const idx=vTot>65535?new Uint32Array(iTot):new Uint16Array(iTot);
+  let vOff=0,iOff=0;
+  for(const g of geoms){
+    const pa=g.attributes.position.array,na=g.attributes.normal.array,ca=g.attributes.color.array;
+    pos.set(pa,vOff*3);nor.set(na,vOff*3);colA.set(ca,vOff*3);
+    if(g.index){
+      const ia=g.index.array;
+      for(let k=0;k<ia.length;k++)idx[iOff+k]=ia[k]+vOff;
+      iOff+=ia.length;
+    }else{
+      const cnt=g.attributes.position.count;
+      for(let k=0;k<cnt;k++)idx[iOff+k]=vOff+k;
+      iOff+=cnt;
+    }
+    vOff+=g.attributes.position.count;
+    g.dispose();
+  }
+  const out=new T.BufferGeometry();
+  out.setAttribute('position',new T.BufferAttribute(pos,3));
+  out.setAttribute('normal',new T.BufferAttribute(nor,3));
+  out.setAttribute('color',new T.BufferAttribute(colA,3));
+  out.setIndex(new T.BufferAttribute(idx,1));
+  out.computeBoundingSphere();
+  return out;
+}
+
+/* ---------- 1. SCULPTED MUSTANG / QUARTER HORSE ANATOMY ---------- */
+function horseTorsoGeo(coat,pinto){
+  const belly=shadeHex(coat,-0.05),crest=shadeHex(coat,0.06),dark=shadeHex(coat,-0.14);
+  const gs=[
+    // Athletic Quarter Horse / Mustang barrel: powerful hindquarters, clean loin, deep heart girth
+    loftTube([
+      {y:1.10,z:-0.88,rx:0.12,ry:0.14,rxTop:0.10,col:dark,belly:belly},
+      {y:1.17,z:-0.68,rx:0.29,ry:0.31,rxTop:0.22,col:crest,belly:belly},
+      {y:1.18,z:-0.44,rx:0.34,ry:0.35,rxTop:0.25,col:crest,belly:belly},
+      {y:1.15,z:-0.14,rx:0.28,ry:0.30,rxTop:0.22,col:coat,belly:belly},
+      {y:1.15,z:0.18,rx:0.32,ry:0.36,rxTop:0.21,col:coat,belly:belly},
+      {y:1.20,z:0.46,rx:0.31,ry:0.39,rxTop:0.18,col:crest,belly:belly},
+      {y:1.16,z:0.72,rx:0.25,ry:0.31,rxTop:0.19,col:coat,belly:belly},
+      {y:1.10,z:0.84,rx:0.12,ry:0.13,rxTop:0.10,col:dark,belly:belly},
+    ],16,true,true),
+    // Sculpted shoulder & thigh muscle swells tucked flush into the barrel
+    solidPart(G.sph10,coat,0.12,1.12,0.44,0.15,0,0,0.16,0.23,0.22,belly),
+    solidPart(G.sph10,coat,-0.12,1.12,0.44,0.15,0,0,0.16,0.23,0.22,belly),
+    solidPart(G.sph10,coat,0.11,1.14,-0.48,-0.16,0,0,0.16,0.22,0.23,belly),
+    solidPart(G.sph10,coat,-0.11,1.14,-0.48,-0.16,0,0,0.16,0.22,0.23,belly),
+  ];
+  if(pinto){
+    gs.push(
+      solidPart(G.sph,'#efe8da',0.14,1.20,0.10,0,0,0,0.20,0.22,0.34),
+      solidPart(G.sph,'#efe8da',-0.13,1.16,-0.34,0,0,0,0.21,0.22,0.26)
+    );
+  }
+  return gs;
+}
+
+/* Pivoted at chest base (0, 1.26, 0.56) so neck arches, bobs at gallop & dips to graze */
+function horseNeckHeadGeo(coat,mane,hasBridle){
+  return cached('wnh4|'+coat+'|'+mane+'|'+(hasBridle?1:0),()=>{
+    const dark=shadeHex(coat,-0.18),belly=shadeHex(coat,-0.10),muzzle=shadeHex(coat,-0.25);
+    const gs=[
+      // Sleeker arched mustang neck
+      loftTube([
+        {y:-0.08,z:-0.06,rx:0.19,ry:0.23,col:coat,belly:belly},
+        {y:0.17,z:0.11,rx:0.16,ry:0.19,col:coat,belly:belly},
+        {y:0.42,z:0.28,rx:0.125,ry:0.155,col:coat,belly:belly},
+        {y:0.60,z:0.40,rx:0.10,ry:0.12,col:dark,belly:belly},
+      ],10,true,true,'y'),
+      // Sculpted equine head
+      loftTube([
+        {y:0.63,z:0.37,rx:0.106,ry:0.122,rxTop:0.092,tiltX:0.58,col:coat,belly:dark},
+        {y:0.58,z:0.48,rx:0.115,ry:0.128,rxTop:0.085,tiltX:0.58,col:coat,belly:dark},
+        {y:0.49,z:0.61,rx:0.082,ry:0.098,rxTop:0.068,tiltX:0.58,col:coat,belly:dark},
+        {y:0.39,z:0.75,rx:0.062,ry:0.072,rxTop:0.052,tiltX:0.58,col:dark,belly:muzzle},
+        {y:0.34,z:0.83,rx:0.054,ry:0.058,rxTop:0.048,tiltX:0.58,col:muzzle,belly:muzzle},
+      ],10,true,true,'z'),
+      // Alert pointed ears
+      solidPart(G.cone5,coat,0.064,0.74,0.40,-0.25,0.12,-0.16,0.035,0.14,0.046,dark),
+      solidPart(G.cone5,coat,-0.064,0.74,0.40,-0.25,-0.12,0.16,0.035,0.14,0.046,dark),
+      // Wind-swept mane & forelock
+      loftTube([
+        {y:0.08,z:-0.15,rx:0.042,ry:0.076,col:mane,belly:shadeHex(mane,-0.08)},
+        {y:0.33,z:0.02,rx:0.040,ry:0.095,col:mane,belly:shadeHex(mane,-0.08)},
+        {y:0.56,z:0.20,rx:0.034,ry:0.086,col:mane,belly:shadeHex(mane,-0.08)},
+        {y:0.70,z:0.35,rx:0.026,ry:0.058,col:mane,belly:shadeHex(mane,-0.08)},
+      ],7,true,true,'y'),
+      solidPart(G.cone5,mane,0,0.65,0.48,2.25,0,0,0.042,0.16,0.032),
+      // Glossy dark eyes
+      solidPart(G.sph,'#120f0d',0.092,0.59,0.50,0,0,0,0.021,0.021,0.021),
+      solidPart(G.sph,'#120f0d',-0.092,0.59,0.50,0,0,0,0.021,0.021,0.021),
+    ];
+    if(hasBridle){
+      const lea='#3b2416',silv='#c4ccd4';
+      gs.push(
+        solidPart(G.box,lea,0,0.41,0.75,0.62,0,0,0.142,0.026,0.030),
+        solidPart(G.box,lea,0,0.60,0.45,0.55,0,0,0.220,0.024,0.030),
+        solidPart(G.box,lea,0.102,0.50,0.59,0.62,0.08,0,0.017,0.022,0.34),
+        solidPart(G.box,lea,-0.102,0.50,0.59,0.62,-0.08,0,0.017,0.022,0.34),
+        // Silver Western bit rings & conchos
+        solidPart(G.sph,silv,0.074,0.37,0.77,0,0,0,0.022,0.022,0.022),
+        solidPart(G.sph,silv,-0.074,0.37,0.77,0,0,0,0.022,0.022,0.022),
+        // Leather split reins curving back toward saddle horn
+        solidPart(G.box,lea,0.15,0.33,0.42,-0.12,0.22,0,0.015,0.018,0.74),
+        solidPart(G.box,lea,-0.15,0.33,0.42,-0.12,-0.22,0,0.015,0.018,0.74)
+      );
+    }
+    return mergeSmooth(gs);
+  });
+}
+
+/* Pivoted at croup dock (0, 1.24, -0.82) */
+function horseTailGeo(mane){
+  return cached('wtail4|'+mane,()=>loftTube([
+    {y:0.0,z:0.0,rx:0.068,ry:0.064,col:mane,belly:shadeHex(mane,-0.1)},
+    {y:-0.18,z:-0.14,rx:0.090,ry:0.084,col:mane,belly:shadeHex(mane,-0.1)},
+    {y:-0.44,z:-0.26,rx:0.072,ry:0.068,col:shadeHex(mane,-0.06),belly:shadeHex(mane,-0.14)},
+    {y:-0.72,z:-0.32,rx:0.034,ry:0.032,col:shadeHex(mane,-0.08),belly:shadeHex(mane,-0.18)},
+  ],8,true,true,'y'));
+}
+
+/* Articulated 2-segment equine legs (hoof touches y = 0.0 precisely when straight) */
+function horseForeUpperGeo(coat){
+  return cached('wfu4|'+coat,()=>{
+    const dark=shadeHex(coat,-0.08);
+    return loftTube([
+      {y:0.08,z:0.0,rx:0.115,ry:0.126,col:coat,belly:dark},
+      {y:-0.14,z:0.01,rx:0.088,ry:0.100,col:coat,belly:dark},
+      {y:-0.36,z:0.02,rx:0.066,ry:0.072,col:dark,belly:dark},
+      {y:-0.48,z:0.02,rx:0.064,ry:0.066,col:shadeHex(coat,-0.10),belly:shadeHex(coat,-0.14)},
+    ],8,true,true,'y');
+  });
+}
+function horseForeLowerGeo(coat,sock){
+  return cached('wfl4|'+coat+'|'+(sock?1:0),()=>{
+    const low=sock?'#ede7da':shadeHex(coat,-0.06),hoof='#1d1713';
+    return mergeSmooth([
+      loftTube([
+        {y:0.06,z:0.0,rx:0.062,ry:0.062,col:low,belly:shadeHex(low,-0.06)},
+        {y:-0.30,z:0.0,rx:0.052,ry:0.056,col:low,belly:shadeHex(low,-0.06)},
+        {y:-0.42,z:0.02,rx:0.056,ry:0.058,col:low,belly:shadeHex(low,-0.1)},
+        {y:-0.50,z:0.055,rx:0.054,ry:0.056,col:hoof,belly:hoof},
+      ],8,true,true,'y'),
+      solidPart(cyl(0.062,0.078,0.095,8),hoof,0,-0.515,0.06,0,0,0,1,1,1.12)
+    ]);
+  });
+}
+function horseHindUpperGeo(coat){
+  return cached('whu4|'+coat,()=>{
+    const dark=shadeHex(coat,-0.08);
+    return loftTube([
+      {y:0.09,z:0.02,rx:0.142,ry:0.164,col:coat,belly:dark},
+      {y:-0.16,z:0.01,rx:0.112,ry:0.132,col:coat,belly:dark},
+      {y:-0.36,z:-0.05,rx:0.076,ry:0.090,col:dark,belly:dark},
+      {y:-0.50,z:-0.08,rx:0.068,ry:0.076,col:shadeHex(coat,-0.10),belly:shadeHex(coat,-0.14)},
+    ],8,true,true,'y');
+  });
+}
+function horseHindLowerGeo(coat,sock){
+  return cached('whl4|'+coat+'|'+(sock?1:0),()=>{
+    const low=sock?'#ede7da':shadeHex(coat,-0.06),hoof='#1d1713';
+    return mergeSmooth([
+      loftTube([
+        {y:0.06,z:0.0,rx:0.064,ry:0.066,col:low,belly:shadeHex(low,-0.06)},
+        {y:-0.30,z:0.02,rx:0.052,ry:0.056,col:low,belly:shadeHex(low,-0.06)},
+        {y:-0.42,z:0.04,rx:0.056,ry:0.058,col:low,belly:shadeHex(low,-0.1)},
+        {y:-0.50,z:0.075,rx:0.054,ry:0.056,col:hoof,belly:hoof},
+      ],8,true,true,'y'),
+      solidPart(cyl(0.062,0.078,0.095,8),hoof,0,-0.515,0.08,0,0,0,1,1,1.12)
+    ]);
+  });
+}
+function horseLegLod1Geo(coat,sock,hind){
+  return cached('wlod1|'+coat+'|'+(sock?1:0)+'|'+(hind?1:0),()=>{
+    const low=sock?'#ede7da':shadeHex(coat,-0.08),hoof='#1d1713';
+    const zK=hind?-0.07:0.01;
+    return mergeSmooth([
+      loftTube([
+        {y:0.06,z:0.0,rx:hind?0.115:0.095,ry:hind?0.135:0.105,col:coat,belly:low},
+        {y:-0.44,z:zK,rx:0.052,ry:0.058,col:coat,belly:low},
+        {y:-0.88,z:0.02,rx:0.044,ry:0.048,col:low,belly:low},
+      ],7,true,true,'y'),
+      solidPart(cyl(0.052,0.066,0.10,7),hoof,0,-0.96,0.04,0,0,0,1,1,1.12)
+    ]);
+  });
+}
+
+/* ---------- 2. WESTERN SADDLE TACK & COWBOY HEADGEAR ---------- */
+function tackParts(L){
+  const sad=L.saddle||'#4e321e',bl=L.blanket||'#2b5c3b',trim=L.team===1?'#e0be62':'#dfd3b8';
+  const strap='#302016',brass='#c89838',bed='#9e9072';
+  return [
+    // Navajo / frontier woven saddle blanket
+    solidPart(G.box,bl,0,1.43,-0.02,0,0,0,0.68,0.06,0.64,shadeHex(bl,-0.14)),
+    solidPart(G.box,bl,0.31,1.27,-0.02,0,0,0.22,0.06,0.34,0.60,shadeHex(bl,-0.16)),
+    solidPart(G.box,bl,-0.31,1.27,-0.02,0,0,-0.22,0.06,0.34,0.60,shadeHex(bl,-0.16)),
+    solidPart(G.box,trim,0.34,1.11,-0.02,0,0,0.22,0.036,0.042,0.62),
+    solidPart(G.box,trim,-0.34,1.11,-0.02,0,0,-0.22,0.036,0.042,0.62),
+    // Leather cinch girth & breast collar (hugging the barrel cleanly via torus)
+    solidPart(torus(0.325,0.020,Math.PI*2),strap,0,1.14,0.08,0,0,0,0.99,1.08,1.0),
+    solidPart(torus(0.295,0.018,Math.PI),strap,0,1.14,0.52,Math.PI/2+0.12,0,0,1.04,0.96,1.0),
+    // Deep sculpted Western leather stock saddle, rounded cantle & prominent saddle horn
+    solidPart(G.box,sad,0,1.50,-0.02,0,0,0,0.44,0.08,0.46,shadeHex(sad,-0.12)),
+    solidPart(G.box,sad,0,1.58,0.20,-0.12,0,0,0.32,0.13,0.065),
+    // Classic saddle horn
+    solidPart(cyl(0.030,0.042,0.14,8),sad,0,1.69,0.22,-0.08,0,0),
+    solidPart(cyl(0.050,0.038,0.032,8),brass,0,1.76,0.215,-0.08,0,0),
+    // High curved cantle + rolled canvas bedroll behind saddle
+    solidPart(G.box,sad,0,1.60,-0.25,0.22,0,0,0.38,0.17,0.06),
+    solidPart(cyl(0.075,0.075,0.50,8),bed,0,1.51,-0.38,0,0,Math.PI/2),
+    solidPart(G.box,strap,0.16,1.51,-0.38,0,0,0,0.03,0.165,0.165),
+    solidPart(G.box,strap,-0.16,1.51,-0.38,0,0,0,0.03,0.165,0.165),
+    // Leather saddle fenders & stirrups + saddlebags
+    solidPart(G.box,shadeHex(sad,0.05),0.29,1.26,-0.40,0,0,0.20,0.13,0.22,0.24),
+    solidPart(G.box,shadeHex(sad,0.05),-0.29,1.26,-0.40,0,0,-0.20,0.13,0.22,0.24),
+    solidPart(G.box,strap,0.32,1.25,0.04,0,0,0.08,0.05,0.40,0.09),
+    solidPart(G.box,strap,-0.32,1.25,0.04,0,0,-0.08,0.05,0.40,0.09),
+    solidPart(torus(0.065,0.015,Math.PI*2),brass,0.34,1.03,0.04,0,Math.PI/2,0),
+    solidPart(torus(0.065,0.015,Math.PI*2),brass,-0.34,1.03,0.04,0,Math.PI/2,0),
+  ];
+}
+
+function headgearParts(style,hatCol,bandCol,y0){
+  const dark=shadeHex(hatCol,-0.14);
+  if(style==='bare'){
+    return [
+      solidPart(G.sph10,'#221710',0,y0-0.05,-0.02,0,0,0,0.142,0.125,0.155),
+      solidPart(G.box,'#221710',0,y0-0.06,-0.12,0.2,0,0,0.18,0.10,0.08),
+    ];
+  }
+  if(style==='wide'){
+    // Broad-brimmed vaquero / Stetson hat with crisp pinch crown
+    return [
+      solidPart(cyl(0.41,0.42,0.028,16),hatCol,0,y0+0.0,0,0,0,0,1.0,1,1.06,dark),
+      solidPart(cyl(0.125,0.165,0.24,12),hatCol,0,y0+0.125,0,0,0,0,0.92,1,1.12,dark),
+      solidPart(G.box,dark,0,y0+0.245,0,0,0,0,0.04,0.028,0.21),
+      solidPart(cyl(0.168,0.172,0.036,12),bandCol,0,y0+0.038,0,0,0,0,0.93,1,1.12),
+    ];
+  }
+  if(style==='bowler'){
+    // Classic rounded townsman / coach-guard derby bowler
+    return [
+      solidPart(cyl(0.225,0.23,0.028,14),hatCol,0,y0+0.0,0,0,0,0,1.0,1,1.08,dark),
+      solidPart(G.sph10,hatCol,0,y0+0.075,0,0,0,0,0.155,0.155,0.165,dark),
+      solidPart(cyl(0.160,0.164,0.034,12),bandCol,0,y0+0.030,0,0,0,0,1,1,1.06),
+    ];
+  }
+  // Default 'slouch': pinched-crown cowboy hat with slightly curved front/back brim
+  return [
+    solidPart(cyl(0.305,0.315,0.028,16),hatCol,0,y0+0.0,0,0,0,0,0.98,1,1.12,dark),
+    solidPart(G.box,hatCol,0.24,y0+0.018,0,0,0,0.18,0.12,0.022,0.28),
+    solidPart(G.box,hatCol,-0.24,y0+0.018,0,0,0,-0.18,0.12,0.022,0.28),
+    solidPart(cyl(0.132,0.165,0.20,12),hatCol,0,y0+0.105,0,0,0,0,0.90,1,1.12,dark),
+    solidPart(G.box,dark,0,y0+0.205,0,0,0,0,0.042,0.026,0.20),
+    solidPart(cyl(0.166,0.170,0.038,12),bandCol,0,y0+0.036,0,0,0,0,0.91,1,1.12),
+  ];
+}
+
+/* ---------- 3. SCULPTED 3D WESTERN WEAPONS ---------- */
+function gunGeo(kind){
+  return cached('wgun4|'+kind,()=>{
+    const steel='#3e444c',darkSteel='#2a2e34',wood='#5f3a20',brass='#d4a038';
+    if(kind==='pistol'){
+      return mergeSmooth([
+        solidPart(cyl(0.022,0.024,0.24,8),steel,0,0.04,0.18,Math.PI/2,0,0),
+        solidPart(G.box,darkSteel,0,0.02,0.03,0,0,0,0.048,0.068,0.12),
+        solidPart(cyl(0.034,0.034,0.055,8),'#50565e',0,0.025,0.04,Math.PI/2,0,0),
+        solidPart(G.box,wood,0,-0.045,-0.02,0.42,0,0,0.044,0.12,0.055),
+      ]);
+    }
+    if(kind==='revolver'){
+      return mergeSmooth([
+        solidPart(cyl(0.022,0.025,0.30,8),'#646b74',0,0.045,0.21,Math.PI/2,0,0),
+        solidPart(cyl(0.014,0.014,0.18,6),darkSteel,0,0.018,0.18,Math.PI/2,0,0),
+        solidPart(G.box,'#525860',0,0.025,0.04,0,0,0,0.050,0.072,0.12),
+        solidPart(cyl(0.038,0.038,0.065,10),'#6a717a',0,0.028,0.045,Math.PI/2,0,0),
+        solidPart(G.box,brass,0,-0.008,0.04,0,0,0,0.042,0.026,0.07),
+        solidPart(G.box,wood,0,-0.052,-0.025,0.44,0,0,0.046,0.135,0.058),
+      ]);
+    }
+    if(kind==='shotgun'||kind==='coach'){
+      const len=kind==='coach'?0.52:0.48;
+      return mergeSmooth([
+        solidPart(cyl(0.022,0.024,len,8),steel,0.024,0.03,0.26,Math.PI/2,0,0),
+        solidPart(cyl(0.022,0.024,len,8),steel,-0.024,0.03,0.26,Math.PI/2,0,0),
+        solidPart(G.box,darkSteel,0,0.018,0.02,0,0,0,0.072,0.058,0.12),
+        solidPart(G.box,wood,0,-0.002,0.16,0,0,0,0.068,0.046,0.22),
+        solidPart(G.box,wood,0,-0.038,-0.12,0.22,0,0,0.068,0.105,0.34),
+      ]);
+    }
+    if(kind==='longrifle'){
+      // Scoped Sharps buffalo rifle
+      return mergeSmooth([
+        solidPart(cyl(0.020,0.024,0.92,8),darkSteel,0,0.03,0.44,Math.PI/2,0,0),
+        solidPart(cyl(0.018,0.018,0.38,8),brass,0,0.068,0.22,Math.PI/2,0,0),
+        solidPart(G.box,steel,0,0.016,0.03,0,0,0,0.058,0.062,0.14),
+        solidPart(G.box,wood,0,0.00,0.28,0,0,0,0.054,0.044,0.36),
+        solidPart(G.box,wood,0,-0.036,-0.13,0.18,0,0,0.062,0.10,0.36),
+      ]);
+    }
+    if(kind==='dynamite'){
+      return mergeSmooth([
+        solidPart(cyl(0.040,0.040,0.28,8),'#c6321e',0,0.05,0.13,Math.PI/2.3,0,0),
+        solidPart(cyl(0.044,0.044,0.035,8),'#3a2c1c',0,0.05,0.13,Math.PI/2.3,0,0),
+        solidPart(cyl(0.008,0.008,0.12,5),'#e8d5a0',0,0.12,0.26,0.4,0,0),
+        solidPart(G.sph,'#ffc840',0,0.17,0.28,0,0,0,0.032,0.032,0.032),
+      ]);
+    }
+    if(kind==='club'){
+      return mergeSmooth([
+        solidPart(cyl(0.028,0.040,0.72,7),wood,0,0.26,0.14,-0.48,0,0),
+        solidPart(G.box,'#949ca4',0,0.54,0.31,-0.48,0,0,0.05,0.18,0.13),
+      ]);
+    }
+    // Lever-action Carbine rifle
+    return mergeSmooth([
+      solidPart(cyl(0.019,0.022,0.68,8),steel,0,0.032,0.32,Math.PI/2,0,0),
+      solidPart(cyl(0.013,0.013,0.54,6),darkSteel,0,0.008,0.28,Math.PI/2,0,0),
+      solidPart(G.box,brass,0,0.016,0.05,0,0,0,0.056,0.068,0.15),
+      solidPart(G.box,wood,0,-0.002,0.24,0,0,0,0.054,0.044,0.28),
+      solidPart(G.box,wood,0,-0.036,-0.12,0.20,0,0,0.062,0.10,0.34),
+      solidPart(torus(0.042,0.009,Math.PI*2),darkSteel,0,-0.048,0.02,0,Math.PI/2,0),
+    ]);
+  });
+}
+
 function weaponKind(r){
-const c=r.classId?ESCORT_CLASSES[r.classId]:null;
-if(c&&c.trample)return 'shotgun';
-if(r.classId==='fire')return 'dynamite';
-if(r.brawler)return 'club';
-if(r.classId==='eagle')return 'longrifle';
-if(r.isPlayer){if(input.ammo===2)return 'dynamite';const g=Save.gun;return g==='revolver'?'revolver':(g==='coach'?'coach':(g==='sharps'?'longrifle':'rifle'));}
-if(r.team===0)return 'rifle';
-return 'pistol';}
+  const c=r.classId?ESCORT_CLASSES[r.classId]:null;
+  if(c&&c.trample)return 'shotgun';
+  if(r.classId==='fire')return 'dynamite';
+  if(r.brawler)return 'club';
+  if(r.classId==='eagle')return 'longrifle';
+  if(r.isPlayer){if(input.ammo===2)return 'dynamite';const g=Save.gun;return g==='revolver'?'revolver':(g==='coach'?'coach':(g==='sharps'?'longrifle':'rifle'));}
+  if(r.team===0)return 'rifle';
+  return 'pistol';
+}
+
 function riderLook(r){
-const isP=r.isPlayer,team=r.team;
-const armor=isP?playerArmor():(team===0?(r.type==='heavy'?'#4a3826':'#5a4128'):(r.isBoss?'#e02a1c':(r.isCommander?'#cf281c':'#c0241a')));
-return{isP,team,
-horse:isP?playerCoat():(r.coatCol||'#6b4423'),
-pinto:!isP&&!!r.pinto,sock:!isP&&!!r.sock,
-armor,
-blanket:isP?playerBanner():(team===0?(r.classId?ESCORT_CLASSES[r.classId].color:'#2b5c3b'):'#e02a1c'),
-saddle:team===1?'#6a2a1c':'#4a3524',
-neck:team===1?'#f2453a':(isP?playerBanner():'#3f6b48'),
-hat:r.isBoss?'#241a12':(isP?shade(armor,-24):(team===1?'#2a1a12':(r.hatCol||shade(armor,-24)))),
-hatStyle:isP?'slouch':(r.hatStyle||'slouch'),
-skin:isP?playerSkin():(r.riderSkin||'#c98d5f'),
-weapon:weaponKind(r),boss:!!r.isBoss,cmdr:!!r.isCommander,
-scale:r.isBoss?1.35:(r.type==='heavy'?1.12:1)};}
-function riderBodyGeo(L){return cached('rb|'+L.horse+'|'+L.pinto+'|'+L.blanket+'|'+L.saddle+'|'+L.team,()=>{
-const mane=shadeHex(L.horse,-0.2);
-const p=horseParts(L.horse,mane,L.pinto);
-p.push(part(G.box,L.blanket,0,1.36,0.03,0,0,0,0.68,0.04,0.56),part(G.box,L.saddle,0,1.42,0.02,0,0,0,0.42,0.1,0.42),part(cyl(0.03,0.035,0.13,6),L.saddle,0,1.52,0.2),
-part(G.box,'#342216',0,1.02,0.06,0,0,0,0.62,0.04,0.06),
-part(G.box,shadeHex(L.saddle,-0.08),0.27,1.24,-0.32,0,0,0.18,0.14,0.22,0.22),
-part(G.box,shadeHex(L.saddle,-0.08),-0.27,1.24,-0.32,0,0,-0.18,0.14,0.22,0.22));
-if(L.team===1)p.push(part(G.box,'#d8b46a',0,1.355,0.03,0,0,0,0.7,0.02,0.58));
-return merge(p);});}
-function riderLowerGeo(team){return cached('rl|'+team,()=>{const trouser=team===1?'#3a2e28':'#4a4038';return merge([
-part(G.box,trouser,0.2,1.5,0.12,0,0,0,0.13,0.13,0.42),part(G.box,trouser,-0.2,1.5,0.12,0,0,0,0.13,0.13,0.42),
-part(G.box,trouser,0.33,1.26,0.24,0.1,0,0.1,0.11,0.42,0.12),part(G.box,trouser,-0.33,1.26,0.24,0.1,0,-0.1,0.11,0.42,0.12),
-part(G.box,'#2a1e16',0.35,1.04,0.29,0,0,0,0.12,0.11,0.22),part(G.box,'#2a1e16',-0.35,1.04,0.29,0,0,0,0.12,0.11,0.22)]);});}
-function riderUpperGeo(L){return cached('ru|'+[L.armor,L.neck,L.hat,L.hatStyle,L.skin,L.team,L.boss,L.cmdr,L.isP].join('|'),()=>{
-const coat=L.armor,shirt=L.team===1?'#2a1c14':'#c9b48a';
-const p=[part(G.box,coat,0,0.3,0,0,0,0,0.42,0.52,0.25),part(G.box,shirt,0,0.36,0.11,0,0,0,0.16,0.36,0.04),
-part(G.box,coat,0,0.02,-0.03,0,0,0,0.46,0.22,0.3),
-part(G.sph,L.skin,0,0.69,0.02,0,0,0,0.13,0.14,0.13),
-part(G.box,L.neck,0,0.57,0.06,0,0,0,0.22,0.08,0.18),
-part(G.box,coat,0.25,0.47,0.2,0,0,0,0.11,0.11,0.42),part(G.sph,L.skin,0.25,0.47,0.43,0,0,0,0.06,0.06,0.06),
-part(G.box,coat,-0.24,0.3,0.1,-0.6,0,0.1,0.1,0.38,0.1)];
-const band=L.team===1?'#f2453a':(L.boss?'#c8901f':shadeHex(L.hat,-0.12));
-p.push(...hatParts(L.hatStyle,L.hat,band,0.8));
-if(L.team===1)p.push(part(G.box,'#c0241a',0,0.63,0.1,0,0,0,0.2,0.09,0.1),part(G.box,'#f2453a',0,0.32,0.13,0,0,0.65,0.06,0.58,0.02));
-else p.push(part(G.box,'#3a2a1a',0,0.16,0.13,0,0,0,0.43,0.05,0.02));
-if(L.isP)p.push(part(G.box,'#d8b44a',0.09,0.42,0.13,0,0,0.78,0.07,0.07,0.02));
-if(L.boss||L.cmdr)p.push(part(G.box,'#d8c088',-0.15,0.92,-0.08,0.3,0,0.7,0.03,0.3,0.06));
-if(L.boss||L.cmdr){/* the banner pole across the back */
-p.push(part(cyl(0.02,0.02,1.5,5),'#d4a017',-0.12,0.95,-0.16));
-p.push(part(G.box,L.boss?'#a3221a':'#d4a017',-0.12+0.2,1.5,-0.16,0,0,0,0.42,0.26,0.02));
-if(L.boss)p.push(part(G.cone5,'#e8be40',-0.12,1.79,-0.16,0,0,0,0.09,0.16,0.09));}
-return merge(p);});}
+  const isP=r.isPlayer,team=r.team,cid=r.classId||null;
+  const armor=isP?playerArmor():(team===0?(r.type==='heavy'?'#4a3826':'#5a4128'):(r.isBoss?'#c4281c':(r.isCommander?'#b8261c':'#9e241b')));
+  return{isP,team,cid,era:RIG_CFG.era,
+    horse:isP?playerCoat():(r.coatCol||'#6b4423'),
+    pinto:!isP&&!!r.pinto,sock:!isP&&!!r.sock,
+    armor,
+    blanket:isP?playerBanner():(team===0?(cid?ESCORT_CLASSES[cid].color:'#2b5c3b'):'#c8281c'),
+    saddle:team===1?'#5c281c':'#4e321e',
+    neck:team===1?'#f2453a':(isP?playerBanner():'#3f6b48'),
+    hat:r.isBoss?'#241a12':(isP?shadeHex(armor,-0.16):(team===1?'#2a1a12':(r.hatCol||shadeHex(armor,-0.16)))),
+    hatStyle:isP?'slouch':(r.hatStyle||'slouch'),
+    skin:isP?playerSkin():(r.riderSkin||'#c98d5f'),
+    weapon:weaponKind(r),boss:!!r.isBoss,cmdr:!!r.isCommander,
+    scale:r.isBoss?1.32:(r.type==='heavy'?1.10:1)};
+}
+
+function riderSeatedLowerParts(L){
+  const trouser=L.team===1?'#3a2c26':'#483e34',boot='#221812';
+  return [
+    // Bent thighs gripping Western saddle fenders -> leather chaps -> spurred boots in stirrups
+    solidPart(cap(0.088,0.30,7),trouser,0.22,1.50,0.14,Math.PI/2-0.24,0.22,0),
+    solidPart(cap(0.088,0.30,7),trouser,-0.22,1.50,0.14,Math.PI/2-0.24,-0.22,0),
+    solidPart(cap(0.072,0.32,7),trouser,0.33,1.26,0.22,0.18,0,0.08),
+    solidPart(cap(0.072,0.32,7),trouser,-0.33,1.26,0.22,0.18,0,-0.08),
+    solidPart(G.box,boot,0.34,1.04,0.18,0,0,0,0.10,0.095,0.23),
+    solidPart(G.box,boot,-0.34,1.04,0.18,0,0,0,0.10,0.095,0.23),
+  ];
+}
+
+function riderBodyGeo(L){
+  return cached('wrb4|'+[L.horse,L.pinto?1:0,L.blanket,L.saddle,L.team].join('|'),()=>{
+    return mergeSmooth([...horseTorsoGeo(L.horse,L.pinto),...tackParts(L),...riderSeatedLowerParts(L)]);
+  });
+}
+
+function riderUpperGeo(L){
+  return cached('wru4|'+[L.armor,L.neck,L.hat,L.hatStyle,L.skin,L.team,L.boss?1:0,L.cmdr?1:0,L.isP?1:0,L.cid||''].join('|'),()=>{
+    const coat=L.armor,dark=shadeHex(coat,-0.16),shirt=L.team===1?'#2c1c16':'#c8b48c',gold='#d8b048';
+    const gs=[
+      // Tapered frontier duster coat & flaring coat-tails over saddle
+      loftTube([
+        {y:-0.08,z:-0.02,rx:0.26,ry:0.20,col:dark,belly:dark},
+        {y:0.12,z:0.0,rx:0.205,ry:0.155,col:coat,belly:dark},
+        {y:0.35,z:0.01,rx:0.228,ry:0.148,col:coat,belly:dark},
+        {y:0.51,z:0.01,rx:0.22,ry:0.14,col:coat,belly:dark},
+      ],10,true,true,'y'),
+      // Open duster front shirt panel
+      solidPart(G.box,shirt,0,0.34,0.142,0,0,0,0.14,0.34,0.032),
+      // Rounded shoulder yoke
+      solidPart(G.sph,coat,0.22,0.47,0.02,0,0,-0.22,0.11,0.085,0.13,dark),
+      solidPart(G.sph,coat,-0.22,0.47,0.02,0,0,0.22,0.11,0.085,0.13,dark),
+      // Neck, sculpted bandana neckerchief & head
+      solidPart(cyl(0.066,0.080,0.12,8),L.skin,0,0.56,0.01),
+      solidPart(G.box,L.neck,0,0.535,0.03,0,0,0,0.21,0.08,0.19),
+      solidPart(G.cone4,L.neck,0,0.47,0.15,Math.PI,0,0,0.12,0.12,0.045),
+      solidPart(G.sph10,L.skin,0,0.70,0.02,0,0,0,0.124,0.142,0.132),
+      solidPart(G.box,shadeHex(L.skin,-0.04),0,0.695,0.138,0.20,0,0,0.026,0.042,0.028),
+    ];
+    // Outlaw bandana mask + red sash bandolier vs lawman belt + sheriff star
+    if(L.team===1){
+      gs.push(
+        solidPart(G.box,'#c0241a',0,0.635,0.105,0,0,0,0.195,0.085,0.09),
+        solidPart(G.box,'#f2453a',0,0.32,0.148,0,0,0.58,0.055,0.52,0.025)
+      );
+    }else{
+      gs.push(solidPart(cyl(0.215,0.22,0.05,10),'#362418',0,0.13,0,0,0,0,1,1,0.78));
+      gs.push(solidPart(G.box,gold,0,0.13,0.17,0,0,0,0.07,0.06,0.03));
+    }
+    if(L.isP)gs.push(solidPart(G.box,'#e0bc4a',0.095,0.40,0.152,0,0,0.78,0.065,0.065,0.022));
+    // Western escort class signatures
+    if(L.cid==='wolf')gs.push(solidPart(G.box,'#5a5248',0,0.50,-0.11,0.12,0,0,0.45,0.15,0.13));
+    if(L.cid==='medic')gs.push(solidPart(G.box,'#f2efe6',-0.16,0.14,-0.18,0,0,0,0.18,0.16,0.10),solidPart(G.box,'#3c8c58',-0.16,0.14,-0.235,0,0,0,0.11,0.03,0.02));
+    const band=L.team===1?'#f2453a':(L.boss?'#d09a28':shadeHex(L.hat,-0.12));
+    gs.push(...headgearParts(L.hatStyle,L.hat,band,0.80));
+    if(L.boss||L.cmdr){
+      gs.push(
+        solidPart(G.box,'#dfd0a6',-0.15,0.92,-0.08,0.3,0,0.7,0.028,0.28,0.055),
+        solidPart(cyl(0.020,0.024,1.58,6),'#d4a017',-0.13,0.97,-0.17),
+        solidPart(G.box,L.boss?'#a81e16':'#d4a017',-0.13+0.22,1.54,-0.17,0,0,0,0.44,0.26,0.022)
+      );
+      if(L.boss)gs.push(solidPart(G.cone5,'#f0c44a',-0.13,1.84,-0.17,0,0,0,0.09,0.18,0.09));
+    }
+    return mergeSmooth(gs);
+  });
+}
+
+function armSleeveGeo(color,skin){
+  return cached('warm4|'+color+'|'+skin,()=>mergeSmooth([
+    solidPart(cap(0.060,0.22,7),color,0,0,0.14,Math.PI/2,0,0),
+    solidPart(cap(0.050,0.20,7),shadeHex(color,-0.10),0,0,0.34,Math.PI/2,0,0),
+    solidPart(G.sph,skin,0,0,0.48,0,0,0,0.052,0.050,0.056)
+  ]));
+}
+
+function isTwoHandedGun(kind){return kind==='rifle'||kind==='longrifle'||kind==='shotgun'||kind==='coach';}
+
 function makeRider3(r){
-const L=riderLook(r);
-const root=new T.Group();
-const tilt=new T.Group();tilt.rotation.order='YXZ';root.add(tilt);
-const body=mesh(riderBodyGeo(L));tilt.add(body);const lower=mesh(riderLowerGeo(L.team));tilt.add(lower);
-const legs=[];const lg=legGeo(L.horse,false),lgs=legGeo(L.horse,L.sock);
-for(const[x,z,front]of[[0.17,0.5,1],[-0.17,0.5,1],[0.17,-0.48,0],[-0.17,-0.48,0]]){
-const piv=new T.Group();piv.position.set(x,1.0,z);piv.add(mesh(front?lg:lgs));tilt.add(piv);legs.push(piv);}
-const upper=new T.Group();upper.position.set(0,1.5,0);tilt.add(upper);
-const um=mesh(riderUpperGeo(L));upper.add(um);
-const gun=mesh(gunGeo(L.weapon));gun.position.set(0.25,0.5,0.38);upper.add(gun);
-let wash=null;
-if(r.team===1){wash=new T.Mesh(flatDisc,new T.MeshBasicMaterial({map:washTex,color:'#e22c1c',transparent:true,opacity:0.32,depthWrite:false,fog:false}));
-wash.scale.set(4.2/K,1,4.2/K);wash.position.y=0.1;wash.renderOrder=1;root.add(wash);}
-let torch=null;
-if(look.night){torch=makeTorch(r.team===1);torch.position.set(-0.28,0.25,0.32);upper.add(torch);}
-const sc=K*L.scale;root.scale.set(sc,sc,sc);
-scene.add(root);
-const meshes=[body,lower,um,gun];legs.forEach(l=>meshes.push(l.children[0]));
-return{root,tilt,body,lower,legs,upper,gun,wash,torch,meshes,ghost:false,L,heading:yawOf(r.angle),kind:'rider'};}
+  const L=riderLook(r);
+  const root=new T.Group();
+  const tilt=new T.Group();tilt.rotation.order='YXZ';root.add(tilt);
+
+  const body=mesh(riderBodyGeo(L),smoothVcMat);tilt.add(body);
+  const mane=shadeHex(L.horse,-0.22);
+  const neck=new T.Group();neck.position.set(0,1.26,0.56);tilt.add(neck);
+  const neckMesh=mesh(horseNeckHeadGeo(L.horse,mane,true),smoothVcMat);neck.add(neckMesh);
+  const tail=new T.Group();tail.position.set(0,1.24,-0.82);tilt.add(tail);
+  const tailMesh=mesh(horseTailGeo(mane),smoothVcMat,false,true);tail.add(tailMesh);
+
+  const fuG=horseForeUpperGeo(L.horse),flG=horseForeLowerGeo(L.horse,false);
+  const huG=horseHindUpperGeo(L.horse),hlG=horseHindLowerGeo(L.horse,L.sock);
+  const l1fG=horseLegLod1Geo(L.horse,false,false),l1hG=horseLegLod1Geo(L.horse,L.sock,true);
+  const legs=[],lowers=[],lod1Legs=[];
+  const mounts=[[0.19,1.02,0.48,1],[-0.19,1.02,0.48,1],[0.20,1.04,-0.50,0],[-0.20,1.04,-0.50,0]];
+  const meshes=[body,neckMesh,tailMesh];
+  for(const[x,y,z,front]of mounts){
+    const piv=new T.Group();piv.position.set(x,y,z);
+    const upM=mesh(front?fuG:huG,smoothVcMat);piv.add(upM);meshes.push(upM);
+    const loPiv=new T.Group();loPiv.position.set(0,front?-0.46:-0.48,front?0.02:-0.08);
+    const loM=mesh(front?flG:hlG,smoothVcMat,false,true);loPiv.add(loM);piv.add(loPiv);meshes.push(loM);
+    const l1M=mesh(front?l1fG:l1hG,smoothVcMat);l1M.visible=false;piv.add(l1M);meshes.push(l1M);
+    tilt.add(piv);legs.push(piv);lowers.push(loPiv);lod1Legs.push(l1M);
+  }
+
+  const upper=new T.Group();upper.position.set(0,1.55,-0.02);tilt.add(upper);
+  const um=mesh(riderUpperGeo(L),smoothVcMat);upper.add(um);meshes.push(um);
+
+  // Articulated right-shoulder firing arm + sculpted gun & left-shoulder rein/foregrip arm
+  const gunArm=new T.Group();gunArm.position.set(0.21,0.43,0.03);upper.add(gunArm);
+  const gaMesh=mesh(armSleeveGeo(L.armor,L.skin),smoothVcMat);gunArm.add(gaMesh);meshes.push(gaMesh);
+  const gun=mesh(gunGeo(L.weapon),smoothVcMat);gun.position.set(-0.02,0.015,0.40);gunArm.add(gun);meshes.push(gun);
+
+  const reinArm=mesh(armSleeveGeo(shadeHex(L.armor,-0.04),L.skin),smoothVcMat,false,true);
+  reinArm.position.set(-0.21,0.43,0.03);
+  reinArm.rotation.set(isTwoHandedGun(L.weapon)?-0.06:0.46,isTwoHandedGun(L.weapon)?0.68:0.32,0);
+  upper.add(reinArm);meshes.push(reinArm);
+
+  let wash=null;
+  if(r.team===1){
+    wash=new T.Mesh(flatDisc,new T.MeshBasicMaterial({map:washTex,color:'#e22c1c',transparent:true,opacity:0.32,depthWrite:false,fog:false}));
+    wash.scale.set(4.2/K,1,4.2/K);wash.position.y=0.1;wash.renderOrder=1;root.add(wash);
+  }
+  let torch=null;
+  if(look.night){torch=makeTorch(r.team===1);torch.position.set(-0.28,0.28,0.28);upper.add(torch);}
+  const sc=K*L.scale;root.scale.set(sc,sc,sc);
+  scene.add(root);
+  return{root,tilt,body,lower:um,neck,tail,legs,lowers,lod1Legs,upper,gunArm,reinArm,gun,wash,torch,meshes,ghost:false,lod:0,_gunKind:L.weapon,L,heading:yawOf(r.angle),kind:'rider'};
+}
+
+function setRiderLOD(m,lod){
+  if(m.lod===lod)return;
+  m.lod=lod;
+  const hi=(lod===0);
+  for(let i=0;i<4;i++){
+    m.legs[i].children[0].visible=hi;
+    m.lowers[i].visible=hi;
+    m.lod1Legs[i].visible=!hi;
+  }
+  if(m.reinArm)m.reinArm.visible=hi;
+}
+
+/* Biomechanical horse gait + 2-segment leg articulation + hoof-strike dust hook */
+function animateHorseRig(m,ph,sp,gait,turnRate,accel,dt,grazing,isPlayer,x,y,g,ang){
+  const trotB=clamp((sp-0.4)/1.6,0,1)*(1-clamp((sp-3.0)/1.4,0,1));
+  const galB=clamp((sp-2.6)/1.6,0,1);
+  const wB=clamp(1-trotB-galB,0,1)*clamp(sp/0.4,0,1);
+  const oWalk=[0,Math.PI,Math.PI*1.5,Math.PI*0.5];
+  const oTrot=[0,Math.PI,Math.PI,0];
+  const oGal =[0,0.62,Math.PI*1.16,Math.PI*1.78];
+  const L=m.legs,Lo=m.lowers;
+  const amp=(0.36*wB+0.62*trotB+0.88*galB)*(gait>0.02?1:0);
+  let hoofHit=false;
+  for(let i=0;i<4;i++){
+    const front=(i<2);
+    const off=oWalk[i]*wB+oTrot[i]*trotB+oGal[i]*galB;
+    const p=ph+off;
+    const sn=Math.sin(p),cs=Math.cos(p);
+    L[i].rotation.x=-sn*amp;
+    if(m.lod===0){
+      if(front){
+        const flex=Math.max(0,cs)*(0.38*wB+0.78*trotB+1.22*galB);
+        Lo[i].rotation.x=0.03+flex*gait;
+      }else{
+        const flex=Math.max(0,cs)*(0.28*wB+0.55*trotB+0.82*galB);
+        Lo[i].rotation.x=-0.04-flex*gait;
+      }
+    }
+    if(cs<-0.92&&gait>0.25)hoofHit=true;
+  }
+  const bounce=Math.abs(Math.sin(ph))*(0.025*wB+0.065*trotB+0.115*galB);
+  m.tilt.position.y=bounce;
+  const rock=Math.sin(ph-0.5)*(0.015*wB+0.03*trotB+0.075*galB);
+  m.lean=lerp(m.lean||0,clamp(turnRate*0.022,-0.22,0.22)*gait,Math.min(1,dt*7));
+  m.tilt.rotation.z=-m.lean;
+  if(m.neck){
+    const wantNeck=grazing?0.88:(galB*0.26+trotB*0.05-Math.sin(ph-0.4)*(0.04+galB*0.08));
+    m.neck.rotation.x=lerp(m.neck.rotation.x,wantNeck,Math.min(1,dt*8));
+    m.neck.rotation.y=lerp(m.neck.rotation.y,clamp(-turnRate*0.08,-0.26,0.26),Math.min(1,dt*6));
+  }
+  if(m.tail){
+    m.tail.rotation.x=lerp(m.tail.rotation.x,-0.08-galB*0.52-trotB*0.22+Math.sin(ph*0.9)*0.08*gait,Math.min(1,dt*7));
+    m.tail.rotation.z=lerp(m.tail.rotation.z,clamp(turnRate*0.18,-0.45,0.45)+Math.sin(ph*0.4)*0.08,Math.min(1,dt*6));
+  }
+  if(hoofHit&&gait>0.3&&x!==undefined&&typeof puffs!=='undefined'&&Math.random()<(isPlayer?0.6:0.22)){
+    const bx=x-Math.cos(ang)*10,by=y-Math.sin(ang)*10;
+    puffs.spawn(X(bx)+R(-0.25,0.25),g+0.18,X(by)+R(-0.25,0.25),R(-0.5,0.5),R(0.3,0.9),R(-0.5,0.5),R(0.75,1.25),R(1.6,2.8),R(0.65,1.15),dustCol,0.26,1.2,0);
+  }
+  return{bounce,rock,galB};
+}
+
 const torchFlameMat=new T.MeshBasicMaterial({color:new T.Color(5,2.2,0.6)});
 const glowMatF=new T.SpriteMaterial({map:radialTex([[0,'rgba(255,200,120,1)'],[0.35,'rgba(255,140,50,0.45)'],[1,'rgba(255,90,20,0)']]),blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false});
 const glowMatH=new T.SpriteMaterial({map:radialTex([[0,'rgba(255,150,100,1)'],[0.35,'rgba(240,80,40,0.45)'],[1,'rgba(200,40,10,0)']]),blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false});
@@ -7780,10 +8332,26 @@ g.userData.flame=fl;g.userData.glow=sp;return g;}
 /* ---------- loose horses, wolves, foxes, the eagle, oxen ---------- */
 function makeHorse3(coat){
 const root=new T.Group();const tilt=new T.Group();tilt.rotation.order='YXZ';root.add(tilt);
-const body=mesh(cached('wh|'+coat,()=>merge(horseParts(coat,shadeHex(coat,-0.2),false))));tilt.add(body);
-const legs=[];const lg=legGeo(coat,false);
-for(const[x,z]of[[0.17,0.5],[-0.17,0.5],[0.17,-0.48],[-0.17,-0.48]]){const piv=new T.Group();piv.position.set(x,1.0,z);piv.add(mesh(lg));tilt.add(piv);legs.push(piv);}
-root.scale.setScalar(K*0.92);scene.add(root);return{root,tilt,legs,body,kind:'horse',meshes:[body,...legs.map(l=>l.children[0])]};}
+const body=mesh(cached('wwh4|'+coat,()=>mergeSmooth(horseTorsoGeo(coat,false))),smoothVcMat);tilt.add(body);
+const mane=shadeHex(coat,-0.22);
+const neck=new T.Group();neck.position.set(0,1.26,0.56);tilt.add(neck);
+const neckMesh=mesh(horseNeckHeadGeo(coat,mane,false),smoothVcMat);neck.add(neckMesh);
+const tail=new T.Group();tail.position.set(0,1.24,-0.82);tilt.add(tail);
+const tailMesh=mesh(horseTailGeo(mane),smoothVcMat,false,true);tail.add(tailMesh);
+const fuG=horseForeUpperGeo(coat),flG=horseForeLowerGeo(coat,false);
+const huG=horseHindUpperGeo(coat),hlG=horseHindLowerGeo(coat,false);
+const l1fG=horseLegLod1Geo(coat,false,false),l1hG=horseLegLod1Geo(coat,false,true);
+const legs=[],lowers=[],lod1Legs=[],meshes=[body,neckMesh,tailMesh];
+for(const[x,y,z,front]of[[0.19,1.02,0.48,1],[-0.19,1.02,0.48,1],[0.20,1.04,-0.50,0],[-0.20,1.04,-0.50,0]]){
+  const piv=new T.Group();piv.position.set(x,y,z);
+  const upM=mesh(front?fuG:huG,smoothVcMat);piv.add(upM);meshes.push(upM);
+  const loPiv=new T.Group();loPiv.position.set(0,front?-0.46:-0.48,front?0.02:-0.08);
+  const loM=mesh(front?flG:hlG,smoothVcMat,false,true);loPiv.add(loM);piv.add(loPiv);meshes.push(loM);
+  const l1M=mesh(front?l1fG:l1hG,smoothVcMat);l1M.visible=false;piv.add(l1M);meshes.push(l1M);
+  tilt.add(piv);legs.push(piv);lowers.push(loPiv);lod1Legs.push(l1M);
+}
+root.scale.setScalar(K*0.92);scene.add(root);
+return{root,tilt,neck,tail,legs,lowers,lod1Legs,body,lod:0,kind:'horse',meshes};}
 function makeWolf3(fur,carry){
 const root=new T.Group();
 const dark=shadeHex(fur,-0.12);
@@ -7981,10 +8549,20 @@ case'ash':puffs.spawn(x+R(-3,3),g+R(1,6),z+R(-3,3),R(-0.6,0.6),R(-0.4,0.6),R(-0.
    SYNC — every frame, each thing in the game gets its 3D stand-in
    ===================================================================== */
 const tracked=new Map();let frameNo=0;
-window.__outlawSwapGun=function(r){try{const m=tracked.get(r);if(!m||!m.gun||!m.upper)return false;const want=weaponKind(r);if(m._gunKind===want)return true;const ng=mesh(gunGeo(want));ng.position.set(0.25,0.5,0.38);const old=m.gun,ix=m.meshes.indexOf(old);m.upper.remove(old);m.upper.add(ng);if(ix>=0)m.meshes[ix]=ng;else m.meshes.push(ng);m.gun=ng;m._gunKind=want;return true;}catch(e){return false;}};
-window.__outlawGun3D=function(){try{const m=tracked.get(player);return m?{kind:m._gunKind||null,meshOK:!!(m.gun&&m.meshes.includes(m.gun)),inUpper:!!(m.upper&&m.gun&&m.gun.parent===m.upper)}:null;}catch(e){return null;}};
-const sharedMats=new Set([vcMat,ghostMat,torchFlameMat,glowMatF,glowMatH,groundMat]);
-function sharedGeo(g){if(g===flatDisc||g===tracerGeo||g===dynGeo)return true;for(const v of geoCache.values())if(v===g)return true;for(const k in DECOR_GEO)if(DECOR_GEO[k]===g)return true;for(const k in cylCache)if(cylCache[k]===g)return true;return false;}
+window.__outlawSwapGun=function(r){try{
+  const m=tracked.get(r);if(!m||!m.gun||!m.gunArm||!m.upper)return false;
+  const want=weaponKind(r);if(m._gunKind===want)return true;
+  const ng=mesh(gunGeo(want),m.ghost?ghostSmoothMat:smoothVcMat);
+  ng.position.set(-0.02,0.015,0.40);
+  const old=m.gun,ix=m.meshes.indexOf(old);
+  m.gunArm.remove(old);m.gunArm.add(ng);
+  if(ix>=0)m.meshes[ix]=ng;else m.meshes.push(ng);
+  if(m.reinArm){const th=isTwoHandedGun(want);m.reinArm.rotation.set(th?-0.06:0.46,th?0.68:0.32,0);}
+  m.gun=ng;m._gunKind=want;return true;
+}catch(e){return false;}};
+window.__outlawGun3D=function(){try{const m=tracked.get(player);return m?{kind:m._gunKind||null,meshOK:!!(m.gun&&m.meshes.includes(m.gun)),inUpper:!!(m.upper&&m.gun&&(m.gun.parent===m.gunArm||m.gun.parent===m.upper))}:null;}catch(e){return null;}};
+const sharedMats=new Set([vcMat,smoothVcMat,ghostMat,ghostSmoothMat,torchFlameMat,glowMatF,glowMatH,groundMat]);
+function sharedGeo(g){return g===flatDisc||g===tracerGeo||g===dynGeo||sharedGeoSet.has(g);}
 function disposeRoot(root){scene.remove(root);root.traverse(o=>{
 if(o.geometry&&!sharedGeo(o.geometry))o.geometry.dispose();
 if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)if(!sharedMats.has(m))m.dispose();}});}
@@ -7996,85 +8574,105 @@ for(const k in tracerPool)tracerPool[k].forEach(t=>{scene.remove(t);});}
 
 /* ---------- riders: tracked models, ghosting, death and runaway horses ---------- */
 const corpses=[],runaways=[];
-function setGhost(m,on){if(m.ghost===on)return;m.ghost=on;for(const ms of m.meshes)ms.material=on?ghostMat:vcMat;if(m.wash)m.wash.material.opacity=on?0.08:0.32;}
+function setGhost(m,on){if(m.ghost===on)return;m.ghost=on;const nm=on?(m.kind==='rider'?ghostSmoothMat:ghostMat):(m.kind==='rider'?smoothVcMat:vcMat);for(const ms of m.meshes)ms.material=nm;if(m.wash)m.wash.material.opacity=on?0.08:0.32;}
 function syncRider(r,dt,now){
   const m=track(r,makeRider3);
-const x=r.pos.x,y=r.pos.y;const g=gY(x,y);
-m.root.position.set(X(x),g,X(y));
-const yaw=yawOf(r.angle);
-const turn=Math.atan2(Math.sin(yaw-m.heading),Math.cos(yaw-m.heading));m.heading=yaw;
-m.root.rotation.y=yaw;
-const sp=r.vel.mag();const gait=clamp(sp/4.2,0,1);
-const accelTarget=clamp((sp-(m.prevSp===undefined?sp:m.prevSp))/Math.max(0.001,dt)/Math.max(0.1,r.maxSpeed),-1,1);
-m.prevSp=sp;m.accel=lerp(m.accel||0,accelTarget,Math.min(1,dt*4));
-const ph=r.gallopPhase*1.15;
-m.tilt.position.y=Math.abs(Math.sin(ph))*0.07*gait;
-const sl=slopeAlong(x,y,Math.cos(r.angle),Math.sin(r.angle))*HV;
-m.tilt.rotation.x=clamp(-Math.atan(sl),-0.32,0.32)-m.accel*0.045;
-m.lean=lerp(m.lean||0,clamp(turn/Math.max(dt,0.001)*0.02,-0.2,0.2)*gait,Math.min(1,dt*6));m.tilt.rotation.z=-m.lean;
-const a=0.8*gait,L=m.legs;
-L[0].rotation.x=Math.sin(ph)*a;L[1].rotation.x=Math.sin(ph+0.6)*a;L[2].rotation.x=Math.sin(ph+Math.PI)*a;L[3].rotation.x=Math.sin(ph+Math.PI+0.6)*a;
-let aimRel=-(r.aimAngle-r.angle);aimRel=Math.atan2(Math.sin(aimRel),Math.cos(aimRel));
-m.upper.rotation.y=aimRel;
-let kick=Math.max(0,1-(now-(r.lastShot||0))/(r.isPlayer?150:120));kick*=kick;
-if(r.hitT>0)r.hitT=Math.max(0,r.hitT-dt*5.5);const fl=r.hitT||0;
-m.gun.position.z=0.38-kick*0.2;m.gun.position.y=0.5+kick*0.07;
-m.upper.rotation.x=Math.sin(ph*2)*0.035*gait+0.12*gait-kick*0.17-fl*0.32;
-m.upper.rotation.z=fl*0.22*(r.pref<0.5?1:-1)-m.lean*0.22;
-m.tilt.rotation.x+=Math.sin(ph)*0.055*gait;
-riderDust(r,x,y,g,sp,dt);
-m.hx=r.hitDX||0;m.hy=r.hitDY||0;m.blast=!!r.blast;
-setGhost(m,!!(r.isHidden&&!r.isPlayer));
-if(m.torch){const f=0.8+0.2*Math.sin(now*0.021+r.pref*23)+0.1*Math.sin(now*0.047+r.pref*11);m.torch.userData.flame.scale.set(f,f*1.1,f);m.torch.userData.glow.scale.set(1.3*f,1.3*f,1);}
-m.vx=r.vel.x;m.vy=r.vel.y;m.team=r.team;m.hp=r.health;m.isPlayer=r.isPlayer;}
+  const x=r.pos.x,y=r.pos.y,g=gY(x,y);
+  m.root.position.set(X(x),g,X(y));
+  const yaw=yawOf(r.angle);
+  const turn=Math.atan2(Math.sin(yaw-m.heading),Math.cos(yaw-m.heading));
+  const turnRate=turn/Math.max(dt,0.001);
+  m.heading=yaw;m.root.rotation.y=yaw;
+  // Smart LOD: Player & Bosses always full detail; cap remaining LOD0 riders (5 on Low, 10 on Med/High)
+  const dCam=player?Math.hypot(x-player.pos.x,y-player.pos.y):0;
+  const maxLod0=cfg.q===0?5:RIG_CFG.lod0MaxCount;
+  const useLod0=r.isPlayer||r.isBoss||(dCam<(cfg.q===0?340:RIG_CFG.lod0MaxDist)&&lod0Used<maxLod0);
+  if(useLod0&&!r.isPlayer&&!r.isBoss)lod0Used++;
+  setRiderLOD(m,useLod0?0:1);
+  const sp=r.vel.mag(),gait=clamp(sp/4.2,0,1);
+  const accelTarget=clamp((sp-(m.prevSp===undefined?sp:m.prevSp))/Math.max(0.001,dt)/Math.max(0.1,r.maxSpeed),-1,1);
+  m.prevSp=sp;m.accel=lerp(m.accel||0,accelTarget,Math.min(1,dt*4));
+  const ph=r.gallopPhase*1.15;
+  const gm=animateHorseRig(m,ph,sp,gait,turnRate,m.accel,dt,false,r.isPlayer,x,y,g,r.angle);
+  const sl=slopeAlong(x,y,Math.cos(r.angle),Math.sin(r.angle))*HV;
+  m.tilt.rotation.x=clamp(-Math.atan(sl),-0.30,0.30)-m.accel*0.045+gm.rock;
+  let aimRel=-(r.aimAngle-r.angle);aimRel=Math.atan2(Math.sin(aimRel),Math.cos(aimRel));
+  const twist=clamp(aimRel,-1.72,1.72);
+  m.upper.rotation.y=lerp(m.upper.rotation.y,twist,Math.min(1,dt*14));
+  const braceDrop=(r.isPlayer&&isBracing)?0.12:0;
+  const braceLean=(r.isPlayer&&isBracing)?0.30:0;
+  m.upper.position.y=1.55-gm.bounce*0.62*gm.galB-braceDrop;
+  const sinceShot=now-(r.lastShot||0);
+  let kick=Math.max(0,1-sinceShot/(r.isPlayer?150:120));kick*=kick;
+  if(r.hitT>0)r.hitT=Math.max(0,r.hitT-dt*5.5);const fl=r.hitT||0;
+  m.upper.rotation.x=0.12*gait+braceLean-kick*0.14-fl*0.30-gm.rock*0.45;
+  m.upper.rotation.z=fl*0.22*(r.pref<0.5?1:-1)-m.lean*0.26+(Math.abs(twist)>1.1?Math.sign(twist)*0.09:0);
+  if(m.gunArm){
+    const ch=(r.isPlayer&&input.fire.active&&fireModeIs()==='hold')?clamp(heldMs()/chargeMs(),0,1):0;
+    m.gunArm.rotation.x=-0.06-ch*0.08-kick*0.26;
+    m.gun.position.z=0.40-kick*0.14;
+  }
+  if(m.lod===0&&sp>1.6)riderDust(r,x,y,g,sp,dt);
+  m.hx=r.hitDX||0;m.hy=r.hitDY||0;m.blast=!!r.blast;
+  setGhost(m,!!(r.isHidden&&!r.isPlayer));
+  if(m.torch){const f=0.8+0.2*Math.sin(now*0.021+r.pref*23)+0.1*Math.sin(now*0.047+r.pref*11);m.torch.userData.flame.scale.set(f,f*1.1,f);m.torch.userData.glow.scale.set(1.3*f,1.3*f,1);}
+  m.vx=r.vel.x;m.vy=r.vel.y;m.team=r.team;m.hp=r.health;m.isPlayer=r.isPlayer;
+}
+
 function riderGone(m){
-const r=m.obj;
-if(!(r.health<=0)||m.isPlayer){disposeRoot(m.root);return;}
-/* the rider pitches out of the saddle; the horse bolts */
-const body=new T.Group();body.rotation.order='YXZ';m.tilt.updateWorldMatrix(true,true);
-body.position.copy(m.root.position);body.rotation.y=m.root.rotation.y;body.scale.copy(m.root.scale);scene.add(body);
-body.attach(m.lower);body.attach(m.upper);if(m.torch)m.torch.visible=false;
-if(m.wash)m.wash.visible=false;
-const hl=Math.hypot(m.hx||0,m.hy||0)||1,kn=(m.hx||m.hy)?(m.blast?9:3.2):0;
-corpses.push({g:body,vx:(m.vx||0)*0.5*S*60+(m.hx||0)/hl*kn,vz:(m.vy||0)*0.5*S*60+(m.hy||0)/hl*kn,t:0,spin:Math.random()<0.5?-1:1,hop:m.blast?2.6:0.55});
-for(let q=0;q<(m.blast?10:4);q++)puffs.spawn(body.position.x,body.position.y+1.5,body.position.z,R(-2,2),R(0.5,2.5),R(-2,2),R(0.9,1.5),2.2,R(0.6,1.1),dustCol,0.35,1.5,0);
-const sp=Math.hypot(m.vx||0,m.vy||0);const run=Math.max(3.5,sp)*S*60;
-const dir=sp>0.2?Math.atan2(m.vy,m.vx):Math.random()*6.28;
-runaways.push({m,vx:Math.cos(dir)*run,vz:Math.sin(dir)*run,t:0,fade:null});}
+  const r=m.obj;
+  if(!(r.health<=0)||m.isPlayer){disposeRoot(m.root);return;}
+  const body=new T.Group();body.rotation.order='YXZ';
+  body.position.copy(m.root.position);body.rotation.y=m.root.rotation.y;body.scale.copy(m.root.scale);scene.add(body);
+  body.attach(m.upper);if(m.torch)m.torch.visible=false;if(m.wash)m.wash.visible=false;
+  const hl=Math.hypot(m.hx||0,m.hy||0)||1,kn=(m.hx||m.hy)?(m.blast?9:3.2):0;
+  corpses.push({g:body,vx:(m.vx||0)*0.5*S*60+(m.hx||0)/hl*kn,vz:(m.vy||0)*0.5*S*60+(m.hy||0)/hl*kn,t:0,spin:Math.random()<0.5?-1:1,hop:m.blast?2.6:0.55});
+  for(let q=0;q<(m.blast?10:4);q++)puffs.spawn(body.position.x,body.position.y+1.5,body.position.z,R(-2,2),R(0.5,2.5),R(-2,2),R(0.9,1.5),2.2,R(0.6,1.1),dustCol,0.35,1.5,0);
+  const sp=Math.hypot(m.vx||0,m.vy||0),run=Math.max(3.8,sp)*S*60;
+  const dir=sp>0.2?Math.atan2(m.vy,m.vx):Math.random()*6.28;
+  runaways.push({m,vx:Math.cos(dir)*run,vz:Math.sin(dir)*run,t:0,fade:null});
+}
+
 function animDead(dt){
-for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;const k=Math.min(1,c.t/0.55);
-if(c.t<0.65){c.g.position.x+=c.vx*dt;c.g.position.z+=c.vz*dt;c.vx*=0.95;c.vz*=0.95;
-c.g.rotation.x=-1.45*k-(c.hop>1?k*Math.PI*2:0);c.g.rotation.z=c.spin*0.3*k;
-c.g.position.y=gY(c.g.position.x/S,c.g.position.z/S)-0.95*K*k+(c.hop||0)*Math.sin(Math.PI*Math.min(1,c.t/0.62));
-if(c.t+dt>=0.65)for(let q=0;q<7;q++)puffs.spawn(c.g.position.x,c.g.position.y+1.2,c.g.position.z,R(-1.5,1.5),R(0.2,1),R(-1.5,1.5),R(1,1.6),2.5,R(1,1.6),dustCol,0.42,1.5,0);}
-else if(c.t>7){c.g.position.y-=dt*0.5;if(c.t>9.5){disposeRoot(c.g);corpses.splice(i,1);}}}
-for(let i=runaways.length-1;i>=0;i--){const h=runaways[i];h.t+=dt;const m=h.m;
-m.root.position.x+=h.vx*dt;m.root.position.z+=h.vz*dt;
-const px=m.root.position.x/S,py=m.root.position.z/S;m.root.position.y=gY(px,py);
-m.root.rotation.y=Math.atan2(h.vx,h.vz);
-const ph=(m.phase=(m.phase||0)+dt*11);const L=m.legs;
-L[0].rotation.x=Math.sin(ph)*0.8;L[1].rotation.x=Math.sin(ph+0.6)*0.8;L[2].rotation.x=Math.sin(ph+Math.PI)*0.8;L[3].rotation.x=Math.sin(ph+Math.PI+0.6)*0.8;
-m.tilt.position.y=Math.abs(Math.sin(ph))*0.07;
-if(Math.random()<dt*14)puffs.spawn(m.root.position.x,m.root.position.y+0.3,m.root.position.z,R(-0.5,0.5),R(0.3,0.8),R(-0.5,0.5),R(0.9,1.4),2,R(0.6,1),dustCol,0.28,1.4,0);
-if(h.t>2.2){if(!h.fade){h.fade=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.88,transparent:true,opacity:1,depthWrite:false});
-m.body.material=h.fade;m.legs.forEach(l=>l.children[0].material=h.fade);if(m.wash)m.wash.visible=false;}
-h.fade.opacity=Math.max(0,1-(h.t-2.2)/1.2);
-if(h.t>3.4){disposeRoot(m.root);runaways.splice(i,1);}}}}
+  for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;const k=Math.min(1,c.t/0.55);
+    if(c.t<0.65){c.g.position.x+=c.vx*dt;c.g.position.z+=c.vz*dt;c.vx*=0.95;c.vz*=0.95;
+      c.g.rotation.x=-1.45*k-(c.hop>1?k*Math.PI*2:0);c.g.rotation.z=c.spin*0.3*k;
+      c.g.position.y=gY(c.g.position.x/S,c.g.position.z/S)-0.95*K*k+(c.hop||0)*Math.sin(Math.PI*Math.min(1,c.t/0.62));
+      if(c.t+dt>=0.65)for(let q=0;q<7;q++)puffs.spawn(c.g.position.x,c.g.position.y+1.2,c.g.position.z,R(-1.5,1.5),R(0.2,1),R(-1.5,1.5),R(1,1.6),2.5,R(1,1.6),dustCol,0.42,1.5,0);}
+    else if(c.t>7){c.g.position.y-=dt*0.5;if(c.t>9.5){disposeRoot(c.g);corpses.splice(i,1);}}}
+  for(let i=runaways.length-1;i>=0;i--){const h=runaways[i];h.t+=dt;const m=h.m;
+    m.root.position.x+=h.vx*dt;m.root.position.z+=h.vz*dt;
+    const px=m.root.position.x/S,py=m.root.position.z/S;m.root.position.y=gY(px,py);
+    m.root.rotation.y=Math.atan2(h.vx,h.vz);
+    const ph=(m.phase=(m.phase||0)+dt*11.5);
+    animateHorseRig(m,ph,5.0,1.0,0,0,dt,false,false,px,py,m.root.position.y,Math.atan2(h.vz,h.vx));
+    if(h.t>2.2){
+      if(!h.fade){
+        h.fade=new T.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:0.65,transparent:true,opacity:1,depthWrite:false});
+        for(const ms of m.meshes)if(ms)ms.material=h.fade;
+        if(m.wash)m.wash.visible=false;
+      }
+      h.fade.opacity=Math.max(0,1-(h.t-2.2)/1.2);
+      if(h.t>3.4){h.fade.dispose();h.fade=null;disposeRoot(m.root);runaways.splice(i,1);}
+    }
+  }
+}
 
 /* ---------- beasts ---------- */
 function legSwing(legs,ph,a){legs[0].rotation.x=Math.sin(ph)*a;legs[1].rotation.x=Math.sin(ph+Math.PI)*a;legs[2].rotation.x=Math.sin(ph+Math.PI)*a;legs[3].rotation.x=Math.sin(ph)*a;}
 function syncWolf(w,fur,carry){const m=track(w,()=>makeWolf3(fur,carry));
-const x=w.pos?w.pos.x:w.x,y=w.pos?w.pos.y:w.y;
-m.root.position.set(X(x),gY(x,y),X(y));m.root.rotation.y=yawOf(w.angle);
-const ph=(w.gallopPhase!==undefined?w.gallopPhase:w.phase)*1.3;legSwing(m.legs,ph,0.7);
-if(m.coin)m.coin.visible=!!w.carry;}
-function syncHerdHorse(h){const m=track(h,()=>makeHorse3(h.coat));
-m.root.position.set(X(h.x),gY(h.x,h.y),X(h.y));m.root.rotation.y=yawOf(h.angle);
-const gait=clamp(h.sp/4,0,1);const ph=h.phase*1.15;
-const L=m.legs,a=0.8*gait;L[0].rotation.x=Math.sin(ph)*a;L[1].rotation.x=Math.sin(ph+0.6)*a;L[2].rotation.x=Math.sin(ph+Math.PI)*a;L[3].rotation.x=Math.sin(ph+Math.PI+0.6)*a;
-m.tilt.position.y=Math.abs(Math.sin(ph))*0.06*gait;
-/* grazing horses put their heads down */
-m.tilt.rotation.x=h.sp<0.2?0.08:0;}
+  const x=w.pos?w.pos.x:w.x,y=w.pos?w.pos.y:w.y;
+  m.root.position.set(X(x),gY(x,y),X(y));m.root.rotation.y=yawOf(w.angle);
+  const ph=(w.gallopPhase!==undefined?w.gallopPhase:w.phase)*1.3;legSwing(m.legs,ph,0.7);
+  if(m.coin)m.coin.visible=!!w.carry;}
+function syncHerdHorse(h,dt){const m=track(h,()=>makeHorse3(h.coat));
+  m.root.position.set(X(h.x),gY(h.x,h.y),X(h.y));
+  const yaw=yawOf(h.angle);const turn=Math.atan2(Math.sin(yaw-(m.heading||yaw)),Math.cos(yaw-(m.heading||yaw)));
+  m.heading=yaw;m.root.rotation.y=yaw;
+  const dCam=player?Math.hypot(h.x-player.pos.x,h.y-player.pos.y):0;
+  setRiderLOD(m,dCam<(cfg.q===0?320:520)?0:1);
+  const gait=clamp(h.sp/4,0,1),ph=h.phase*1.15;
+  animateHorseRig(m,ph,h.sp,gait,turn/Math.max(dt||0.016,0.001),0,dt||0.016,h.sp<0.22,false,h.x,h.y,m.root.position.y,h.angle);}
 function syncFox(f){const m=track(f,makeFox3);m.root.position.set(X(f.x),gY(f.x,f.y),X(f.y));m.root.rotation.y=yawOf(f.angle);m.body.position.y=Math.abs(Math.sin(f.phase*2))*0.03;}
 function syncEagle(e,time){const m=track(e,makeEagle3);
 const g=gY(player?player.pos.x:0,player?player.pos.y:0);
@@ -8292,7 +8890,7 @@ puffs.shift(dx,dz);glows.shift(dx,dz);camYSmooth=null;}
 let lastNow=0;
 function frame(time){
 const now=performance.now();const live=gameState===STATE.PLAYING;const dt=clamp((now-(lastNow||now))/1000,0,0.05)*(live?timeScale:1);lastNow=now;
-frameNo++;
+frameNo++;lod0Used=0;
 if(caravanDist!==lastCaravanDist){onShift(caravanDist-lastCaravanDist);lastCaravanDist=caravanDist;}
 updateCamera(dt);
 if(boltT>0){sun.intensity+=boltT*8;hemi.intensity+=boltT*2.2;boltT=Math.max(0,boltT-Math.max(dt,0.004)*4);}
@@ -8520,13 +9118,30 @@ function outfitPreviewLook(spec){
 }
 function outfitPreviewModel(L){
  const root=new T.Group(),tilt=new T.Group();tilt.rotation.order='YXZ';root.add(tilt);
- tilt.add(mesh(riderBodyGeo(L)));tilt.add(mesh(riderLowerGeo(0)));
- const lg=legGeo(L.horse,false);
- for(const[x,z]of[[0.17,0.5],[-0.17,0.5],[0.17,-0.48],[-0.17,-0.48]]){
-  const piv=new T.Group();piv.position.set(x,1.0,z);piv.add(mesh(lg));tilt.add(piv);}
- const upper=new T.Group();upper.position.set(0,1.5,0);tilt.add(upper);
- upper.add(mesh(riderUpperGeo(L)));
- const gun=mesh(gunGeo(L.weapon));gun.position.set(0.25,0.5,0.38);upper.add(gun);
+ tilt.add(mesh(riderBodyGeo(L),smoothVcMat));
+ const mane=shadeHex(L.horse,-0.22);
+ const neck=new T.Group();neck.position.set(0,1.26,0.56);neck.rotation.x=0.14;tilt.add(neck);
+ neck.add(mesh(horseNeckHeadGeo(L.horse,mane,true),smoothVcMat));
+ const tail=new T.Group();tail.position.set(0,1.24,-0.82);tail.rotation.x=-0.34;tilt.add(tail);
+ tail.add(mesh(horseTailGeo(mane),smoothVcMat,false,true));
+ const fuG=horseForeUpperGeo(L.horse),flG=horseForeLowerGeo(L.horse,false);
+ const huG=horseHindUpperGeo(L.horse),hlG=horseHindLowerGeo(L.horse,false);
+ const poses=[[-0.50,0.85],[0.18,0.06],[0.26,-0.28],[-0.42,-0.68]];
+ [[0.19,1.02,0.48,1],[-0.19,1.02,0.48,1],[0.20,1.04,-0.50,0],[-0.20,1.04,-0.50,0]].forEach(([x,y,z,front],idx)=>{
+  const piv=new T.Group();piv.position.set(x,y,z);piv.rotation.x=poses[idx][0];
+  piv.add(mesh(front?fuG:huG,smoothVcMat));
+  const lo=new T.Group();lo.position.set(0,front?-0.46:-0.48,front?0.02:-0.08);lo.rotation.x=poses[idx][1];
+  lo.add(mesh(front?flG:hlG,smoothVcMat,false,true));piv.add(lo);tilt.add(piv);
+ });
+ const upper=new T.Group();upper.position.set(0,1.55,-0.02);upper.rotation.y=-0.18;upper.rotation.x=0.05;tilt.add(upper);
+ upper.add(mesh(riderUpperGeo(L),smoothVcMat));
+ const gunArm=new T.Group();gunArm.position.set(0.21,0.43,0.03);gunArm.rotation.x=-0.08;upper.add(gunArm);
+ gunArm.add(mesh(armSleeveGeo(L.armor,L.skin),smoothVcMat));
+ const gun=mesh(gunGeo(L.weapon),smoothVcMat);gun.position.set(-0.02,0.015,0.40);gunArm.add(gun);
+ const reinArm=mesh(armSleeveGeo(shadeHex(L.armor,-0.04),L.skin),smoothVcMat,false,true);
+ reinArm.position.set(-0.21,0.43,0.03);
+ reinArm.rotation.set(isTwoHandedGun(L.weapon)?-0.06:0.46,isTwoHandedGun(L.weapon)?0.68:0.32,0);
+ upper.add(reinArm);
  const sc=K*L.scale;root.scale.set(sc,sc,sc);
  return root;
 }
