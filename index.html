@@ -2463,9 +2463,23 @@ function accentForTheme(hex){return themeMode()==='light'?shade(hex,-34):hex;}
 
 /* ================= MUSIC — layered frontier sequencer ================= */
 const SCALE=[0,3,5,7,10,12,15,17];
+const OST_TRACKS={
+saddle:{nm:'Saddle and Sky',src:'music/Saddle_and_Sky.mp3'},
+mesa:{nm:'Across the Painted Mesa',src:'music/Across_the_Painted_Mesa.mp3'},
+sage:{nm:'Bitter Sage and Iron',src:'music/Bitter_Sage_and_Iron.mp3'},
+laredo:{nm:'The Final Mile to Laredo',src:'music/The_Final_Mile_to_Laredo.mp3'},
+rider:{nm:"The Rider's Last Mile",src:'music/The_Rider_s_Last_Mile.mp3'},
+grave:{nm:'A Grave Under the Sun',src:'music/A_Grave_Under_the_Sun.mp3'}};
+const OST_POOLS={
+main:['saddle','mesa'],camp:['saddle','mesa'],levels:['mesa','saddle'],muster:['sage','mesa'],
+battle:['sage','mesa','laredo'],escort:['mesa','saddle','sage'],hill:['sage','laredo','mesa'],
+boss:['laredo','sage'],hunt:['rider','sage','grave'],assassin:['rider','grave','sage'],
+victory:['saddle','mesa'],defeat:['grave','rider']};
 const Snd={ctx:null,musicGain:null,sfxGain:null,section:'camp',battleSection:'battle',intensity:0,fluteIdx:3,
 droneG:null,drumG:null,pluckG:null,fluteG:null,throatG:null,droneOscs:[],
 step:0,nextTime:0,timer:null,noiseBuf:null,weatherGain:null,weatherFilter:null,
+ostMode:(function(){try{return localStorage.getItem('outlaw_ost')||'studio';}catch(e){return 'studio';}})(),
+ostActive:false,ostFailed:{},ostCurId:null,ostDeck:0,ostDecks:[null,null],ostFadeT:null,ostVol:0.18,ostDuck:1,
 SECTIONS:{
 main:{step:.34,drone:[0,7],dg:.10,drum:'heart',kg:.14,pluck:null,pg:0,flute:.10,fe:8,fc:.5,throat:0,fire:true},
 camp:{step:.27,drone:[0,7],dg:.08,drum:'light',kg:.12,pluck:'ost',pg:.10,flute:.06,fe:8,fc:.4,throat:0,fire:true},
@@ -2491,6 +2505,7 @@ try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();
 this.musicGain=this.ctx.createGain();this.sfxGain=this.ctx.createGain();
 this.musicGain.connect(this.ctx.destination);this.sfxGain.connect(this.ctx.destination);
 this.musicGain.gain.value=lsNum('horde_music',0.18)*0.9;
+this.ostVol=lsNum('horde_music',0.18);
 this.sfxGain.gain.value=lsNum('horde_sfx',0.75);
 this.noiseBuf=this.makeNoise(2);
 this.droneG=this.ctx.createGain();this.drumG=this.ctx.createGain();this.pluckG=this.ctx.createGain();this.fluteG=this.ctx.createGain();this.throatG=this.ctx.createGain();
@@ -2511,9 +2526,48 @@ this.weatherFilter=this.ctx.createBiquadFilter();this.weatherFilter.type='bandpa
 this.weatherGain=this.ctx.createGain();this.weatherGain.gain.value=0;
 xs.connect(this.weatherFilter);this.weatherFilter.connect(this.weatherGain);this.weatherGain.connect(this.musicGain);xs.start();
 this.nextTime=this.ctx.currentTime+0.1;this.timer=setInterval(()=>this.schedule(),25);
-this.applyLayers();}catch(e){this.ctx=null;}},
+this.applyLayers();this.ostSync(this.section);}catch(e){this.ctx=null;}},
+ostTargetVol(){return this.ostMode==='studio'?clamp(this.ostVol*1.85*this.ostDuck,0,1):0;},
+ostPick(sec,excludeId){const pool=(OST_POOLS[sec]||OST_POOLS.camp).filter(id=>!this.ostFailed[id]);if(!pool.length)return null;
+if(pool.length>1&&excludeId){const alt=pool.filter(id=>id!==excludeId);if(alt.length)return alt[Math.floor(Math.random()*alt.length)];}
+return pool[Math.floor(Math.random()*pool.length)];},
+ostName(){return (this.ostCurId&&OST_TRACKS[this.ostCurId])?OST_TRACKS[this.ostCurId].nm:'';},
+ostSetMode(m){this.ostMode=m==='synth'?'synth':'studio';try{localStorage.setItem('outlaw_ost',this.ostMode);}catch(e){}
+if(this.ostMode==='synth'){this.ostStop();this.ostActive=false;if(this.ctx)this.applyLayers();}
+else{this.ostActive=false;this.ostSync(this.section,true);if(this.ctx)this.applyLayers();}},
+ostSetVol(v){this.ostVol=clamp(v,0,1);if(this.ostActive){const d=this.ostDecks[this.ostDeck];if(d)try{d.volume=this.ostTargetVol();}catch(e){}}},
+ostStop(){if(this.ostFadeT){clearInterval(this.ostFadeT);this.ostFadeT=null;}
+for(let i=0;i<2;i++){const d=this.ostDecks[i];if(d){try{d.pause();}catch(e){}}}},
+ostSync(sec,force){if(this.ostMode!=='studio')return;
+if(sec==='paused'){this.ostDuck=0.38;const d=this.ostDecks[this.ostDeck];if(d&&this.ostActive)try{d.volume=this.ostTargetVol();}catch(e){}return;}
+this.ostDuck=1;
+const pool=OST_POOLS[sec]||OST_POOLS.camp;
+if(!force&&this.ostActive&&this.ostCurId&&pool.includes(this.ostCurId)){
+ const d=this.ostDecks[this.ostDeck];if(d){if(d.paused)d.play().catch(()=>{});try{d.volume=this.ostTargetVol();}catch(e){}}return;}
+const nextId=this.ostPick(sec,this.ostCurId);
+if(!nextId){this.ostActive=false;if(this.ctx)this.applyLayers();return;}
+this.ostCrossfade(nextId);},
+ostCrossfade(id){const tr=OST_TRACKS[id];if(!tr)return;
+const prevIdx=this.ostDeck,nextIdx=1-prevIdx;
+const prevEl=this.ostDecks[prevIdx];
+let nextEl=this.ostDecks[nextIdx];
+if(!nextEl){nextEl=new Audio();nextEl.preload='auto';nextEl.setAttribute('playsinline','');this.ostDecks[nextIdx]=nextEl;}
+nextEl.onended=()=>{if(this.ostDeck===nextIdx&&this.ostMode==='studio'){const n=this.ostPick(this.section==='paused'?'camp':this.section,this.ostCurId);if(n)this.ostCrossfade(n);}};
+nextEl.onerror=()=>{this.ostFailed[id]=true;if(this.ostDeck===nextIdx){this.ostActive=false;if(this.ctx)this.applyLayers();}};
+if(nextEl.dataset.tid!==id){nextEl.src=tr.src;nextEl.dataset.tid=id;nextEl.currentTime=0;}
+else{try{nextEl.currentTime=0;}catch(e){}}
+nextEl.volume=0;
+const p=nextEl.play();
+if(p&&p.then){p.then(()=>{this.ostDeck=nextIdx;this.ostCurId=id;this.ostActive=true;if(this.ctx)this.applyLayers();this.ostRunFade(prevEl,nextEl);}).catch(()=>{/* autoplay blocked or unavailable — synth stays active */});}
+else{this.ostDeck=nextIdx;this.ostCurId=id;this.ostActive=true;if(this.ctx)this.applyLayers();this.ostRunFade(prevEl,nextEl);}},
+ostRunFade(outEl,inEl){if(this.ostFadeT)clearInterval(this.ostFadeT);
+const steps=24,dur=1800,dt=dur/steps;let k=0;
+const startOut=outEl?outEl.volume:0;
+this.ostFadeT=setInterval(()=>{k++;const t=Math.min(1,k/steps),tgt=this.ostTargetVol();
+try{if(inEl)inEl.volume=clamp(tgt*t,0,1);if(outEl&&outEl!==inEl)outEl.volume=clamp(startOut*(1-t),0,1);}catch(e){}
+if(k>=steps){clearInterval(this.ostFadeT);this.ostFadeT=null;if(outEl&&outEl!==inEl)try{outEl.pause();}catch(e){}}},dt);},
 makeNoise(sec){const len=this.ctx.sampleRate*sec,buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;return buf;},
-setSection(name){this.section=name;if(this.ctx)this.applyLayers();},
+setSection(name){this.section=name;if(this.ctx){this.applyLayers();this.ostSync(name);}},
 setIntensity(x){this.intensity=x;},
 setWeather(state){if(!this.ctx||!this.weatherFilter||!this.weatherGain)return;const t=this.ctx.currentTime;let g=0,f=1000;
 if(state==='rain'){g=0.05;f=2500;}else if(state==='sandstorm'){g=0.09;f=900;}else if(state==='blizzard'){g=0.06;f=3000;}else if(state==='fog'){g=0.02;f=600;}
@@ -2523,21 +2577,23 @@ const r=s.drone[0],f=s.drone[1]!==undefined?s.drone[1]:r;
 this.droneOscs[0].frequency.setTargetAtTime(55*Math.pow(2,r/12),t,0.6);
 this.droneOscs[1].frequency.setTargetAtTime(55*Math.pow(2,r/12),t,0.6);
 this.droneOscs[2].frequency.setTargetAtTime(55*Math.pow(2,f/12),t,0.6);
-this.droneG.gain.setTargetAtTime(s.dg,t,0.5);this.drumG.gain.setTargetAtTime(s.kg,t,0.5);
-this.pluckG.gain.setTargetAtTime(s.pg,t,0.5);this.fluteG.gain.setTargetAtTime(s.flute,t,0.5);
-this.throatG.gain.setTargetAtTime(s.throat,t,0.8);},
+const muteSynth=this.ostActive&&this.ostMode==='studio';
+this.droneG.gain.setTargetAtTime(muteSynth?0:s.dg,t,0.5);this.drumG.gain.setTargetAtTime(muteSynth?0:s.kg,t,0.5);
+this.pluckG.gain.setTargetAtTime(muteSynth?0:s.pg,t,0.5);this.fluteG.gain.setTargetAtTime(muteSynth?0:s.flute,t,0.5);
+this.throatG.gain.setTargetAtTime(muteSynth?0:s.throat,t,0.8);},
 freq(st){return 110*Math.pow(2,st/12);},
 schedule(){if(!this.ctx)return;const s=this.SECTIONS[this.section]||this.SECTIONS.camp;
 while(this.nextTime<this.ctx.currentTime+0.2){this.playStep(this.step,this.nextTime);this.nextTime+=s.step;this.step++;}},
 playStep(step,time){const s=this.SECTIONS[this.section]||this.SECTIONS.camp;const bar=step%16;const j=(Math.random()-0.5)*0.012;
+if(s.fire&&Math.random()<0.35)this.crackle(time+Math.random()*0.1);
+if(this.ostActive&&this.ostMode==='studio')return;
 if(s.drum){const hit=this.DRUMS[s.drum][bar];const dv=1+this.intensity*0.3;
 if(hit==='d')this.dun(time+j,0.8*dv);else if(hit==='t')this.tek(time+j,0.5*dv);
 if(this.intensity>0.6&&bar%4===2)this.tek(time+j,0.35);}
 if(s.pluck){const pat=s.pluck==='roll'?this.ROLL:this.OST;if(pat[bar]!==undefined)this.pluckNote(12+pat[bar],time+j,0.5);}
 if(s.flute&&step%s.fe===0&&Math.random()<(s.fc+this.intensity*0.2)){
 this.fluteIdx=clamp(this.fluteIdx+(Math.random()<0.5?-1:1),0,SCALE.length-1);
-this.fluteNote(24+SCALE[this.fluteIdx],time,0.5+Math.random()*0.45,0.5);}
-if(s.fire&&Math.random()<0.35)this.crackle(time+Math.random()*0.1);},
+this.fluteNote(24+SCALE[this.fluteIdx],time,0.5+Math.random()*0.45,0.5);}},
 dun(time,vol){const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='sine';
 o.frequency.setValueAtTime(95,time);o.frequency.exponentialRampToValueAtTime(38,time+0.18);
 g.gain.setValueAtTime(vol,time);g.gain.exponentialRampToValueAtTime(0.001,time+0.24);
@@ -6151,7 +6207,7 @@ function confirmAbandon(b){if(b.dataset.armed){showMenu();return;}b.dataset.arme
 setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.innerHTML='<b>RIDE BACK TO TOWN</b><span>Abandon the ride</span>';}},3500);}
 function settingsBack(){if(settingsReturnTo==='pause')showPause();else if(settingsReturnTo==='main')showMain();else showMenu();settingsReturnTo='menu';}
 function setVol(k,v,el){Snd.init();const val=v/100;
-if(k==='music'){if(Snd.musicGain)Snd.musicGain.gain.value=val*0.9;lsSet('horde_music',val);}
+if(k==='music'){if(Snd.musicGain)Snd.musicGain.gain.value=val*0.9;Snd.ostSetVol(val);lsSet('horde_music',val);}
 else{if(Snd.sfxGain)Snd.sfxGain.gain.value=val;lsSet('horde_sfx',val);}
 const span=el?el.nextElementSibling:null;if(span)span.textContent=v+'%';}
 function clearTouchInput(){
@@ -10421,6 +10477,7 @@ showSettings=function(keepScroll){
  }
  display+=uxSetBtn('Frame Counter','Shows frames per second during a fight.','setFx(\'fps\')','FPS: '+(perf.show?'ON':'OFF'))+'</div>';
  let audio='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('music')+' AUDIO</span></div>'+
+  uxSetBtn('Soundtrack',(Snd.ostMode==='studio'?(Snd.ostName()?'Now playing: '+Snd.ostName()+'.':'6 frontier studio tracks — switches to synth if offline.'):'Classic procedural frontier synth.'),'Snd.init();Snd.ostSetMode(Snd.ostMode===\'studio\'?\'synth\':\'studio\');showSettings(true)','OST: '+(Snd.ostMode==='studio'?'STUDIO':'SYNTH'))+
   uxSetRng('set-music','Music','The frontier score.',0,100,Math.round(lsNum('horde_music',0.18)*100),'setVol(\'music\',this.value,this)')+
   uxSetRng('set-sfx','Effects','Gunfire, hits, wildlife and menus.',0,100,Math.round(lsNum('horde_sfx',0.75)*100),'setVol(\'sfx\',this.value,this)')+'</div>';
  let controls='<div class="ux-card"><div class="ux-card-head"><span class="ux-kicker">'+icn('controller')+' CONTROLS</span></div>'+
